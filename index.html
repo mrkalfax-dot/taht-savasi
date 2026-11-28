@@ -1022,6 +1022,8 @@ html.L #hand.drag .card{transition:none!important}html.L #hand .card{backface-vi
 .hfade.r{right:0;background:linear-gradient(270deg,#4a2a12,rgba(74,42,18,0));border-radius:0 14px 14px 0}
 .hfade.on{opacity:1}
 html:not(.L) .hfade{display:none}
+
+html.L #hand .card.peek{transform:none!important}
 </style>
 </head>
 <body>
@@ -1410,9 +1412,9 @@ sfx(G.sel!=null?'sel':'tap');renderHand();updateInfo()}
 const cardAt=(x,e)=>{const m=me();const n=m.hand.length;if(!n)return null;const g=handGeom(n);if(g.grid){const el=e&&document.elementFromPoint(e.clientX,e.clientY);const ce=el&&el.closest&&el.closest('#hand .card');return ce?m.hand.find(k=>k.id==ce.dataset.id)||null:null}const hr=$('#hand').getBoundingClientRect();let i=g.step?Math.floor((x-hr.left-g.start)/g.step):0;i=Math.max(0,Math.min(n-1,i));return sortedHand(m)[i]};
 const setPeek=id=>{document.querySelectorAll('#hand .card').forEach(el=>el.classList.toggle('peek',id!=null&&+el.dataset.id===id&&id!==G.sel))};
 h('pointerdown',e=>{if(!G||!e.target.closest||!e.target.closest('#hand')){st=null;return}const c=cardAt(e.clientX,e);if(!c){st=null;return}
-st={id:c.id,y:e.clientY,x:e.clientX,done:false,scrub:false};setPeek(c.id);clearTimeout(lp);if(G.pick&&G.pick.mine&&G.pick.ids.has(c.id)){lp=setTimeout(()=>{if(st){st.done=true;showTip(c)}},380)}
+st={id:c.id,y:e.clientY,x:e.clientX,done:false,scrub:false};if(!handGeom(me().hand.length).grid)setPeek(c.id);clearTimeout(lp);if(G.pick&&G.pick.mine&&G.pick.ids.has(c.id)){lp=setTimeout(()=>{if(st){st.done=true;showTip(c)}},380)}
 });
-h('pointermove',e=>{if(!st||!G)return;if(Math.abs(e.clientX-st.x)>8){if(handGeom(me().hand.length).grid){clearTimeout(lp);return}st.scrub=true;clearTimeout(lp)}if(Math.abs(e.clientY-st.y)>10)clearTimeout(lp);
+h('pointermove',e=>{if(!st||!G)return;if(Math.abs(e.clientX-st.x)>8){if(handGeom(me().hand.length).grid){clearTimeout(lp);setPeek(null);return}st.scrub=true;clearTimeout(lp)}if(Math.abs(e.clientY-st.y)>10)clearTimeout(lp);
 if(st.scrub&&e.clientY-st.y>-40){const c=cardAt(e.clientX,e);if(c&&c.id!==st.id){st.id=c.id;setPeek(c.id);sfx('tap')}}});
 h('pointerup',e=>{clearTimeout(lp);hideTip();if(!st||!G)return;const s0=st;st=null;setPeek(null);if(s0.done)return;const dy=e.clientY-s0.y;const m=me();const c=m.hand.find(x=>x.id===s0.id);if(!c)return;
 if(dy<-50&&!handGeom(m.hand.length).grid){G.sel=c.id;sfx('tap');renderHand();updateInfo();return}
@@ -2139,7 +2141,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-022039';
+const BUILD='20261129-023649';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
@@ -2274,12 +2276,13 @@ z.querySelectorAll('.ztabs button').forEach(b=>b.onclick=()=>{if(tab===b.dataset
 bindTips(z,el=>el.dataset.n?{id:'n',name:el.dataset.n}:null);
 z.querySelectorAll('.znames button').forEach(b=>b.onclick=()=>{if(b._lp)return;sel=sel===b.dataset.n?null:b.dataset.n;sfx(sel?'sel':'tap');P.paint()});
 z.querySelector('#okb').onclick=()=>{if(!sel)return;sfx('tap');const r=sel;endPick();res(r)}};P.paint()})}
-(()=>{let pc=null;const hw=()=>document.getElementById('hand');
-const end=()=>{if(pc){pc.classList.remove('press');pc.style.removeProperty('--rx');pc.style.removeProperty('--ry');pc.style.removeProperty('--gx');pc.style.removeProperty('--gy');pc=null}};
-document.addEventListener('pointerdown',e=>{if(!isL())return;const c=e.target.closest&&e.target.closest('#hand .card');if(!c||c.classList.contains('dis')&&!G?.pick)return;end();pc=c;c.classList.add('press');tilt(e)},{passive:true});
-const tilt=e=>{if(!pc)return;const r=pc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-pc.style.setProperty('--ry',((x-.5)*16).toFixed(1)+'deg');pc.style.setProperty('--rx',((.5-y)*14).toFixed(1)+'deg');pc.style.setProperty('--gx',(x*100).toFixed(0)+'%');pc.style.setProperty('--gy',(y*100).toFixed(0)+'%')};
-let px0=0,py0=0;document.addEventListener('pointerdown',e=>{px0=e.clientX;py0=e.clientY},{passive:true,capture:true});document.addEventListener('pointermove',e=>{if(pc){if(Math.abs(e.clientX-px0)>6||Math.abs(e.clientY-py0)>6)end();else tilt(e)}},{passive:true});
+(()=>{let pc=null,cand=null,tm=0,px0=0,py0=0,lastE=null;
+const end=()=>{clearTimeout(tm);tm=0;cand=null;if(pc){pc.classList.remove('press');pc.style.removeProperty('--rx');pc.style.removeProperty('--ry');pc.style.removeProperty('--gx');pc.style.removeProperty('--gy');pc=null}};
+const tilt=e=>{if(!pc||!e)return;const r=pc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+pc.style.setProperty('--ry',((x-.5)*12).toFixed(1)+'deg');pc.style.setProperty('--rx',((.5-y)*10).toFixed(1)+'deg');pc.style.setProperty('--gx',(x*100).toFixed(0)+'%');pc.style.setProperty('--gy',(y*100).toFixed(0)+'%')};
+document.addEventListener('pointerdown',e=>{end();if(!isL())return;const c=e.target.closest&&e.target.closest('#hand .card');if(!c||c.classList.contains('dis')&&!G?.pick)return;
+px0=e.clientX;py0=e.clientY;lastE={clientX:e.clientX,clientY:e.clientY};cand=c;tm=setTimeout(()=>{tm=0;if(cand!==c)return;pc=c;cand=null;c.classList.add('press');tilt(lastE)},170)},{passive:true});
+document.addEventListener('pointermove',e=>{if(!cand&&!pc)return;if(Math.abs(e.clientX-px0)>5||Math.abs(e.clientY-py0)>5){end();return}lastE={clientX:e.clientX,clientY:e.clientY};if(pc)tilt(e)},{passive:true});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,end,{passive:true}));
 document.addEventListener('scroll',end,{passive:true,capture:true})})();
 function askL(title,text,buttons){return new Promise(res=>{G.sel=null;const z=zoneEl();const g=document.getElementById('game');const P={mine:false,ids:new Set(),view:1};G.pick=P;updateInfo();
