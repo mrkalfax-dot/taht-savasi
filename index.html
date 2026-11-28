@@ -984,6 +984,17 @@ html.rot #rot{display:none!important}
 .lbp.two{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.lbp.two>*{margin:0!important;min-width:0}.lbp.two>.lbai{grid-column:1/-1}
 
 #setup:has(#pLobby:not(.hidden)) .fan{display:none!important}#setup:has(#pLobby:not(.hidden)) .hero{transform:scale(.72);margin:-14px 0 -18px!important}.lbp.two>:first-child{grid-column:1/-1}
+
+#turnTimer{position:absolute;z-index:12;display:none;align-items:center;gap:5px;transform:translateX(-50%);pointer-events:none}
+#turnTimer .tt-bar{flex:1;height:7px;border-radius:3px;background:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(201,162,74,.45);overflow:hidden}
+#turnTimer .tt-bar i{display:block;height:100%;background:linear-gradient(90deg,#c99a3a,#ffe08a);transform-origin:0 50%;will-change:transform}
+#turnTimer b{font:800 13px Inter,system-ui;color:#ffe08a;min-width:16px;text-align:right;text-shadow:0 1px 2px #000}
+#turnTimer.low .tt-bar i{background:linear-gradient(90deg,#b8321e,#ff7a5a)}#turnTimer.low b{color:#ff8a70;animation:ttp 1s ease-in-out infinite}
+@keyframes ttp{50%{opacity:.45}}
+
+html.L #game>header{pointer-events:none!important}html.L #game>header button,html.L #game>header a,html.L #game>header .ib{pointer-events:auto!important}
+
+html.L #pLobby>#lbLeave{grid-column:1!important;grid-row:auto!important;margin-top:6px!important}
 </style>
 </head>
 <body>
@@ -1024,6 +1035,7 @@ html.rot #rot{display:none!important}
 <div id="lbHost">
 <div class="lab">YAPAY ZEKÂ RAKİP</div><div class="seg" id="segAi"></div>
 <div class="lab">KAÇ OYUN (MAÇ)</div><div class="seg" id="segTot2"></div>
+<div class="lab">HAMLE SÜRESİ (SANİYE)</div><div class="seg" id="segTsec"></div>
 <div class="lab">ZORLUK</div><div class="seg" id="segDiff2"></div>
 <button class="btn primary big" id="lbStart" style="margin-top:10px">SAVAŞI BAŞLAT</button>
 </div>
@@ -1558,25 +1570,46 @@ el.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-sx)>10||Math.abs(e.c
 
 el.onclick=()=>{if(lp)return;const k=sel.indexOf(c);if(k>=0)sel.splice(k,1);else{if(sel.length>=n){if(n===1)sel.length=0;else return}sel.push(c)}sfx('tap');paint()}});
 m.querySelector('#okb').onclick=()=>{sfx('tap');closeModal();res(sel.slice())}};paint()})}
-function reveal(title,groups){if(CFG.fast)return Promise.resolve();if(isL())return revealL(title,groups);return new Promise(res=>{const m=modalEl();m.innerHTML=`<div class="mbox"><h3>${title}</h3>${groups.map(g=>`<div class="div"></div><div class="sub"><b style="color:var(--gold2)">${g.p.name}</b> · ${g.p.hand.length} kart</div><div class="grid">${g.p.hand.map(c=>cardHTML(c,{w:62})).join('')||'<span class="sub">(boş)</span>'}</div>`).join('')}<button class="btn primary" id="okb">Tamam</button></div>`;m.classList.add('open');m.querySelector('#okb').onclick=()=>{closeModal();res()}})}
+function viewLimit(){if(!NET.on)return 0;const t=G&&G.tdl&&G.tdl.p&&isMe(G.tdl.p)&&G.tdl.turn===STATS.turns?G.tdl.until-Date.now():15000;return Math.max(3000,Math.min(15000,t))}
+function reveal(title,groups){if(CFG.fast)return Promise.resolve();const lim=viewLimit();if(!lim)return reveal0(title,groups);const g0=G;let done=false;
+const until=Date.now()+lim;const me0=me();timerShow(me0,until);
+return Promise.race([reveal0(title,groups),new Promise(r=>setTimeout(r,lim))]).then(()=>{timerHide();if(G===g0&&G.pick&&G.pick.view){endPick()}if(G===g0&&document.querySelector('#modal.open'))closeModal()})}
+function reveal0(title,groups){if(isL())return revealL(title,groups);return new Promise(res=>{const m=modalEl();m.innerHTML=`<div class="mbox"><h3>${title}</h3>${groups.map(g=>`<div class="div"></div><div class="sub"><b style="color:var(--gold2)">${g.p.name}</b> · ${g.p.hand.length} kart</div><div class="grid">${g.p.hand.map(c=>cardHTML(c,{w:62})).join('')||'<span class="sub">(boş)</span>'}</div>`).join('')}<button class="btn primary" id="okb">Tamam</button></div>`;m.classList.add('open');m.querySelector('#okb').onclick=()=>{closeModal();res()}})}
 function pickName(title){if(isL())return pickNameL(title);return new Promise(res=>{const m=modalEl();m.innerHTML=`<div class="mbox"><h3>${title}</h3><div class="names">${NAMES.map(n=>`<button data-n="${n}">${cardHTML({id:'n',name:n},{w:50})}${n}</button>`).join('')}</div></div>`;m.classList.add('open');m.querySelectorAll('.names button').forEach(b=>b.onclick=()=>{sfx('tap');closeModal();res(b.dataset.n)})})}
 function showOpp(p){const m=modalEl();const played=p.played.slice(-6).reverse();const i=p.house;
 m.innerHTML=`<div class="mbox"><div style="display:flex;align-items:center;gap:12px;justify-content:center"><div style="width:46px;height:54px">${isMe(p)?crestSVG(esc((p.name||'S')[0].toLocaleUpperCase('tr')),'#a87a20'):crestSVG(esc((p.name||'?')[0].toLocaleUpperCase('tr')),OPPC[i%OPPC.length])}</div><div style="text-align:left"><h3 style="text-align:left">${p.name}</h3><div class="sub" style="text-align:left">Elinde ${p.hand.length} kart${p.prot?` · 🛡 ${p.prot} tur korunuyor`:''}${p.noDraw?' · engelli':''}</div></div></div><div class="div"></div><div class="lab" style="text-align:center">SON OYNADIKLARI</div><div class="grid">${played.map(c=>cardHTML(c,{w:58})).join('')||'<span class="sub">Henüz yok</span>'}</div><button class="btn primary" id="okb">Kapat</button></div>`;
 m.classList.add('open');m.querySelector('#okb').onclick=closeModal}
+const TSECS=[10,15,20,30,40,60];
+function turnMs(){return window.__tms||((NET.on&&NET.room&&TSECS.includes(NET.room.tsec|0)?NET.room.tsec:40)*1000)}
+function turnUntil(p){const now=Date.now();if(G.cur===p){if(!G.tdl||G.tdl.p!==p||G.tdl.turn!==STATS.turns){G.tdl={p,turn:STATS.turns,until:now+turnMs()};G.tWarned=0}return G.tdl.until}return now+turnMs()}
+let _tmr=0;
+function timerShow(p,until){timerHide();let el=document.getElementById('turnTimer');if(!el){el=document.createElement('div');el.id='turnTimer';el.innerHTML='<div class="tt-bar"><i></i></div><b></b>';document.getElementById('game').appendChild(el)}
+const host=isMe(p)?document.getElementById('hud'):document.querySelector(`.opp[data-p="${idxOf(p)}"]`);el.classList.toggle('me',isMe(p));el.style.display='flex';let last=-1;
+const tick=()=>{const left=Math.max(0,until-Date.now()),sec=Math.ceil(left/1000);const h=isMe(p)?document.getElementById('hud'):document.querySelector(`.opp[data-p="${idxOf(p)}"]`);
+if(h){const a=document.getElementById('app').getBoundingClientRect(),r=h.getBoundingClientRect();el.style.left=(r.left-a.left+r.width/2)+'px';el.style.top=(isMe(p)?(r.top-a.top-14):(r.bottom-a.top+4))+'px';el.style.width=Math.max(56,Math.min(r.width,120))+'px'}
+el.querySelector('i').style.transform=`scaleX(${Math.min(1,left/turnMs()).toFixed(4)})`;el.querySelector('b').textContent=sec;el.classList.toggle('low',sec<=10);
+if(isMe(p)&&sec!==last&&sec<=5&&sec>0){try{sfx('tap')}catch(e){}}last=sec;if(left>0)_tmr=requestAnimationFrame(tick)};tick()}
+function timerHide(){cancelAnimationFrame(_tmr);const el=document.getElementById('turnTimer');if(el)el.style.display='none'}
 async function decide(p,localFn,aiFn){
 if(p.ai)return aiFn();
 if(!NET.on)return localFn();
 const g0=G,seat=idxOf(p),n=p.ni||0;
-const take=d=>{p.ni=n+1;if(d.k==='ai'){p.ai=true;p.gone=true;render();return aiFn()}return d};
+const until=turnUntil(p);
+const take=d=>{p.ni=n+1;if(d.k==='ai'){p.ai=true;p.gone=true;render();return aiFn()}if(d.t&&!isMe(p))toast(`${p.name}: süre doldu, otomatik oynandı`);return d};
 const q=NET.peek(seat,n);if(q)return take(q);
 NET.live();
-if(isMe(p)){NET.mine=n;const d=await Promise.race([localFn(),NET.wait(seat,n).then(x=>({__q:x}))]);if(G!==g0)throw new Error('abort');
+if(isMe(p)){NET.mine=n;let tmo;const tp=new Promise(r=>{tmo=setTimeout(()=>r({__t:1}),Math.max(0,until-Date.now()))});timerShow(p,until);
+const d=await Promise.race([Date.now()>=until?Promise.resolve({__t:1}):localFn(),NET.wait(seat,n).then(x=>({__q:x})),tp]);clearTimeout(tmo);timerHide();if(G!==g0)throw new Error('abort');
 if(d.__q){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(d.__q)}
+if(d.__t){const q3=NET.peek(seat,n);if(q3){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(q3)}
+closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;G.sel=null;hideTip&&hideTip();
+const r0=RNG;RNG=Math.random;let a;try{a=await aiFn()}finally{RNG=r0}a=Object.assign({},a,{t:1});
+if(!G.tWarned){G.tWarned=1;toast('Süren doldu, bu hamle otomatik oynandı')}render();p.ni=n+1;NET.post(seat,n,a);return a}
 const q2=NET.peek(seat,n);if(q2)return take(q2);
 p.ni=n+1;NET.post(seat,n,d);return d}
-G.thinking=p;G.waitSince=Date.now();renderOpps();narrHTML(`${esc(p.name)} düşünüyor<small>Sıra onda</small>`);
+G.thinking=p;G.waitSince=Date.now();timerShow(p,until);renderOpps();narrHTML(`${esc(p.name)} düşünüyor<small>Sıra onda</small>`);
 const d=await NET.wait(seat,n);if(G!==g0)throw new Error('abort');
-G.thinking=null;G.waitSince=0;NET.hideTake();renderOpps();return take(d)}
+G.thinking=null;G.waitSince=0;timerHide();NET.hideTake();renderOpps();return take(d)}
 function aiCards(cards,n,o){const a=cards.slice();if(o.mode==='random')shuffle(a);else{a.sort((x,y)=>cardVal(y)-cardVal(x));if(o.mode==='low')a.reverse()}return a.slice(0,n)}
 async function chooseCards(p,cards,n,o={}){n=Math.min(n,cards.length);if(n<=0)return[];
 const d=await decide(p,()=>pickCards(o.title||'Kart seç',cards,n,{sub:o.sub,any:o.any}).then(cs=>({k:'c',ids:cs.map(c=>c.id)})),()=>({k:'c',ids:(o.aiSel?o.aiSel(cards):aiCards(cards,n,o)).map(c=>c.id)}));
@@ -1931,7 +1964,7 @@ for(const id in md){const d=md[id];if(!d||d.r!==r)continue;if(d.ai!=null)ais[d.s
 for(const s in ls){let l=ls[s];if(ais[s]!=null)l=l.slice(0,ais[s]);l.forEach((data,n)=>{if(data!=null)moves.push({seat:+s,n,data})})}
 for(const s in ais){moves.push({seat:+s,n:ais[s],data:{k:'ai'}});if(+s===NET.seat&&MY.round===r&&MY.l.length>ais[s]){setTimeout(()=>location.reload(),300)}}
 if(NET.seat>=0&&ls[NET.seat]&&MY.round!==r){MY.round=r;MY.l=ls[NET.seat].slice()}
-return{room:{status:info.status||'lobby',ai:info.ai||0,diff:info.diff||'normal',seed:info.seed||0,round:r,total:info.total||1,mr:info.mr||1,hist:info.hist||''},players:pl.map((p,i)=>({seat:i,name:p.name})),moves}}
+return{room:{status:info.status||'lobby',ai:info.ai||0,diff:info.diff||'normal',seed:info.seed||0,round:r,total:info.total||1,mr:info.mr||1,hist:info.hist||'',tsec:info.tsec||40},players:pl.map((p,i)=>({seat:i,name:p.name})),moves}}
 const API={
 async create(b){if(!OWNER)throw E('Oda sadece oyunun sahibi tarafından kurulabilir',403);const c=newId();
 const r=await fetch(FB+'/keys/'+c+'.json',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(OWNER)});
@@ -1944,7 +1977,7 @@ if(ps.some(p=>p.tok===UID))return{code:b.code,seat:-1,token:UID};if(Date.now()-(
 let nm=b.name;const has=n=>ps.some(p=>p.name.toLocaleLowerCase('tr')===n.toLocaleLowerCase('tr'));for(let k=2;has(nm);k++)nm=b.name.slice(0,11)+' '+k;
 await fb('PUT','/rooms/'+b.code+'/p/'+UID,{name:nm,ts:TS});return{code:b.code,seat:-1,token:UID}},
 async host(b){const info=await fb('GET','/rooms/'+b.code+'/info');if(!info)throw E('Oda kapandı',404);if(info.host!==UID)throw E('Bunu sadece kurucu yapabilir',403);return info},
-async settings(b){const info=await API.host(b);const p=sortedP(await fb('GET','/rooms/'+b.code+'/p'));const o={t:TS};if(b.ai!=null)o.ai=Math.max(0,Math.min(10-p.length,b.ai|0));if(b.total!=null)o.total=[1,3,5,7].includes(b.total|0)?(b.total|0):1;if(b.diff)o.diff=['easy','normal','hard'].includes(b.diff)?b.diff:'normal';await fb('PATCH','/rooms/'+b.code+'/info',o);return{}},
+async settings(b){const info=await API.host(b);const p=sortedP(await fb('GET','/rooms/'+b.code+'/p'));const o={t:TS};if(b.ai!=null)o.ai=Math.max(0,Math.min(10-p.length,b.ai|0));if(b.total!=null)o.total=[1,3,5,7].includes(b.total|0)?(b.total|0):1;if(b.diff)o.diff=['easy','normal','hard'].includes(b.diff)?b.diff:'normal';if(b.tsec!=null)o.tsec=TSECS.includes(b.tsec|0)?(b.tsec|0):40;await fb('PATCH','/rooms/'+b.code+'/info',o);return{}},
 async start(b){const info=await API.host(b);const p=sortedP(await fb('GET','/rooms/'+b.code+'/p'));if(p.length+(info.ai||0)<2)throw E('En az 2 oyuncu gerekli',400);
 const round=(info.round||0)+1;const tot=info.total||1;const mr=((info.mr||0)>=tot||(info.mr||0)<1)?1:(info.mr||0)+1;await fb('DELETE','/rooms/'+b.code+'/m');await fb('PATCH','/rooms/'+b.code+'/info',{status:'play',mr,hist:mr===1?'':(info.hist||''),seed:Math.floor(Math.random()*2147483646)+1,round,pl:JSON.stringify(p.map(x=>({tok:x.tok,name:x.name}))),t:TS});return{}},
 async restart(b){return API.start(b)},
@@ -1988,16 +2021,17 @@ const _ing=NET.ingest.bind(NET);NET.ingest=function(moves){_ing(moves.map(m=>({.
 NET.post=(orig=>function(seat,n,data){return orig.call(this,seat,n,data)})(NET.post);
 setInterval(()=>{if(!NET.code||document.hidden)return;const waiting=Object.keys(NET.waiters).length;if(waiting||(!G&&NET.room&&NET.room.status==='lobby'))NET.sync();},8000);
 setInterval(()=>{if(!NET.code)return;
-if(G&&G.thinking&&!G.thinking.ai&&G.waitSince&&NET.seat===0&&Date.now()-G.waitSince>45000)$('#takeBtn').style.display='block'},4000);
+if(G&&G.thinking&&!G.thinking.ai&&G.waitSince&&NET.seat===0&&Date.now()-G.waitSince>55000)$('#takeBtn').style.display='block'},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)NET.sync()});
 function showPanel(id){['pMain','pSolo','pOnline','pLobby','pGate'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id))}
-function showLobby(){if(G)return;const _r=NET.room||{};const _k=JSON.stringify([NET.code,NET.players,_r.ai,_r.diff,_r.total]);if(showLobby.k===_k&&!$('#pLobby').classList.contains('hidden')&&!$('#setup').classList.contains('hidden'))return;showLobby.k=_k;$('#setup').classList.remove('hidden');$('#game').classList.add('hidden');showPanel('pLobby');
+function showLobby(){if(G)return;const _r=NET.room||{};const _k=JSON.stringify([NET.code,NET.players,_r.ai,_r.diff,_r.total,_r.tsec]);if(showLobby.k===_k&&!$('#pLobby').classList.contains('hidden')&&!$('#setup').classList.contains('hidden'))return;showLobby.k=_k;$('#setup').classList.remove('hidden');$('#game').classList.add('hidden');showPanel('pLobby');
 $('#lbCode').textContent=NET.code;const host=NET.seat===0;const r=NET.room||{ai:0,diff:'normal'};
 $('#lbPlayers').innerHTML=NET.players.map((p,i)=>`<div>${houseShield(i,p.seat===NET.seat,p.name)}<span class="nm">${esc(p.name)}${p.seat===NET.seat?' (sen)':''}</span>${p.seat===0?'<small>KURUCU</small>':''}</div>`).join('')+(r.ai?`<div class="lbai" style="opacity:.8">${houseShield(NET.players.length,false,'Y')}<span class="nm">+ ${r.ai} yapay zekâ rakip</span><small>YZ</small></div>`:'');$('#lbPlayers').classList.toggle('two',NET.players.length+(r.ai?1:0)>4);$('#lbPlayers').dataset.tot=NET.players.length+(r.ai|0);$('#lbTot').textContent='· '+(NET.players.length+(r.ai|0))+' / 10';
 $('#lbHost').classList.toggle('hidden',!host);$('#lbWait').classList.toggle('hidden',host);
 const maxAi=Math.max(0,10-NET.players.length);
 const sa=$('#segAi');sa.innerHTML='';for(let i=0;i<=Math.min(9,maxAi);i++){const b=document.createElement('button');b.textContent=i;if(r.ai===i)b.className='on';b.onclick=()=>NET_set({ai:i});sa.appendChild(b)}
 const st2=$('#segTot2');st2.innerHTML='';[1,3,5,7].forEach(k=>{const b=document.createElement('button');b.textContent=k;if((r.total||1)===k)b.className='on';b.onclick=()=>NET_set({total:k});st2.appendChild(b)});
+$('#lbWait').innerHTML=`Oda kurucusunun başlatması bekleniyor…<br><small style="opacity:.8">Hamle süresi: ${r.tsec||40} saniye · ${r.total||1} oyun</small>`;const sts=$('#segTsec');sts.innerHTML='';TSECS.forEach(k=>{const b=document.createElement('button');b.textContent=k;if((r.tsec||40)===k)b.className='on';b.onclick=()=>NET_set({tsec:k});sts.appendChild(b)});
 const sd=$('#segDiff2');sd.innerHTML='';[['easy','Kolay'],['normal','Normal'],['hard','Zor']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(r.diff===k)b.className='on';b.onclick=()=>NET_set({diff:k});sd.appendChild(b)});
 $('#lbStart').disabled=NET.players.length+(r.ai||0)<2}
 async function NET_set(o){try{await api('settings',{code:NET.code,token:NET.token,...o});await NET.sync()}catch(e){$('#lbErr').textContent=e.message}}
@@ -2051,7 +2085,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261128-204906';
+const BUILD='20261128-215207';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
