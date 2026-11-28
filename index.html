@@ -133,7 +133,7 @@ background:radial-gradient(ellipse 80% 70% at 50% 50%,#3d2715 0%,#2a1a0d 55%,#17
 #stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;height:100%}
 #stageCard{--sw:clamp(90px,29vw,140px);width:var(--sw);height:calc(var(--sw)*1.42);border-radius:12px;position:relative;display:flex;align-items:center;justify-content:center;border:1.5px dashed rgba(217,180,90,.18)}
 #stageCard.on{border-color:transparent}
-#stageCard .card{animation:stg .5s cubic-bezier(.22,.61,.36,1)}
+#stageCard .card{animation:stg .16s ease-out}
 @keyframes stg{from{transform:scale(.9)}to{transform:none}}
 #stageCard .glow{position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--ac,#d9b45a) 45%,transparent),transparent 65%);z-index:-1}
 #cap{font-size:12px;letter-spacing:.14em;font-weight:800;color:var(--mut);min-height:15px;text-align:center;white-space:nowrap}
@@ -1793,7 +1793,7 @@ G.log.push({msg:`${p.name}: ${c.name}${inner?' ×'+m:''}`,tone:ATK.has(c.name)&&
 sfx('play');
 if(FXON()){
 const sr=rectOf($('#stageCard'));playFlash(p);
-await fly(c,isMe(p),src,sr,{dur:400,arc:-36,flip:!isMe(p)});
+await fly(c,true,src,sr,{dur:190,arc:-14,flip:false});
 renderStage(p,c);if(m>1)$('#stageCard').insertAdjacentHTML('beforeend',`<div class="mxc">×${m}</div>`);burst(sr.x,sr.y,COL[mt.cat],ATK.has(c.name)?24:16);
 await say(isMe(p)?`${c.name} oynadın${m>1?' ×'+m:''}`:`${p.name} → ${c.name}${m>1?' ×'+m:''}`,isMe(p)?550:850,ATK.has(c.name)&&!isMe(p)?'bad':'');if(!isMe(p)&&!inner)await explainStep(p,c,m)}
 if(G.ceasefire&&G.ceasefire!==p&&c.name!=='Ateşkes'){await say('Ateşkes! Bu kartın etkisi geçersiz',900,'good')}
@@ -1871,7 +1871,7 @@ if(skip){}else if(p.hand.length){
 const any=p.hand.some(x=>canPlay(p,x));
 if(!any){G.humanTurn=false;await say(T(p,'Oynayacak kart yok',`${p.name}: oynanabilir kart yok`),1000)}
 else{
-if(p.ai){G.thinking=p;renderOpps();await sleep(dif(p)==='hard'?650:500);G.thinking=null;renderOpps()}
+if(p.ai){G.thinking=p;renderOpps();await sleep(220);G.thinking=null;renderOpps()}
 const d=await decide(p,async()=>{G.humanTurn=true;render();const x=await waitPlay(p);G.humanTurn=false;G.tutor=false;render();return x?{k:'play',id:x.id}:{k:'play',id:null,pass:'v'}},()=>{const x=aiPick(p);return{k:'play',id:x?x.id:null}},()=>({k:'play',id:null,pass:'t'}));
 G.humanTurn=false;c=d.id==null?null:p.hand.find(x=>x.id===d.id)||null;
 if(!c&&d.pass){if(d.pass==='v')p.passUsed=true;render();await say(d.pass==='v'?T(p,'Pas geçtin (bu oyundaki hakkın kullanıldı)',`${p.name} pas geçti`):NET.gone&&NET.gone[idxOf(p)]?`${p.name} oyunda değil — pas`:T(p,'Süren doldu — pas',`${p.name}: süresi doldu, pas`),1000)}}
@@ -2116,7 +2116,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261128-232946';
+const BUILD='20261129-014946';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
