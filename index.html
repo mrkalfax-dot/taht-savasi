@@ -845,8 +845,8 @@ html.L #seatTrack .trk{animation:trk 0.8s linear infinite}@keyframes trk{to{stro
 .card:after{background:radial-gradient(120% 70% at var(--gx,30%) var(--gy,0%),rgba(255,246,220,.26),transparent 55%),linear-gradient(118deg,transparent 32%,rgba(255,240,200,.15) 46%,transparent 58%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .13 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")!important;background-size:auto,auto,120px 120px!important;mix-blend-mode:normal;opacity:1!important;border-radius:inherit;box-shadow:inset 0 .09em 0 rgba(255,236,190,.45),inset 0 -.14em .2em rgba(0,0,0,.55),inset .07em 0 .1em rgba(255,236,190,.12),inset -.07em 0 .1em rgba(0,0,0,.35);z-index:4}
 .card .art{filter:drop-shadow(0 .08em .06em rgba(0,0,0,.55))}.card .pt,.card .gem,.card .nm{z-index:5}
 .card .nm{text-shadow:0 1px 0 #000,0 .08em .2em rgba(0,0,0,.8)}
-html.L #hand{perspective:700px}
-html.L #hand .card{transform-style:preserve-3d;transition:transform .34s cubic-bezier(.22,.61,.36,1),box-shadow .34s,filter .3s;transform:translateZ(0) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+html.L #hand{perspective:none}
+html.L #hand .card{transition:transform .34s cubic-bezier(.22,.61,.36,1),box-shadow .34s,filter .3s;transform:none}
 html.L #hand .card.press{transform:translateY(-10px) scale(1.06) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important;z-index:5;box-shadow:0 0 0 .1em #ffe08a,0 1.1em 1.4em rgba(0,0,0,.75),0 0 1.2em rgba(255,210,110,.35)!important;transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s}
 html.L #hand .card.sel{box-shadow:0 0 0 .14em #ffe08a,0 .9em 1.2em rgba(0,0,0,.75),0 0 1.4em rgba(255,210,110,.55)!important}
 html.L #handWrap{box-shadow:inset 0 3px 0 rgba(255,220,150,.18),inset 0 -6px 10px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.6)!important}
@@ -965,7 +965,7 @@ html.L #handWrap:after{bottom:5px!important;height:6px!important}
 html.L #pickTip{animation:tipInL .28s cubic-bezier(.22,.61,.36,1) both!important}
 html.L #hcount:empty{display:none!important}
 html.L #hand,html.L #hand.grid{padding-top:14px!important}
-html.L #hand .card.press{transform:translateY(-5px) scale(1.03) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important}
+html.L #hand .card.press{transform:perspective(700px) translateY(-5px) scale(1.03) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important}
 html.L #hand.grid .card.sel,html.L #hand .card.psel{transform:translateY(-6px)!important}
 
 #invBox{text-align:center;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(60,38,16,.9),rgba(22,13,6,.9));box-shadow:inset 0 0 0 1px rgba(231,200,115,.45)}
@@ -1007,6 +1007,21 @@ html.L #playTag.pop{animation:ptag .45s cubic-bezier(.22,.61,.36,1)}
 #passBtn{position:absolute;z-index:6;left:14px;top:-17px;height:17px;padding:0 10px;border:0;border-radius:8px 8px 0 0;font:800 9.5px Inter,system-ui;letter-spacing:.12em;color:#ffe8b0;background:linear-gradient(180deg,#6a3a14,#3a1d08);box-shadow:inset 0 1px 0 rgba(255,210,150,.3),0 0 0 1px #120802;cursor:pointer}
 #passBtn.arm{color:#2a1806;background:linear-gradient(180deg,#ffe08a,#c99a3a)}
 html:not(.L) #passBtn{position:static;display:block;margin:6px auto 0;height:28px;border-radius:9px}
+
+/* ===== akıcılık ===== */
+html.ingame #ember{display:none!important}
+html.ingame #ember i{animation:none!important}
+html.L #opps .opp.turn .avw{animation:none!important}
+html.L #seatTrack .trk{animation:none!important}
+html.L #hand,html.L #hand.more,html.L #hand.scl,html.L #hand.more.scl{-webkit-mask-image:none!important;mask-image:none!important}
+html.L #hand{will-change:scroll-position;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+
+html.L #hand.drag .card{transition:none!important}html.L #hand .card{backface-visibility:hidden;-webkit-backface-visibility:hidden}.hfade{transform:translateZ(0)}
+.hfade{position:absolute;top:0;bottom:16px;width:38px;pointer-events:none;z-index:30;opacity:0;transition:opacity .2s}
+.hfade.l{left:0;background:linear-gradient(90deg,#4a2a12,rgba(74,42,18,0));border-radius:14px 0 0 14px}
+.hfade.r{right:0;background:linear-gradient(270deg,#4a2a12,rgba(74,42,18,0));border-radius:0 14px 14px 0}
+.hfade.on{opacity:1}
+html:not(.L) .hfade{display:none}
 </style>
 </head>
 <body>
@@ -1102,13 +1117,20 @@ Object.defineProperty(P,'clientY',{configurable:true,enumerable:true,get(){retur
 patch(window.MouseEvent&&MouseEvent.prototype);patch(window.Touch&&Touch.prototype);
 const efp=document.elementFromPoint.bind(document);document.elementFromPoint=(x,y)=>ROT.on?efp(ROT.pw-y,x):efp(x,y);
 // sürükleyerek kaydırma (döndürülmüşken tarayıcı kaydırması yön karıştırır)
-let sd=null;const scr=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(e.scrollWidth>e.clientWidth+1&&/(auto|scroll)/.test(cs.overflowX))return{e,ax:'x'};if(e.scrollHeight>e.clientHeight+1&&/(auto|scroll)/.test(cs.overflowY))return{e,ax:'y'}}return null};
-addEventListener('pointerdown',ev=>{if(!ROT.on)return;const f=scr(ev.target);if(!f){sd=null;return}if(sd&&sd.raf)cancelAnimationFrame(sd.raf);sd={...f,x:ev.clientX,y:ev.clientY,sl:f.e.scrollLeft,st:f.e.scrollTop,drag:false,v:0,lt:performance.now(),lp:f.ax==='x'?ev.clientX:ev.clientY,id:ev.pointerId}},{capture:true,passive:true});
-addEventListener('pointermove',ev=>{if(!ROT.on||!sd||ev.pointerId!==sd.id)return;const dx=ev.clientX-sd.x,dy=ev.clientY-sd.y;if(!sd.drag&&Math.hypot(dx,dy)>8)sd.drag=true;if(!sd.drag)return;
-const now=performance.now(),cur=sd.ax==='x'?ev.clientX:ev.clientY,dt=Math.max(1,now-sd.lt);sd.v=.8*((cur-sd.lp)/dt)+.2*sd.v;sd.lp=cur;sd.lt=now;
-if(sd.ax==='x')sd.e.scrollLeft=sd.sl-dx;else sd.e.scrollTop=sd.st-dy},{capture:true,passive:true});
-const up=ev=>{if(!ROT.on||!sd||ev.pointerId!==sd.id)return;const s0=sd;if(s0.drag){let v=-s0.v*16;const e=s0.e,ax=s0.ax;const st=()=>{if(Math.abs(v)<.4)return;if(ax==='x')e.scrollLeft+=v;else e.scrollTop+=v;v*=.93;s0.raf=requestAnimationFrame(st)};s0.raf=requestAnimationFrame(st);
-const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),400)}};
+let sd=null,glide=0;const scr=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(e.scrollWidth>e.clientWidth+1&&/(auto|scroll)/.test(cs.overflowX))return{e,ax:'x'};if(e.scrollHeight>e.clientHeight+1&&/(auto|scroll)/.test(cs.overflowY))return{e,ax:'y'}}return null};
+const pos=ev=>sd.ax==='x'?ev.clientX:ev.clientY;
+addEventListener('pointerdown',ev=>{if(!ROT.on)return;cancelAnimationFrame(glide);const f=scr(ev.target);if(!f){sd=null;return}
+sd={...f,id:ev.pointerId,x0:ev.clientX,y0:ev.clientY,drag:false,base:0,s0:0,tgt:0,raf:0,hist:[]};sd.s0=f.ax==='x'?f.e.scrollLeft:f.e.scrollTop},{capture:true,passive:true});
+addEventListener('pointermove',ev=>{if(!ROT.on||!sd||ev.pointerId!==sd.id)return;
+if(!sd.drag){const dx=ev.clientX-sd.x0,dy=ev.clientY-sd.y0;const along=sd.ax==='x'?Math.abs(dx):Math.abs(dy);if(along<7)return;sd.drag=true;sd.base=pos(ev);sd.s0=sd.ax==='x'?sd.e.scrollLeft:sd.e.scrollTop;sd.e.classList.add('drag');
+document.querySelectorAll('#hand .card.press').forEach(c=>c.classList.remove('press'))}
+const now=performance.now(),p=pos(ev);sd.hist.push([now,p]);while(sd.hist.length>2&&now-sd.hist[0][0]>90)sd.hist.shift();
+sd.tgt=sd.s0-(p-sd.base);if(!sd.raf)sd.raf=requestAnimationFrame(()=>{if(!sd)return;sd.raf=0;if(sd.ax==='x')sd.e.scrollLeft=sd.tgt;else sd.e.scrollTop=sd.tgt})},{capture:true,passive:true});
+const up=ev=>{if(!ROT.on||!sd||ev.pointerId!==sd.id)return;const s0=sd;sd=null;if(!s0.drag)return;cancelAnimationFrame(s0.raf);if(s0.ax==='x')s0.e.scrollLeft=s0.tgt;else s0.e.scrollTop=s0.tgt;s0.e.classList.remove('drag');
+const h=s0.hist;let v=0;if(h.length>1){const a=h[0],b=h[h.length-1],dt=b[0]-a[0];if(dt>0&&performance.now()-b[0]<70)v=-(b[1]-a[1])/dt}
+v=Math.max(-4,Math.min(4,v));let lt=performance.now();const e=s0.e,ax=s0.ax;
+const st=t=>{const dt=Math.min(32,t-lt);lt=t;v*=Math.pow(.9965,dt);if(Math.abs(v)<.02)return;const d=v*dt;if(ax==='x')e.scrollLeft+=d;else e.scrollTop+=d;glide=requestAnimationFrame(st)};if(Math.abs(v)>.05)glide=requestAnimationFrame(st);
+const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350)};
 addEventListener('pointerup',up,{capture:true,passive:true});addEventListener('pointercancel',up,{capture:true,passive:true})})();
 function rotWant(){const de=document.documentElement;return de.classList.contains('ingame')&&innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches}
 function rotUpd(){const de=document.documentElement;const want=rotWant();const pw=innerWidth,ph=innerHeight;
@@ -1357,7 +1379,8 @@ let cols=n<=5?Math.max(1,n):n<=8?4:n<=15?5:6;if(n>3&&n<=6&&innerHeight/W>1.9)col
 const w=Math.max(40,Math.min(cols<=3?118:n<=5?96:90,Math.floor((W-14-(cols-1)*6)/cols)));
 return{w,step:0,start:0,grid:true,cols}}
 function renderHand(){renderHand0();postHand();try{passBtn()}catch(e){}}
-function postHand(){const hc=$('#hcount');const m=me();if(isL()&&hc){const n=m.hand.length;const vis=Math.floor(($('#handWrap').clientWidth-24)/((LV.CW||80)+6));hc.textContent=n>vis?n+' KART · kaydır ›':'';const hh=$('#hand');hh.classList.toggle('more',n>vis&&hh.scrollLeft+hh.clientWidth<hh.scrollWidth-4);hh.classList.toggle('scl',hh.scrollLeft>4);if(!hh._sb){hh._sb=1;hh.addEventListener('scroll',()=>{hh.classList.toggle('scl',hh.scrollLeft>4);hh.classList.toggle('more',hh.scrollLeft+hh.clientWidth<hh.scrollWidth-4)},{passive:true})}}
+function postHand(){const hc=$('#hcount');const m=me();if(isL()&&hc){const n=m.hand.length;const vis=Math.floor(($('#handWrap').clientWidth-24)/((LV.CW||80)+6));hc.textContent=n>vis?n+' KART · kaydır ›':'';const hh=$('#hand');const hw=$('#handWrap');let fl=hw.querySelector('.hfade.l'),fr=hw.querySelector('.hfade.r');if(!fl){fl=document.createElement('i');fl.className='hfade l';fr=document.createElement('i');fr.className='hfade r';hw.appendChild(fl);hw.appendChild(fr)}
+const upd=()=>{const L=hh.scrollLeft>4,Rr=hh.scrollLeft+hh.clientWidth<hh.scrollWidth-4;if(fl._v!==L){fl._v=L;fl.classList.toggle('on',L)}if(fr._v!==Rr){fr._v=Rr;fr.classList.toggle('on',Rr)}};upd();if(!hh._sb){hh._sb=1;let q=0;hh.addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;upd()})},{passive:true})}}
 document.querySelectorAll('#hand .pck').forEach(x=>x.remove());document.querySelectorAll('#hand .card.pdim,#hand .card.psel').forEach(e=>e.classList.remove('pdim','psel'));if(!G.pick||!G.pick.mine)return;const P=G.pick;document.querySelectorAll('#hand .card').forEach(el=>{const id=+el.dataset.id;el.classList.remove('dis','sel');const c=m.hand.find(x=>x.id===id);const on=c&&P.sel.includes(c);el.classList.toggle('pdim',!P.ids.has(id));el.classList.toggle('psel',!!on);if(on){const b=document.createElement('span');b.className='pck';b.textContent=P.n>1?P.sel.indexOf(c)+1:'✓';el.appendChild(b)}})}
 function renderHand0(){const m=me();if(G.sel!=null&&!m.hand.some(c=>c.id===G.sel))G.sel=null;
 const n=m.hand.length;if(!n){const H0=$('#hand');H0._k=null;H0.classList.remove('grid','hs');H0.style.height='';H0.style.maxHeight='';H0.innerHTML=`<div class="hempty"><div class="hei">${UI.shield}</div><b>Elinde kart yok</b><span>${G.emptyWhy||'Kartların atıldı ya da verildi.'}</span><small>Sıran gelince desteden kart çekip oyuna devam edeceksin.</small></div>`;return}G.emptyWhy=null;const g=handGeom(n),mid=(n-1)/2;const hs=sortedHand(m);const H=$('#hand');H.classList.toggle('hs',G.sel!=null);H.classList.toggle('grid',!!g.grid);
@@ -2116,7 +2139,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-014946';
+const BUILD='20261129-022039';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
@@ -2256,7 +2279,7 @@ const end=()=>{if(pc){pc.classList.remove('press');pc.style.removeProperty('--rx
 document.addEventListener('pointerdown',e=>{if(!isL())return;const c=e.target.closest&&e.target.closest('#hand .card');if(!c||c.classList.contains('dis')&&!G?.pick)return;end();pc=c;c.classList.add('press');tilt(e)},{passive:true});
 const tilt=e=>{if(!pc)return;const r=pc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
 pc.style.setProperty('--ry',((x-.5)*16).toFixed(1)+'deg');pc.style.setProperty('--rx',((.5-y)*14).toFixed(1)+'deg');pc.style.setProperty('--gx',(x*100).toFixed(0)+'%');pc.style.setProperty('--gy',(y*100).toFixed(0)+'%')};
-document.addEventListener('pointermove',e=>{if(pc){const r=pc.getBoundingClientRect();if(e.clientX<r.left-30||e.clientX>r.right+30)end();else tilt(e)}},{passive:true});
+let px0=0,py0=0;document.addEventListener('pointerdown',e=>{px0=e.clientX;py0=e.clientY},{passive:true,capture:true});document.addEventListener('pointermove',e=>{if(pc){if(Math.abs(e.clientX-px0)>6||Math.abs(e.clientY-py0)>6)end();else tilt(e)}},{passive:true});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,end,{passive:true}));
 document.addEventListener('scroll',end,{passive:true,capture:true})})();
 function askL(title,text,buttons){return new Promise(res=>{G.sel=null;const z=zoneEl();const g=document.getElementById('game');const P={mine:false,ids:new Set(),view:1};G.pick=P;updateInfo();
