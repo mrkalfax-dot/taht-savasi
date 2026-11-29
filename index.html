@@ -1322,6 +1322,18 @@ html.L #pLobby .lbp>*{white-space:nowrap}
 #lbErr:empty{display:none}
 
 #pLobby .lbp .lbk{margin-left:auto;width:28px;height:28px;flex:none;border-radius:50%;border:1px solid #8a4a3a;background:#2a0f08;color:#ffb0a0;font:800 13px Inter,system-ui;padding:0;display:flex;align-items:center;justify-content:center}
+
+#chatP .cq{max-height:118px;overflow-y:auto;flex-wrap:wrap;justify-content:center;-webkit-overflow-scrolling:touch;padding:2px}
+.cbub.dn{transform:translate(calc(-50% + var(--dx,0px)),calc(0% + var(--dy,0px))) scale(.6)}.cbub.dn.on{transform:translate(calc(-50% + var(--dx,0px)),calc(0% + var(--dy,0px))) scale(1)}
+.cbub.up{transform:translate(calc(-50% + var(--dx,0px)),calc(-100% + var(--dy,0px))) scale(.6)}.cbub.up.on{transform:translate(calc(-50% + var(--dx,0px)),calc(-100% + var(--dy,0px))) scale(1)}
+.cbub:not(.emo)::after{content:'';position:absolute;left:calc(50% - var(--dx,0px));width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg);box-shadow:inherit;z-index:-1}
+.cbub.dn:not(.emo)::after{top:-5px}.cbub.up:not(.emo)::after{bottom:-5px}
+/* iletişim araçları: tek bir sabit çubuk */
+#comm{padding:4px 6px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(30,18,8,.85),rgba(14,8,3,.85));box-shadow:inset 0 0 0 1px rgba(201,162,74,.35)}
+
+#comm{padding:3px 6px 12px!important;align-self:flex-start;margin-top:max(0px,calc(var(--T,0px) * 0))}
+html.L #comm{margin-top:2px}html.L #comm .ib{width:34px!important;height:34px!important}
+#chatP .cq{-webkit-mask-image:linear-gradient(180deg,#000 85%,transparent);mask-image:linear-gradient(180deg,#000 85%,transparent);padding-bottom:10px}
 </style>
 </head>
 <body>
@@ -2540,13 +2552,15 @@ const b=$('#mfBtn');if(b)b.onclick=()=>{const n=($('#mfName').value||'').trim();
 setTimeout(()=>{if(my===_mf&&document.activeElement&&document.activeElement.id!=='mfName')masaFlow(tid)},8000)}
 
 /* ===== Oyun içi iletişim: ifade, hazır söz, yazı, sesli mesaj ===== */
+let _chau=null;function CHAT_AU(){if(!_chau){_chau=new Audio();_chau.setAttribute('playsinline','');_chau.preload='auto'}return _chau}
+document.addEventListener('pointerdown',function un(){try{const a=CHAT_AU();a.muted=true;a.src='data:audio/mp4;base64,AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29tbXA0MgAAAAhmcmVlAAAAAG1kYXQ=';const pr=a.play();if(pr)pr.catch(()=>{}).finally(()=>{a.pause();a.muted=false})}catch(e){}document.removeEventListener('pointerdown',un,true)},true);
 const CHAT={seen:null,unread:0,open:false,list:[],rec:null,
 EMO:['👍','😂','😮','😡','👏','🔥','😢','🤝','😎','🙏'],
-QUICK:['Sıra sende!','Hadi acele et 😅','Güzel hamle!','Bunu ödeyeceksin 😈','İyi oyun 🤝','Şanslısın!','Bir dakika…','Haha 😂'],
+QUICK:['Sıra sende!','Hadi acele et 😅','Bir dakika…','Düşünüyorum 🤔','Güzel hamle! 👏','Vay be! 😮','Bunu ödeyeceksin 😈','Bekle sen 😏','Şanslısın!','Bu nasıl kart? 😂','Beni neden seçtin? 😤','Bana dokunma 🛡️','Acıdı ama… 😢','Kral benim 👑','Taht benim olacak','Hazine bende 💎','İttifak yapalım mı? 🤝','Hile var 😄','Haha 😂','Ellerinize sağlık','İyi oyun 🤝','Bir el daha?','Ses gelmiyor 🔇','Bağlantım koptu, geldim'],
 myName(){const m=G&&G.meIdx>=0&&G.players[G.meIdx];return (m&&m.name)||LS.get('ts_name')||'Oyuncu'},
 async send(o){if(!NET.code)return;const r=(NET.room&&NET.room.round)||0;const k=r+'_ch_'+Date.now().toString(36)+'_'+UID.slice(0,6);
 const d=Object.assign({r,ch:1,s:NET.seat,n:this.myName()},o);this.show(Object.assign({k},d),true);
-try{await fb('PUT','/rooms/'+NET.code+'/m/'+k,d)}catch(e){toast('Mesaj gönderilemedi')}},
+const code=NET.code;try{await fb('PUT','/rooms/'+code+'/m/'+k,d);setTimeout(()=>{fb('DELETE','/rooms/'+code+'/m/'+k).catch(()=>{})},d.a?60000:900000)}catch(e){toast('Mesaj gönderilemedi')}},
 feed(arr){if(this.seen===null){this.seen=new Set(arr.map(x=>x.k));this.list=arr.slice(-30);return}
 for(const d of arr){if(this.seen.has(d.k))continue;this.seen.add(d.k);if(d.s===NET.seat&&d.n===this.myName()&&this.list.some(x=>x.k===d.k))continue;this.show(d,false)}},
 who(d){if(!G)return -1;let i=G.players.findIndex(p=>p.name===d.n);if(i<0&&d.s!=null&&G.players[d.s])i=d.s;return i},
@@ -2557,11 +2571,11 @@ this.renderList()},
 bubble(d,txt){const i=this.who(d);let host=null;if(G&&i>=0){host=i===G.meIdx?document.getElementById('hud'):document.querySelector(`#opps .opp[data-p="${i}"]`)}
 const app=document.getElementById('app');const a=app.getBoundingClientRect();const b=document.createElement('div');b.className='cbub'+(d.e&&!d.t?' emo':'')+(d.a?' aud':'');
 b.innerHTML=(d.e&&!d.t)?esc(d.e):`<b>${esc(d.n||'')}</b> ${esc(txt).slice(0,90)}`;app.appendChild(b);
-let x=a.width/2,y=60;if(host){const r=host.getBoundingClientRect();x=r.left-a.left+r.width/2;y=r.top-a.top+r.height/2}
-b.style.left=x+'px';b.style.top=y+'px';requestAnimationFrame(()=>{const q=b.getBoundingClientRect();let dx=0;if(q.left<a.left+6)dx=a.left+6-q.left;if(q.right>a.right-6)dx=a.right-6-q.right;let dy=0;if(q.top<a.top+4)dy=a.top+4-q.top;if(q.bottom>a.bottom-4)dy=a.bottom-4-q.bottom;b.style.setProperty('--dx',dx+'px');b.style.setProperty('--dy',dy+'px');b.classList.add('on')});
+let x=a.width/2,y=60,dn=true;if(host){const r=host.getBoundingClientRect();x=r.left-a.left+r.width/2;const mid=r.top-a.top+r.height/2;dn=mid<a.height*.45;y=dn?(r.bottom-a.top+10):(r.top-a.top-10)}
+b.classList.add(dn?'dn':'up');b.style.left=x+'px';b.style.top=y+'px';requestAnimationFrame(()=>{const q=b.getBoundingClientRect();let dx=0;if(q.left<a.left+6)dx=a.left+6-q.left;if(q.right>a.right-6)dx=a.right-6-q.right;let dy=0;if(q.top<a.top+4)dy=a.top+4-q.top;if(q.bottom>a.bottom-4)dy=a.bottom-4-q.bottom;b.style.setProperty('--dx',dx+'px');b.style.setProperty('--dy',dy+'px');b.classList.add('on')});
 setTimeout(()=>{b.classList.add('out');setTimeout(()=>b.remove(),400)},d.e&&!d.t?2200:3800)},
 badge(){const b=document.getElementById('btnChat');if(!b)return;let k=b.querySelector('.bd');if(!this.unread){if(k)k.remove();return}if(!k){k=document.createElement('i');k.className='bd';b.appendChild(k)}k.textContent=this.unread>9?'9+':this.unread},
-async play(b64){if(CFG.vol===0||LS.get('ts_vmsg')==='0')return;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')await AC.resume();
+async play(b64){if(CFG.vol===0||LS.get('ts_vmsg')==='0')return;try{const au=CHAT_AU();au.src=b64;au.volume=1;await au.play();return}catch(e0){}try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')await AC.resume();
 const bin=atob(b64.split(',').pop());const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const buf=await AC.decodeAudioData(u.buffer.slice(0));const sr=AC.createBufferSource();sr.buffer=buf;const g=AC.createGain();g.gain.value=1.4;sr.connect(g);g.connect(AC.destination);sr.start()}catch(e){try{const au=new Audio(b64);au.volume=1;await au.play()}catch(e2){toast('Sesli mesaj bu cihazda çalınamadı')}}},
 renderList(){const L=document.querySelector('#chatP .cl');if(!L)return;L.innerHTML=this.list.slice(-30).map(d=>`<div class="cm${d.n===this.myName()?' me':''}"><b>${esc(d.n||'')}</b><span>${d.a?`<button class="cpl" data-k="${esc(d.k)}">▶ Sesli mesaj</button>`:esc(d.e||d.t||'')}</span></div>`).join('')||'<div class="cm0">Henüz mesaj yok. Bir ifade gönder!</div>';
 L.querySelectorAll('.cpl').forEach(x=>x.onclick=()=>{const d=this.list.find(y=>y.k===x.dataset.k);if(d)this.play(d.a)});L.scrollTop=L.scrollHeight},
@@ -2717,7 +2731,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-203306';
+const BUILD='20261129-204815';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
