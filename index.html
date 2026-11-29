@@ -1318,6 +1318,8 @@ html.L #pLobby .lbp{display:flex!important;flex-direction:column;gap:6px;max-hei
 html.L #pLobby .lbp>*{white-space:nowrap}
 
 .inp.shk{animation:shk .4s;border-color:#ff8a6a!important}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+#lbErr:empty{display:none}
 </style>
 </head>
 <body>
@@ -1359,10 +1361,10 @@ html.L #pLobby .lbp>*{white-space:nowrap}
 <div id="lbPlayers" class="lbp"></div>
 </div>
 <div id="lbHost">
-<div class="lab">YAPAY ZEKÂ RAKİP</div><div class="seg" id="segAi"></div>
+<div class="lab" style="display:none">YAPAY ZEKÂ RAKİP</div><div class="seg" id="segAi" style="display:none!important"></div>
 <div class="lab">KAÇ OYUN (MAÇ)</div><div class="seg" id="segTot2"></div>
 <div class="lab">HAMLE SÜRESİ (SANİYE)</div><div class="seg" id="segTsec"></div>
-<div class="lab">ZORLUK</div><div class="seg" id="segDiff2"></div>
+<div class="lab" style="display:none">ZORLUK</div><div class="seg" id="segDiff2" style="display:none!important"></div>
 <button class="btn primary big" id="lbStart" style="margin-top:10px">SAVAŞI BAŞLAT</button>
 </div>
 <div id="lbWait" class="sub2">Oda kurucusunun başlatması bekleniyor…</div>
@@ -2423,8 +2425,8 @@ let nm=b.name;const has=n=>ps.some(p=>p.name.toLocaleLowerCase('tr')===n.toLocal
 await fb('PUT','/rooms/'+b.code+'/p/'+UID,{name:nm,ts:TS});return{code:b.code,seat:-1,token:UID}},
 async host(b){const info=await fb('GET','/rooms/'+b.code+'/info');if(!info)throw E('Oda kapandı',404);if(info.host!==UID)throw E('Bunu sadece kurucu yapabilir',403);return info},
 async settings(b){const info=await API.host(b);const p=sortedP(await fb('GET','/rooms/'+b.code+'/p'));const o={t:TS};if(b.ai!=null)o.ai=Math.max(0,Math.min(10-p.length,b.ai|0));if(b.total!=null){o.total=[1,3,5,7].includes(b.total|0)?(b.total|0):1;if(info.status==='play'&&o.total<(info.mr||1))throw E('Şu anki oyundan daha az olamaz',400)}if(b.diff)o.diff=['easy','normal','hard'].includes(b.diff)?b.diff:'normal';if(b.tsec!=null)o.tsec=TSECS.includes(b.tsec|0)?(b.tsec|0):40;await fb('PATCH','/rooms/'+b.code+'/info',o);return{}},
-async start(b){const info=await API.host(b);const p=sortedP(await fb('GET','/rooms/'+b.code+'/p'));if(p.length+(info.ai||0)<2)throw E('En az 2 oyuncu gerekli',400);
-const round=(info.round||0)+1;const tot=info.total||1;const mr=((info.mr||0)>=tot||(info.mr||0)<1)?1:(info.mr||0)+1;await fb('DELETE','/rooms/'+b.code+'/m');await fb('PATCH','/rooms/'+b.code+'/info',{status:'play',mr,hist:mr===1?'':(info.hist||''),seed:Math.floor(Math.random()*2147483646)+1,round,v:BUILD,pl:JSON.stringify(p.map(x=>({tok:x.tok,name:x.name}))),t:TS});return{}},
+async start(b){const info=await API.host(b);const p=sortedP(await fb('GET','/rooms/'+b.code+'/p'));if(p.length<2)throw E('En az 2 oyuncu gerekli — arkadaşlarını davet et',400);
+const round=(info.round||0)+1;const tot=info.total||1;const mr=((info.mr||0)>=tot||(info.mr||0)<1)?1:(info.mr||0)+1;await fb('DELETE','/rooms/'+b.code+'/m');await fb('PATCH','/rooms/'+b.code+'/info',{status:'play',ai:0,mr,hist:mr===1?'':(info.hist||''),seed:Math.floor(Math.random()*2147483646)+1,round,v:BUILD,pl:JSON.stringify(p.map(x=>({tok:x.tok,name:x.name}))),t:TS});return{}},
 async restart(b){return API.start(b)},
 async gone(b){const room=NET.room||{};const r=room.round||0;if(!b.on&&NET.kicked&&NET.kicked[NET.seat])return{};if(b.on)await fb('PUT','/rooms/'+b.code+'/m/'+r+'_'+NET.seat+'_gone',{r,s:NET.seat,gone:1});else await fb('DELETE','/rooms/'+b.code+'/m/'+r+'_'+NET.seat+'_gone');return{}},
 async state(b){const room=await fb('GET','/rooms/'+b.code);if(!room||!room.info)throw E('Oda kapandı',404);return buildState(room)},
@@ -2483,7 +2485,7 @@ const sa=$('#segAi');sa.innerHTML='';for(let i=0;i<=Math.min(9,maxAi);i++){const
 const st2=$('#segTot2');st2.innerHTML='';[1,3,5,7].forEach(k=>{const b=document.createElement('button');b.textContent=k;if((r.total||1)===k)b.className='on';b.onclick=()=>NET_set({total:k});st2.appendChild(b)});
 $('#lbWait').innerHTML=`Oda kurucusunun başlatması bekleniyor…<br><small style="opacity:.8">Hamle süresi: ${r.tsec||40} saniye · ${r.total||1} oyun</small>`;const sts=$('#segTsec');sts.innerHTML='';TSECS.forEach(k=>{const b=document.createElement('button');b.textContent=k;if((r.tsec||40)===k)b.className='on';b.onclick=()=>NET_set({tsec:k});sts.appendChild(b)});
 const sd=$('#segDiff2');sd.innerHTML='';[['easy','Kolay'],['normal','Normal'],['hard','Zor']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(r.diff===k)b.className='on';b.onclick=()=>NET_set({diff:k});sd.appendChild(b)});
-$('#lbStart').disabled=NET.players.length+(r.ai||0)<2}
+$('#lbStart').disabled=NET.players.length<2}
 async function NET_set(o){try{await api('settings',{code:NET.code,token:NET.token,...o});await NET.sync()}catch(e){$('#lbErr').textContent=e.message}}
 /* yeni katılım */
 /* ===== Kalıcı masa: düzenli arkadaşlar ana ekrandaki uygulamadan istek gönderir ===== */
@@ -2711,7 +2713,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-200940';
+const BUILD='20261129-201256';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
