@@ -1292,6 +1292,7 @@ html.L .hset .hpl{max-height:150px}html.L .hset #okb{margin-top:6px!important;mi
 <button class="btn primary big" id="soloBtn">TEK BAŞINA</button>
 <button class="btn big2" id="onlineBtn">ARKADAŞLARLA</button>
 <button class="btn ghost" id="setupRules">Nasıl oynanır?</button>
+<button class="btn ghost" id="masaShare" style="font-size:13px">Masa linkini paylaş (düzenli arkadaşlar)</button>
 </div>
 <div id="pSolo" class="panel hidden">
 <div class="lab">RAKİP SAYISI</div><div class="seg" id="segOpp"></div>
@@ -2448,6 +2449,14 @@ async function NET_set(o){try{await api('settings',{code:NET.code,token:NET.toke
 async function tableSet(code,name){let tid=LS.get('ts_table');
 if(!tid){tid=newId();const r=await fetch(FB+'/keys/'+tid+'.json',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(OWNER)});if(!r.ok)return;LS.set('ts_table',tid);
 await fb('PUT','/rooms/'+tid+'/info',{status:'table',host:UID,hname:name,cur:code,t:TS})}else await fb('PATCH','/rooms/'+tid+'/info',{cur:code,hname:name,host:UID,t:TS})}
+function gatePaste(){if(OWNER||LS.get('ts_masa'))return;const g=$('#gateTxt');if(!g||g.querySelector('#gpIn'))return;
+const d=document.createElement('div');d.style.cssText='margin-top:14px;font-size:13px;opacity:.95';
+d.innerHTML='<div style="opacity:.75;margin-bottom:6px">Arkadaşının gönderdiği linki kopyalayıp buraya yapıştır:</div><div style="display:flex;gap:6px;justify-content:center"><input id="gpIn" placeholder="Linki yapıştır" autocomplete="off" style="width:170px;padding:9px;border-radius:10px;border:1px solid #8a6a2c;background:#120a04;color:#f3e6c8;font:14px inherit"><button class="btn primary" id="gpBtn" style="padding:9px 12px">GİR</button></div><div id="gpErr" style="color:#ff8a7a;margin-top:6px"></div>';
+g.appendChild(d);
+$('#gpBtn').onclick=()=>{const v=($('#gpIn').value||'').trim();const mm=v.match(/[?&]masa=([a-z0-9]+)/i),mo=v.match(/[?&]oda=([a-z0-9]+)/i);
+if(!mm&&!mo){$('#gpErr').textContent='Bu bir Taht Savaşı linki değil';return}
+if(mm){LS.set('ts_masa',mm[1]);try{history.replaceState(null,'',location.pathname+'?masa='+mm[1])}catch(e){}}
+location.replace(location.pathname+'?'+(mo?'oda='+mo[1]+'&':'')+(mm?'masa='+mm[1]:''))}}
 function masaLink(){const tid=LS.get('ts_table');return location.origin+location.pathname+(tid?'?masa='+tid:'')}
 let _mf=0;
 async function masaFlow(tid){const my=++_mf;const g=$('#gateTxt');LS.set('ts_masa',tid);
@@ -2605,11 +2614,12 @@ $('#createBtn').onclick=async()=>{const n=nameOk();if(!n)return;$('#onErr').text
 $('#joinBtn').onclick=async()=>{const n=nameOk();if(!n)return;const c=$('#inCode').value.trim();if(!c){$('#onErr').textContent='Davet linkiyle gir';return}$('#onErr').textContent='';try{const r=await api('join',{code:c,name:n});await enterRoom(r.code,r.seat,r.token)}catch(e){$('#onErr').textContent=e.message}};
 $('#shareBtn').onclick=async()=>{const tid=LS.get('ts_table');const url=location.origin+location.pathname+'?oda='+NET.code+(tid?'&masa='+tid:'');const nmI=(LS.get('ts_name')||'').trim();const txt=(nmI?nmI+' seni':'Seni')+' Taht Savaşı\'na davet ediyor! Linke dokun, adını yaz, odaya katıl:';try{if(navigator.share){await navigator.share({title:'Taht Savaşı',text:txt,url});return}}catch(e){return}try{await navigator.clipboard.writeText(txt+' '+url);toast('Link kopyalandı')}catch(e){toast(url)}};
 $('#lbStart').onclick=async()=>{try{$('#lbStart').disabled=true;await api('start',{code:NET.code,token:NET.token});await NET.sync()}catch(e){$('#lbErr').textContent=e.message;$('#lbStart').disabled=false}};
+$('#masaShare').onclick=async()=>{try{if(!LS.get('ts_table'))await tableSet('',(LS.get('ts_name')||$('#myName').value||'Kurucu').trim());const url=masaLink();const txt='Taht Savaşı masam! Bu linki bir kez aç, Paylaş → Ana Ekrana Ekle yap. Sonra ben oyun açınca uygulamadan katılabilirsin:';if(navigator.share){try{await navigator.share({title:'Taht Savaşı',text:txt,url});return}catch(e){return}}await navigator.clipboard.writeText(txt+' '+url);toast('Masa linki kopyalandı')}catch(e){toast('Masa linki hazırlanamadı')}};
 $('#lbLeave').onclick=()=>{try{const tid=LS.get('ts_table');if(OWNER&&tid&&NET.room&&NET.room.host===UID)fb('PATCH','/rooms/'+tid+'/info',{cur:''}).catch(()=>{})}catch(e){}leaveRoom();showPanel(OWNER?'pMain':'pGate')};
 $('#takeBtn').onclick=async()=>{const p=G&&G.thinking;if(!p)return;const i=idxOf(p);const seat=Object.keys(NET.seatMap||{}).find(k=>NET.seatMap[k]===i);NET.hideTake();try{await api('move',{code:NET.code,token:NET.token,n:p.ni||0,forSeat:+seat,data:{k:'ai'}});await NET.sync()}catch(e){toast(e.message)}};
 (async()=>{const qs=new URLSearchParams(location.search).get('oda');const qm=new URLSearchParams(location.search).get('masa');if(qm)LS.set('ts_masa',qm);const MASA=qm||LS.get('ts_masa');let sv=null;try{sv=JSON.parse(LS.get('ts_room')||'null')}catch(e){}
-const gate=t=>{if(t)$('#gateTxt').textContent=t;showPanel('pGate')};
-if(!OWNER){showPanel('pGate')}
+const gate=t=>{if(t)$('#gateTxt').textContent=t;showPanel('pGate');gatePaste()};
+if(!OWNER){showPanel('pGate');gatePaste()}
 const code=qs?qs.trim():(sv&&sv.code);
 if(code){try{if(sv&&sv.code===code){try{const r=await api('join',{code,name:LS.get('ts_name')||'Oyuncu'});await enterRoom(r.code,r.seat,r.token);return}catch(e){if(e.status===404||e.status===403)throw e}}
 const room=await fb('GET','/rooms/'+code);if(!room||!room.info)throw E('Bu davet artık geçerli değil.',404);
@@ -2640,7 +2650,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-193425';
+const BUILD='20261129-194219';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
