@@ -1175,6 +1175,20 @@ html.L #hud #passBtn{min-height:30px!important}
 html.L #hud #myScore{height:34px!important}
 html.L #hud #myScore b{font-size:21px!important}
 html.L #hand,html.L #hand.grid{top:calc((var(--RH) - var(--CH)) / 2 - 8px)!important}
+
+/* tahmin / ganimet ekranı: kart ve VAR/YOK yan yana, üst üste binmez */
+.gcard{flex:none}
+#duel .grow{display:flex;flex-direction:column;align-items:center;gap:10px}
+html.L #duel.guess{flex-direction:column!important;gap:6px!important;padding:6px 10px!important;overflow:hidden}
+html.L #duel.guess .vs{gap:8px!important;flex:none}
+html.L #duel.guess .who{width:auto!important;flex-direction:row!important;gap:6px!important;align-items:center}
+html.L #duel.guess .who .sh{width:24px!important;height:28px!important}
+html.L #duel.guess .who b{font-size:13px!important;max-width:110px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.L #duel.guess .sw.q{font-size:20px!important}
+html.L #duel.guess .grow{flex-direction:row;gap:16px;min-height:0}
+html.L #duel.guess .gres{position:relative;z-index:3;min-width:0!important;height:auto!important;font-size:min(30px,calc((var(--TR) - var(--TL) - var(--gw) - 40px) / 5.4))!important;letter-spacing:.04em}
+html.L #duel.guess .gres i{width:9px;height:9px}
+html.L #game:has(#duel.on) #playRow,html.L #game:has(#duel.on) #playTag{visibility:hidden}
 </style>
 </head>
 <body>
@@ -1753,11 +1767,12 @@ if(vm){try{navigator.vibrate&&navigator.vibrate([60,80,120])}catch(e){}shake()}e
 try{burst(b.x,b.y,col,18)}catch(e){}
 G.log.push({msg:`${src.name} → ${v.name}: ${cname}`,tone:vm?'bad':''});
 await sleep(Math.round((vm?700:480)*sp));sv.classList.add('out');tok.classList.add('out');setTimeout(()=>{sv.remove();tok.remove();ring.remove();if(se)se.classList.remove('atkCharge');if(ve)ve.classList.remove('struck','me')},420);if(G!==g0)throw new Error('abort')}
+function dWg(){return isL()&&LV.TB?Math.round(Math.max(56,Math.min(118,(LV.TB-LV.TT-38)/1.41))):132}
 function dW(){return isL()&&LV.TB?Math.round(Math.min(132,(LV.TB-LV.TT-16)/1.41)):132}
 async function guessReveal(p,v,name,ok){
 if(!FXON()||CFG.fast)return;const g0=G;const d=$('#duel');const vm=isMe(v),pm=isMe(p);
-d.className='on'+(vm?' me':'');
-d.innerHTML=`<div class="vs"><div class="who a">${shieldOf(p)}<b>${esc(p.name)}</b></div><div class="sw q">?</div><div class="who v${vm?' me':''}">${shieldOf(v)}<b>${esc(v.name)}</b></div></div><div class="gcard sus" style="--gw:${dW()}px"><div class="gf">${backHTML(dW())}</div><div class="gb">${cardHTML({id:'g',name},{w:dW()})}</div></div><div class="gres"><i></i><i></i><i></i></div>`;
+d.className='on guess'+(vm?' me':'');const gw=dWg();
+d.innerHTML=`<div class="vs"><div class="who a">${shieldOf(p)}<b>${esc(p.name)}</b></div><div class="sw q">?</div><div class="who v${vm?' me':''}">${shieldOf(v)}<b>${esc(v.name)}</b></div></div><div class="grow" style="--gw:${gw}px"><div class="gcard sus"><div class="gf">${backHTML(gw)}</div><div class="gb">${cardHTML({id:'g',name},{w:gw})}</div></div><div class="gres"><i></i><i></i><i></i></div></div>`;
 sfx('turn');G.log.push({msg:`${p.name} tahmin etti: ${name}`});
 await sleep(1700*Math.max(.6,CFG.speed));if(G!==g0)throw new Error('abort');
 const gc=d.querySelector('.gcard'),gr=d.querySelector('.gres');gc.classList.remove('sus');gc.classList.add('flip');sfx('draw');
@@ -1980,8 +1995,8 @@ EFF['İsyan']=async({p,m})=>{const mn=Math.min(...G.players.map(q=>q.hand.length
 for(const q of ws){await say(T(q,`En az kart sende: ${n*m} kart çekiyorsun`,`${q.name} en az kartlı: ${n*m} kart çekiyor`),300);await draw(q,n*m)}};
 async function ganimetShow(p,c,ok){
 if(!FXON()||CFG.fast)return;const g0=G;const d=$('#duel');
-d.className='on';
-d.innerHTML=`<div class="vs"><div class="who a">${shieldOf(p)}<b>${esc(p.name)}</b></div></div><div class="gcard" style="--gw:${dW()}px"><div class="gf">${backHTML(dW())}</div><div class="gb">${cardHTML(c,{w:dW()})}</div></div><div class="gres"></div>`;
+d.className='on guess';const gw=dWg();
+d.innerHTML=`<div class="vs"><div class="who a">${shieldOf(p)}<b>${esc(p.name)}</b></div></div><div class="grow" style="--gw:${gw}px"><div class="gcard"><div class="gf">${backHTML(gw)}</div><div class="gb">${cardHTML(c,{w:gw})}</div></div><div class="gres"></div></div>`;
 sfx('draw');await sleep(450*Math.max(.6,CFG.speed));if(G!==g0)throw new Error('abort');
 const gc=d.querySelector('.gcard'),gr=d.querySelector('.gres');gc.classList.add('flip');sfx('draw');await sleep(420);
 gr.className='gres '+(ok?'yes':'no');gr.textContent=ok?'PUANLI ✓':'GEÇ ✗';sfx(ok?'good':'tap');
@@ -2353,7 +2368,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-151155';
+const BUILD='20261129-153651';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
