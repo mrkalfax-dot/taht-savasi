@@ -1959,7 +1959,8 @@ const take=d=>{p.ni=n+1;if(d.k==='ai'){p.ai=true;p.gone=true;render();return aiF
 const tdf=()=>{const r0=RNG;RNG=Math.random;try{return Object.assign({},tdef?tdef():aiFn(),{t:1})}finally{RNG=r0}};
 const q=NET.peek(seat,n);if(q)return take(q);
 NET.live();
-if(isMe(p)){if(NET.gone&&NET.gone[seat]&&!NET._ungone){NET._ungone=1;api('gone',{code:NET.code,token:NET.token,on:0}).catch(()=>{})}NET.mine=n;let tmo;const tp=new Promise(r=>{tmo=setTimeout(()=>r({__t:1}),Math.max(0,until-Date.now()))});timerShow(p,until);
+if(isMe(p)){try{const rr=(NET.room&&NET.room.round)||0;fb('PUT','/rooms/'+NET.code+'/m/'+rr+'_'+NET.seat+'_live',{r:rr,s:NET.seat,lv:n,rem:Math.max(0,until-Date.now())}).catch(()=>{})}catch(e){}
+if(NET.gone&&NET.gone[seat]&&!NET._ungone){NET._ungone=1;api('gone',{code:NET.code,token:NET.token,on:0}).catch(()=>{})}NET.mine=n;let tmo;const tp=new Promise(r=>{tmo=setTimeout(()=>r({__t:1}),Math.max(0,until-Date.now()))});timerShow(p,until);
 const d=await Promise.race([Date.now()>=until?Promise.resolve({__t:1}):localFn(),NET.wait(seat,n).then(x=>({__q:x})),tp]);clearTimeout(tmo);timerHide();if(G!==g0)throw new Error('abort');
 if(d.__q){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(d.__q)}
 if(d.__t){const q3=NET.peek(seat,n);if(q3){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(q3)}
@@ -1969,7 +1970,8 @@ const q2=NET.peek(seat,n);if(q2)return take(q2);
 p.ni=n+1;NET.post(seat,n,d);return d}
 G.thinking=p;G.waitSince=Date.now();timerShow(p,until);{const tl=lbl&&/[:?]|kart (at|ver|al|çal|seç)|feda/.test(lbl);if(lbl)lbl=lbl.replace(/vereceğin/g,'vereceği').replace(/atacağın/g,'atacağı').replace(/bakacaksın/g,'bakacak').replace(/çalacaksın/g,'çalacak').replace(/değiştireceksin/g,'değiştirecek').replace(/Doğru bildin!/g,'Doğru bildi!').replace(/ seç$/,' seçiyor').replace(/ at$/,' atıyor').replace(/ ver$/,' veriyor').replace(/ al$/,' alıyor').replace(/ çal$/,' çalıyor').replace(/feda et$/,'feda ediyor').replace(/kartını/g,'kartını');narrHTML(tl?`<b>${esc(p.name)}</b> seçim yapıyor…<small>${lbl}</small>`:`<b>${esc(p.name)}</b> ${lbl||'hamle yapıyor'}…<small>${G.cur===p?'Sıra onda':'Onun kararı bekleniyor'}</small>`)}renderOpps();
 let apT=0;const arm=()=>{if(G.meIdx<0)return;const hs=G.players.filter(x=>!x.ai&&!isMe(x)&&x!==p&&!NET.gone[idxOf(x)]).map(idxOf);const mine=idxOf(me());const rank=hs.filter(i=>i<mine).length;
-const delay=NET.gone[seat]?(600+rank*1500):Math.max(0,until-Date.now())+10000+rank*8000;apT=setTimeout(async()=>{if(G!==g0||NET.peek(seat,n))return;try{await NET.sync()}catch(e){}if(G!==g0||NET.peek(seat,n))return;try{await api('move',{code:NET.code,token:NET.token,n,forSeat:seat,data:tdf()});NET.sync()}catch(e){}},delay)};arm();
+const t0=Date.now();let synced=false;NET.miss=NET.miss||{};const due=()=>{if(NET.gone[seat])return t0+600+rank*1500;const lv=NET.lv[seat];if(lv&&lv.n===n&&lv.r===((NET.room&&NET.room.round)||0)){NET.miss[seat]=0;if(!synced){synced=true;if(G.thinking===p)timerShow(p,lv.at+lv.rem)}return lv.at+lv.rem+9000+rank*6000}if((NET.miss[seat]|0)>=2)return t0+4000+rank*1500;return t0+turnMs()+20000+rank*8000};
+const chk=()=>{if(G!==g0||NET.peek(seat,n))return;if(Date.now()<due()){apT=setTimeout(chk,1000);return}fire()};const fire=async()=>{if(G!==g0||NET.peek(seat,n))return;{const lv=NET.lv[seat];if(!(lv&&lv.n===n))NET.miss[seat]=(NET.miss[seat]|0)+1}try{await NET.sync()}catch(e){}if(G!==g0||NET.peek(seat,n))return;try{await api('move',{code:NET.code,token:NET.token,n,forSeat:seat,data:tdf()});NET.sync()}catch(e){}};apT=setTimeout(chk,1000)};arm();
 const d=await NET.wait(seat,n);clearTimeout(apT);if(G!==g0)throw new Error('abort');
 G.thinking=null;G.waitSince=0;timerHide();NET.hideTake();renderOpps();return take(d)}
 function aiCards(cards,n,o){const a=cards.slice();if(o.mode==='random')shuffle(a);else{a.sort((x,y)=>cardVal(y)-cardVal(x));if(o.mode==='low')a.reverse()}return a.slice(0,n)}
@@ -2331,7 +2333,7 @@ function buildState(c){const info=c.info||{};const r=info.round||0;const play=in
 let pl;if(play){try{pl=JSON.parse(info.pl||'[]')}catch(e){pl=[]}}else pl=sortedP(c.p);
 const joins=play?joinsOf(c):[];const me=pl.findIndex(p=>p.tok===UID);if(me>=0)NET.seat=me;else{const jj=joins.find(x=>x.tok===UID);if(jj)NET.seat=jj.seat}
 const moves=[];const ls={},ais={};const md=c.m||{};
-const hs={},gn={};for(const id in md){const d=md[id];if(!d||d.r!==r||d.j||d.rq||d.ch)continue;if(d.ai!=null)ais[d.s]=d.ai;else if(d.hn!=null){(hs[d.s]=hs[d.s]||{})[d.hn]=d.hd}else if(d.gone!=null)gn[d.s]=1;else ls[d.s]=parseL(d.l)}
+const hs={},gn={};for(const id in md){const d=md[id];if(!d||d.r!==r||d.j||d.rq||d.ch)continue;if(d.ai!=null)ais[d.s]=d.ai;else if(d.hn!=null){(hs[d.s]=hs[d.s]||{})[d.hn]=d.hd}else if(d.gone!=null)gn[d.s]=1;else if(d.lv!=null){const o=NET.lv[d.s];if(!o||o.n!==d.lv||o.r!==r)NET.lv[d.s]={n:d.lv,rem:d.rem|0,at:Date.now(),r}}else ls[d.s]=parseL(d.l)}
 NET.gone=gn;
 for(const s in ls){let l=ls[s];if(ais[s]!=null)l=l.slice(0,ais[s]);l.forEach((data,n)=>{if(data!=null)moves.push({seat:+s,n,data})})}
 for(const s in hs)for(const k in hs[s]){const l=ls[s]||[];if(l[+k]==null&&!(ais[s]!=null&&+k>=ais[s])){try{moves.push({seat:+s,n:+k,data:JSON.parse(hs[s][k])})}catch(e){}}}
@@ -2361,7 +2363,7 @@ if(b.forSeat!=null){if(b.data&&b.data.k==='ai'){await API.host(b);await fb('PUT'
 if(MY.round!==r){MY.round=r;MY.l=[]}MY.l[b.n]=b.data;const l=JSON.stringify(MY.l.map(x=>x===undefined?null:x));
 const job=MY.chain.then(()=>fb('PUT','/rooms/'+b.code+'/m/'+r+'_'+NET.seat,{r,s:NET.seat,l}));MY.chain=job.catch(()=>{});await job;return{}}};
 async function api(path,body){const [p,qs]=path.split('?');const b={...(body||{})};if(qs)new URLSearchParams(qs).forEach((v,k)=>b[k]=v);return await API[p](b)}
-const NET={gone:{},on:false,code:null,seat:-1,token:null,last:0,round:0,q:{},waiters:{},replay:false,room:null,players:[],sub:null,
+const NET={lv:{},gone:{},on:false,code:null,seat:-1,token:null,last:0,round:0,q:{},waiters:{},replay:false,room:null,players:[],sub:null,
 reset(){this.q={};this.waiters={};this.last=0;this.seatMap=null},
 peek(s,n){const a=this.q[s];return a?a[n]:undefined},
 hasPending(){return false},
@@ -2567,11 +2569,11 @@ const i=await ask('Savaştan çekilsin mi?','Bu oyun kaybolur.',[{label:'Devam e
 window.addEventListener('resize',()=>{if(G)render()});
 ['gesturestart','gesturechange','gestureend','dblclick'].forEach(t=>document.addEventListener(t,e=>{if(!/INPUT|TEXTAREA/.test((e.target||{}).tagName))e.preventDefault()},{passive:false}));
 let _lt=0,_lx=-99,_ly=-99;document.addEventListener('touchend',e=>{const n=Date.now(),t=(e.changedTouches||[])[0]||{},x=t.clientX||0,y=t.clientY||0;if(n-_lt<300&&Math.abs(x-_lx)<24&&Math.abs(y-_ly)<24&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName)&&!(e.target.closest&&e.target.closest('#hand,#zone,#opps,#game')))e.preventDefault();_lt=n;_lx=x;_ly=y},{passive:false});
-window.__game={startGame,STATS,CFG,NET,get G(){return G}};
+window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-175949';
+const BUILD='20261129-184913';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
