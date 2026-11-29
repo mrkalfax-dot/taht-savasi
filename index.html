@@ -597,7 +597,7 @@ html,body{position:fixed!important;inset:0;width:100%;overscroll-behavior:none}
 .atkWave{position:absolute;width:60px;height:60px;border-radius:50%;border:3px solid var(--ac);box-shadow:0 0 22px var(--ac),inset 0 0 14px var(--ac);pointer-events:none}
 .atkLab{position:absolute;pointer-events:none;font:800 17px var(--serif);letter-spacing:.06em;color:#fff3d6;white-space:nowrap;padding:3px 12px;border-radius:10px;background:linear-gradient(180deg,#3a2612,#160c05);box-shadow:0 0 0 1.5px var(--ac),0 0 16px var(--ac),0 6px 12px #000c;z-index:30}
 .atkLab.me{color:#ffd9cf;background:linear-gradient(180deg,#5a1208,#200402)}
-.atkTok{transition:none}.atkTok:before{content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(from var(--ang,0deg),transparent 0 60%,var(--ac) 85%,transparent);filter:blur(3px);opacity:.85;z-index:-1}
+.atkTok{transition:none}
 .atkCharge{animation:atkCh .55s ease-out}
 @keyframes atkCh{0%{filter:brightness(1)}35%{filter:brightness(1.7) drop-shadow(0 0 12px #ffd873)}100%{filter:brightness(1)}}
 .struck{animation:struck .7s cubic-bezier(.22,.61,.36,1)}
@@ -1141,7 +1141,7 @@ html.L #handWrap .rdots{position:absolute;right:4px;top:12px;bottom:18px;width:5
 html.L #handWrap .rdots i{display:block;width:5px;flex:0 0 14px;border-radius:3px;background:rgba(243,210,122,.25);transition:background .2s}
 html.L #handWrap .rdots i.on{background:#f3d27a}
 
-html.L #hand.nosnap{scroll-snap-type:none!important}
+
 
 html.L #hand .card,html.L #hand.grid .card{touch-action:pan-y!important}
 
@@ -1150,6 +1150,16 @@ html.L #hand .card.press{transform:perspective(700px) translateY(-2px) scale(1.0
 html.L #handWrap .rdots{top:16px}
 
 html.L #playTag.topl{transform:translate(-50%,0)!important;padding:1px 7px 1px 3px!important;z-index:7}html.L #playTag.topl svg{width:12px;height:14px}html.L #playTag.topl b{font-size:10px}
+
+/* şerit */
+html.L #hand,html.L #hand.grid{display:block!important;overflow:hidden!important;touch-action:none!important;scroll-snap-type:none!important}
+html.L #hand .hstrip{display:grid;grid-template-columns:repeat(7,var(--CW));grid-auto-rows:calc(var(--CW) * 1.42 + 6px);column-gap:6px;row-gap:0;align-content:start;will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
+html.L #hand .card,html.L #hand.grid .card{touch-action:none!important;scroll-snap-align:none}
+html.L #hand.drag .card{transition:none!important}
+
+/* performans: ıstakada sürekli box-shadow animasyonu yok (her karede tüm kartları yeniden boyuyordu) */
+.myturn #hand .card:not(.dis):not(.sel),#game.chain #hand .card:not(.dis){animation:none!important;box-shadow:0 0 0 .12em #ffe6a0,0 0 12px rgba(255,200,80,.45),0 .45em 1em rgba(0,0,0,.7)}
+.think b{animation:none}.thinking .think b{animation:dot 1s infinite}
 </style>
 </head>
 <body>
@@ -1245,7 +1255,7 @@ Object.defineProperty(P,'clientY',{configurable:true,enumerable:true,get(){retur
 patch(window.MouseEvent&&MouseEvent.prototype);patch(window.Touch&&Touch.prototype);
 const efp=document.elementFromPoint.bind(document);document.elementFromPoint=(x,y)=>ROT.on?efp(ROT.pw-y,x):efp(x,y);
 // sürükleyerek kaydırma (döndürülmüşken tarayıcı kaydırması yön karıştırır)
-let sd=null,glide=0;const scr=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if(e.scrollWidth>e.clientWidth+1&&/(auto|scroll)/.test(cs.overflowX))return{e,ax:'x'};if(e.scrollHeight>e.clientHeight+1&&/(auto|scroll)/.test(cs.overflowY))return{e,ax:'y'}}return null};
+let sd=null,glide=0;const scr=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){if(e.id==='hand'&&e.querySelector('.hstrip'))return null;const cs=getComputedStyle(e);if(e.scrollWidth>e.clientWidth+1&&/(auto|scroll)/.test(cs.overflowX))return{e,ax:'x'};if(e.scrollHeight>e.clientHeight+1&&/(auto|scroll)/.test(cs.overflowY))return{e,ax:'y'}}return null};
 const pos=ev=>sd.ax==='x'?ev.clientX:ev.clientY;
 addEventListener('pointerdown',ev=>{if(!ROT.on)return;cancelAnimationFrame(glide);const f=scr(ev.target);if(!f){sd=null;return}
 sd={...f,id:ev.pointerId,x0:ev.clientX,y0:ev.clientY,drag:false,base:0,s0:0,tgt:0,raf:0,hist:[]};sd.s0=f.ax==='x'?f.e.scrollLeft:f.e.scrollTop},{capture:true,passive:true});
@@ -1512,13 +1522,13 @@ const w=Math.max(40,Math.min(cols<=3?118:n<=5?96:90,Math.floor((W-14-(cols-1)*6)
 return{w,step:0,start:0,grid:true,cols}}
 function renderHand(){renderHand0();postHand();try{passBtn()}catch(e){}}
 function postHand(){const hc=$('#hcount');const m=me();if(isL()&&hc){const n=m.hand.length;const vis=7;hc.textContent=n>vis?n+' KART · '+Math.ceil(n/7)+' SIRA ↕':'';const hh=$('#hand');const hw=$('#handWrap');let fl=hw.querySelector('.hfade.l'),fr=hw.querySelector('.hfade.r');if(!fl){fl=document.createElement('i');fl.className='hfade l';fr=document.createElement('i');fr.className='hfade r';hw.appendChild(fl);hw.appendChild(fr)}
-const rd=()=>{let d=hw.querySelector('.rdots');const rows=Math.ceil(n/7);if(rows<2){if(d)d.remove();return}if(!d){d=document.createElement('div');d.className='rdots';hw.appendChild(d)}if(d.children.length!==rows)d.innerHTML='<i></i>'.repeat(rows);const rh=(LV.CW||80)*1.42+6;const cur=Math.round(hh.scrollTop/rh);[...d.children].forEach((x,i)=>x.classList.toggle('on',i===cur))};rd();hh._rd=rd;
+const rd=()=>{let d=hw.querySelector('.rdots');const rows=Math.ceil(n/7);if(rows<2){if(d)d.remove();return}if(!d){d=document.createElement('div');d.className='rdots';hw.appendChild(d)}if(d.children.length!==rows)d.innerHTML='<i></i>'.repeat(rows);const cur=hh._row|0;[...d.children].forEach((x,i)=>x.classList.toggle('on',i===cur))};rd();hh._rd=rd;
 const upd=()=>{hh._rd&&hh._rd();const L=hh.scrollLeft>4,Rr=hh.scrollLeft+hh.clientWidth<hh.scrollWidth-4;if(fl._v!==L){fl._v=L;fl.classList.toggle('on',L)}if(fr._v!==Rr){fr._v=Rr;fr.classList.toggle('on',Rr)}};upd();if(!hh._sb){hh._sb=1;let q=0;hh.addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;upd()})},{passive:true})}}
 document.querySelectorAll('#hand .pck').forEach(x=>x.remove());document.querySelectorAll('#hand .card.pdim,#hand .card.psel').forEach(e=>e.classList.remove('pdim','psel'));if(!G.pick||!G.pick.mine)return;const P=G.pick;document.querySelectorAll('#hand .card').forEach(el=>{const id=+el.dataset.id;el.classList.remove('dis','sel');const c=m.hand.find(x=>x.id===id);const on=c&&P.sel.includes(c);el.classList.toggle('pdim',!P.ids.has(id));el.classList.toggle('psel',!!on);if(on){const b=document.createElement('span');b.className='pck';b.textContent=P.n>1?P.sel.indexOf(c)+1:'✓';el.appendChild(b)}})}
 function renderHand0(){const m=me();if(G.sel!=null&&!m.hand.some(c=>c.id===G.sel))G.sel=null;
 const n=m.hand.length;if(!n){const H0=$('#hand');H0._k=null;H0.classList.remove('grid','hs');H0.style.height='';H0.style.maxHeight='';H0.innerHTML=`<div class="hempty"><div class="hei">${UI.shield}</div><b>Elinde kart yok</b><span>${G.emptyWhy||'Kartların atıldı ya da verildi.'}</span><small>Sıran gelince desteden kart çekip oyuna devam edeceksin.</small></div>`;return}G.emptyWhy=null;const g=handGeom(n),mid=(n-1)/2;const hs=sortedHand(m);const H=$('#hand');H.classList.toggle('hs',G.sel!=null);H.classList.toggle('grid',!!g.grid);
-if(g.grid){const sT=H.scrollTop;H.style.height='';const hh=hs.map(c=>cardHTML(c,{w:g.w,hid:G.hide.has(c.id),sel:G.sel===c.id,dis:G.humanTurn&&(G.chain?!G.chain.ids.has(c.id):!canPlay(m,c))})).join('');const hk=hh+(G.pick&&G.pick.mine?'|P':'');if(H._k!==hk){H.innerHTML=hh;H._k=hk}else H.querySelectorAll('.card.peek').forEach(e=>e.classList.remove('peek'))
-H.style.maxHeight='';H.scrollTop=sT}
+if(g.grid){const sT=H.scrollTop;H.style.height='';const hh=hs.map(c=>cardHTML(c,{w:g.w,hid:G.hide.has(c.id),sel:G.sel===c.id,dis:G.humanTurn&&(G.chain?!G.chain.ids.has(c.id):!canPlay(m,c))})).join('');const hk=hh+(G.pick&&G.pick.mine?'|P':'')+(isL()?'|L':'');if(H._k!==hk){H.innerHTML=isL()?'<div class="hstrip">'+hh+'</div>':hh;H._k=hk;if(isL())hsApply(H,true)}else H.querySelectorAll('.card.peek').forEach(e=>e.classList.remove('peek'))
+H.style.maxHeight='';if(!isL())H.scrollTop=sT}
 else{H.style.maxHeight='';H.style.height=Math.round(g.w*1.42+30)+'px';
 H._k=null;H.innerHTML=hs.map((c,i)=>{const d=i-mid;const st=`;left:${(g.start+i*g.step).toFixed(1)}px;--rot:${(d*(n>6?2.2:3)).toFixed(1)}deg;--ty:${(d*d*1.5).toFixed(1)}px;z-index:${i+1}`;
 return cardHTML(c,{w:g.w,st,hid:G.hide.has(c.id),sel:G.sel===c.id,dis:G.humanTurn&&(G.chain?!G.chain.ids.has(c.id):!canPlay(m,c))})}).join('')}
@@ -1575,6 +1585,27 @@ if(!show){b.style.display='none';b.classList.remove('arm');return}if(!b.classLis
 function hyTR(n){const V='aeıioöuüâîûAEIİOÖUÜÂÎÛ';const isV=c=>V.includes(c);return String(n||'').split(' ').map(w=>{if(w.length<8)return esc(w);const ch=[...w];let out='',last=0;const br=[];
 for(let i=1;i<ch.length-1;i++){if(!isV(ch[i])&&isV(ch[i+1])&&i-1>=0){const j=isV(ch[i-1])?i:i;if(j-last>=3&&ch.length-j>=3){br.push(j);last=j}}}
 let o='',k=0;br.forEach(b=>{o+=esc(ch.slice(k,b).join(''))+'&shy;';k=b});o+=esc(ch.slice(k).join(''));return o}).join(' ')}
+/* ===== ıstaka şeridi: GPU ile kayan 7'li sıralar ===== */
+function hsRowH(){return (LV.CW||80)*1.42+6}
+function hsRows(H){const n=H.querySelectorAll('.hstrip>.card').length;return Math.max(1,Math.ceil(n/7))}
+function hsSet(H,y){const st=H.querySelector('.hstrip');if(st)st.style.transform=`translate3d(0,${(-y).toFixed(2)}px,0)`;H._y=y}
+function hsApply(H,keep){const rows=hsRows(H);H._row=Math.max(0,Math.min(rows-1,H._row|0));hsSet(H,H._row*hsRowH());H._rd&&H._rd()}
+function hsGoRow(H,r,ms){cancelAnimationFrame(H._an);const rows=hsRows(H);r=Math.max(0,Math.min(rows-1,r));const y0=H._y||0,y1=r*hsRowH(),d=y1-y0;H._row=r;H._rd&&H._rd();if(Math.abs(d)<.5){hsSet(H,y1);return}
+const T=ms||Math.min(420,Math.max(220,Math.abs(d)*1.6)),t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/T),e=1-Math.pow(1-k,3);hsSet(H,y0+d*e);if(k<1)H._an=requestAnimationFrame(st)};H._an=requestAnimationFrame(st)}
+(()=>{let d=null;
+document.addEventListener('pointerdown',e=>{if(!isL())return;const H=e.target.closest&&e.target.closest('#hand');if(!H||!H.querySelector('.hstrip'))return;cancelAnimationFrame(H._an);
+d={H,id:e.pointerId,y0:e.clientY,x0:e.clientX,base:H._y||0,drag:false,hist:[[performance.now(),e.clientY]],raf:0,ty:H._y||0}},{passive:true,capture:true});
+document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dy=e.clientY-d.y0,dx=e.clientX-d.x0;
+if(!d.drag){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;d.drag=true;d.y0=e.clientY;d.H.classList.add('drag');document.querySelectorAll('#hand .card.press,#hand .card.peek').forEach(c=>c.classList.remove('press','peek'))}
+const now=performance.now();d.hist.push([now,e.clientY]);while(d.hist.length>2&&now-d.hist[0][0]>90)d.hist.shift();
+const max=(hsRows(d.H)-1)*hsRowH();let y=d.base-(e.clientY-d.y0);if(y<0)y=y*.35;else if(y>max)y=max+(y-max)*.35;d.ty=y;
+if(!d.raf)d.raf=requestAnimationFrame(()=>{if(!d)return;d.raf=0;hsSet(d.H,d.ty)})},{passive:true,capture:true});
+const up=e=>{if(!d||e.pointerId!==d.id)return;const s0=d;d=null;cancelAnimationFrame(s0.raf);if(!s0.drag)return;s0.H.classList.remove('drag');hsSet(s0.H,s0.ty);
+const h=s0.hist;let v=0;if(h.length>1){const a=h[0],b=h[h.length-1],dt=b[0]-a[0];if(dt>0&&performance.now()-b[0]<80)v=-(b[1]-a[1])/dt}
+const rh=hsRowH(),r0=Math.round(s0.base/rh),dd=(s0.ty-s0.base)/rh;let r=Math.round(s0.ty/rh);if(r===r0&&(Math.abs(dd)>.25||Math.abs(v)>.12)){const dir=Math.abs(v)>.12?Math.sign(v):Math.sign(dd);r=r0+dir}if(Math.abs(v)>.9)r+=Math.sign(v);hsGoRow(s0.H,r);
+const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350)};
+document.addEventListener('pointerup',up,{capture:true,passive:true});document.addEventListener('pointercancel',up,{capture:true,passive:true});
+document.addEventListener('wheel',e=>{if(!isL())return;const H=e.target.closest&&e.target.closest('#hand');if(!H||!H.querySelector('.hstrip'))return;e.preventDefault();if(H._wl&&performance.now()-H._wl<260)return;H._wl=performance.now();hsGoRow(H,(H._row|0)+(e.deltaY>0?1:-1))},{passive:false})})();
 function oppAct(i){const p=G&&G.players[i];if(!p)return;if(G.targeting){if(G.targeting.cands.includes(p)){const r=G.targeting.res;G.targeting=null;sfx('tap');renderOpps();r(p)}else{sfx('tap');toast('Bu oyuncu seçilemez')}}else showOpp(p)}
 (()=>{let dn=null,lastH=0,lastDn=0;const at=(x,y)=>{const e=document.elementFromPoint(x,y);const o=e&&e.closest&&e.closest('#opps .opp');return o?+o.dataset.p:null};
 const clr=()=>document.querySelectorAll('#opps .opp.pressed').forEach(x=>x.classList.remove('pressed'));
@@ -1651,7 +1682,7 @@ async function arrow(src,v,col){if(!FXON())return;const a=avatarOf(src),b=avatar
 const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','arr');
 const mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-(Math.abs(a.x-b.x)<40?0:30)+(Math.abs(a.x-b.x)<40?(a.x<200?60:-60):0);
 const cx=Math.abs(a.x-b.x)<40?(a.x+120*(a.x<200?1:-1)):mx;
-svg.innerHTML=`<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="${col}"/></marker></defs><path d="M${a.x} ${a.y} Q${cx} ${my} ${b.x} ${b.y}" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#ah)" style="filter:drop-shadow(0 0 6px ${col})" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>`;
+svg.innerHTML=`<path d="M${a.x} ${a.y} Q${cx} ${my} ${b.x} ${b.y}" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 6px ${col})" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>`;
 $('#fx').appendChild(svg);const p=svg.querySelector('path');
 await p.animate([{strokeDashoffset:100},{strokeDashoffset:0}],{duration:380*CFG.speed,fill:'forwards',easing:'ease-out'}).finished;
 svg.animate([{opacity:1},{opacity:0}],{duration:500*CFG.speed,delay:350*CFG.speed,fill:'forwards'}).finished.then(()=>svg.remove())}
@@ -1693,7 +1724,7 @@ if(G!==g0){sv.remove();tok.remove();ring.remove();throw new Error('abort')}
 const T=Math.round(Math.max(700,Math.min(1050,dist*2))*sp),t0=performance.now();let lastTr=0;
 await new Promise(res=>{const step=now=>{let t=Math.min(1,(now-t0)/T);const e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;const u=1-e;
 const x=u*u*a.x+2*u*e*mx+e*e*b.x,y=u*u*a.y+2*u*e*my+e*e*b.y;const tx=2*u*(mx-a.x)+2*e*(b.x-mx),ty=2*u*(my-a.y)+2*e*(b.y-my);const ang=Math.atan2(ty,tx)*180/Math.PI;
-tok.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${1+.35*Math.sin(Math.PI*e)})`;tok.style.setProperty('--ang',ang+'deg');
+tok.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%) scale(${1+.35*Math.sin(Math.PI*e)})`;
 paths.forEach(pp=>pp.style.strokeDashoffset=PL*(1-e));
 if(now-lastTr>34){lastTr=now;const tr=document.createElement('div');tr.className='atkTr';tr.style.cssText=`left:${x}px;top:${y}px;--ac:${col}`;fx.appendChild(tr);tr.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:.8},{transform:'translate(-50%,-50%) scale(.2)',opacity:0}],{duration:520,easing:'ease-out'}).finished.then(()=>tr.remove())}
 if(t<1&&G===g0)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
@@ -2307,7 +2338,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-122208';
+const BUILD='20261129-140815';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
