@@ -1160,6 +1160,21 @@ html.L #hand.drag .card{transition:none!important}
 /* performans: ıstakada sürekli box-shadow animasyonu yok (her karede tüm kartları yeniden boyuyordu) */
 .myturn #hand .card:not(.dis):not(.sel),#game.chain #hand .card:not(.dis){animation:none!important;box-shadow:0 0 0 .12em #ffe6a0,0 0 12px rgba(255,200,80,.45),0 .45em 1em rgba(0,0,0,.7)}
 .think b{animation:none}.thinking .think b{animation:dot 1s infinite}
+
+/* ıstaka: dengeli tepsi — eşit kenar boşlukları, sağda sıra göstergesi */
+html.L #hand,html.L #hand.grid{position:absolute!important;left:15px!important;right:30px!important;top:5px!important;bottom:auto!important;width:auto!important;height:calc(var(--CH) + 12px)!important;max-height:none!important;padding:8px 0 0!important;margin:0!important;box-sizing:border-box!important}
+html.L #hand .hstrip{grid-template-columns:repeat(7,var(--CW))!important;grid-auto-rows:var(--CH)!important;column-gap:8px!important;row-gap:14px!important;justify-content:center!important}
+html.L #hand .card{width:var(--CW)!important;height:var(--CH)!important}
+html.L #hand.grid .card.sel,html.L #hand .card.psel{transform:translateY(-5px)!important}
+html.L #handWrap .rdots{right:11px!important;top:10px!important;bottom:10px!important;width:6px!important;gap:5px!important}
+html.L #handWrap .rdots i{width:6px!important;flex:0 0 16px!important}
+html.L #hcount{display:none!important}
+
+html.L #hud{padding:6px!important;gap:5px!important}
+html.L #hud #passBtn{min-height:30px!important}
+html.L #hud #myScore{height:34px!important}
+html.L #hud #myScore b{font-size:21px!important}
+html.L #hand,html.L #hand.grid{top:calc((var(--RH) - var(--CH)) / 2 - 8px)!important}
 </style>
 </head>
 <body>
@@ -1586,7 +1601,7 @@ function hyTR(n){const V='aeıioöuüâîûAEIİOÖUÜÂÎÛ';const isV=c=>V.inc
 for(let i=1;i<ch.length-1;i++){if(!isV(ch[i])&&isV(ch[i+1])&&i-1>=0){const j=isV(ch[i-1])?i:i;if(j-last>=3&&ch.length-j>=3){br.push(j);last=j}}}
 let o='',k=0;br.forEach(b=>{o+=esc(ch.slice(k,b).join(''))+'&shy;';k=b});o+=esc(ch.slice(k).join(''));return o}).join(' ')}
 /* ===== ıstaka şeridi: GPU ile kayan 7'li sıralar ===== */
-function hsRowH(){return (LV.CW||80)*1.42+6}
+function hsRowH(){return (LV.CH||Math.round((LV.CW||80)*1.42))+14}
 function hsRows(H){const n=H.querySelectorAll('.hstrip>.card').length;return Math.max(1,Math.ceil(n/7))}
 function hsSet(H,y){const st=H.querySelector('.hstrip');if(st)st.style.transform=`translate3d(0,${(-y).toFixed(2)}px,0)`;H._y=y}
 function hsApply(H,keep){const rows=hsRows(H);H._row=Math.max(0,Math.min(rows-1,H._row|0));hsSet(H,H._row*hsRowH());H._rd&&H._rd()}
@@ -2338,7 +2353,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-140815';
+const BUILD='20261129-151155';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
@@ -2376,11 +2391,11 @@ rotUpd();const W=app.clientWidth||innerWidth,H=app.clientHeight||innerHeight;con
 const narr=document.getElementById('narr'),hud=document.getElementById('hud'),tb=document.getElementById('table');
 if(!L){if(narr&&hud&&narr.parentNode!==hud)hud.appendChild(narr);layRe('P'+W+'x'+H);return}
 const s=safeIns();const M=Math.round(Math.max(s.l,s.r)+(Math.max(s.l,s.r)>0?2:12));const B=Math.round(Math.max(s.b,6));const T=Math.round(s.t);
-const MW=Math.round(Math.max(104,Math.min(150,W*.15)));const RW=W-M-(M+MW+8);const CW=Math.floor(Math.max(48,Math.min(102,H*.212,(RW-28-6*6)/7)));const RH=Math.round(CW*1.42)+30;const RT=H-B-RH;const TT=Math.round(T+Math.max(86,H*.235));const TB=RT-24;
+const MW=Math.round(Math.max(104,Math.min(150,W*.15)));const RW=W-M-(M+MW+8);const CW=Math.floor(Math.max(46,Math.min(96,H*.2,(RW-30-26-6*8)/7)));const CH=Math.round(CW*1.42);const RH=Math.max(CH+28,128);const RT=H-B-RH;const TT=Math.round(T+Math.max(86,H*.235));const TB=RT-24;
 const side=Math.round(Math.max(170,Math.min(180,W*.2)));const TL=M+side,TR=W-M-side;
 const PW=Math.round(Math.max(44,Math.min(66,(TB-TT)*.5)));
-Object.assign(LV,{W,H,M,B,T,CW,RH,RT,MW,TT,TB,TL,TR,PW});
-const st=de.style;for(const k of ['M','T','CW','RH','RT','MW','TT','TB','TL','TR','PW'])st.setProperty('--'+k,LV[k]+'px');
+Object.assign(LV,{W,H,M,B,T,CW,CH,RH,RT,MW,TT,TB,TL,TR,PW});
+const st=de.style;for(const k of ['M','T','CW','CH','RH','RT','MW','TT','TB','TL','TR','PW'])st.setProperty('--'+k,LV[k]+'px');
 if(narr&&tb&&narr.parentNode!==tb)tb.appendChild(narr);
 const gsig=W+'x'+H+'|'+CW+'|'+(ROT.on?1:0);if(typeof G!=='undefined'&&G&&G.players&&(layL._g!==gsig||!G._laid)){layL._g=gsig;G._laid=1;try{placeSeats();placeStage();if(G.pick&&G.pick.paint)G.pick.paint()}catch(e){}}layRe('L'+W+'x'+H+'c'+CW)}
 let _lsig='';function layRe(sig){if(sig===_lsig)return;const first=!_lsig;_lsig=sig;if(first||typeof G==='undefined'||!G||!G.players)return;try{const h=$('#hand'),o=$('#opps');if(h)h._k=null;if(o)o._k=null;render();if(G.pick&&G.pick.paint)G.pick.paint()}catch(e){}}
