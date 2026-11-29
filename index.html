@@ -1249,6 +1249,26 @@ html.L #narr{z-index:8!important}
 
 #btnChat{position:relative!important;right:auto!important;top:auto!important;margin-left:auto;margin-right:8px;flex:none}
 html.L #btnChat{width:36px!important;height:36px!important}
+
+/* iletişim: üst çubukta ayrı araçlar */
+#comm{display:flex;gap:6px;margin-left:auto;margin-right:8px;flex:none;align-items:center}
+#comm .ib{position:relative;width:38px;height:38px;border-radius:50%;color:#F3DC8C;background:radial-gradient(circle at 50% 30%,#3a2c1e,#0e0a06);border:1.5px solid #b8892c;display:flex;align-items:center;justify-content:center;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.L #comm .ib{width:36px;height:36px}
+#comm .ib .lb{position:absolute;top:100%;margin-top:2px;left:50%;transform:translateX(-50%);font:800 7.5px Inter,system-ui;letter-spacing:.08em;color:#c9a24a;white-space:nowrap;pointer-events:none}
+#comm .ib.act{background:radial-gradient(circle at 50% 30%,#6a4c22,#2a1a08);box-shadow:0 0 0 2px #f3d27a}
+#btnTalk.arm{background:radial-gradient(circle at 50% 30%,#7a5a20,#2a1a08)}
+#btnTalk.rec{background:radial-gradient(circle at 50% 30%,#ff6a4a,#8a1a08)!important;border-color:#ffd0c0!important;color:#fff!important;animation:recP .9s ease-in-out infinite;box-shadow:0 0 0 4px rgba(255,80,50,.35),0 0 18px rgba(255,80,50,.6)}
+#btnChat{margin:0!important}
+#comm #btnChat .bd{position:absolute;right:-5px;top:-5px}
+#emoP{position:absolute;z-index:80;display:grid;grid-template-columns:repeat(5,44px);gap:5px;padding:8px;border-radius:14px;background:linear-gradient(180deg,#33261a,#160e07);box-shadow:0 0 0 1.5px #c9a24a,0 12px 30px #000d}
+#emoP button{width:44px;height:42px;font-size:24px;border-radius:10px;border:1px solid #5a4020;background:#1d130a;padding:0}
+#emoP button:active{transform:scale(.9)}
+#recTag{position:absolute;z-index:81;padding:6px 12px;border-radius:12px;background:#2a0a04;color:#ffe6dc;font:700 12.5px Inter,system-ui;box-shadow:0 0 0 1.5px #ff7a5a,0 8px 20px #000c;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#recTag i{width:9px;height:9px;border-radius:50%;background:#ff4a30;animation:blink 1s infinite}#recTag b{color:#fff;font-size:14px}
+#chatP .ce,#chatP .cmic,#chatP .chint{display:none}
+#chatP .cl{max-height:130px}
+
+#chatP .cq{flex-wrap:wrap;justify-content:center;overflow:visible}
 </style>
 </head>
 <body>
@@ -1733,8 +1753,8 @@ const n=$('#narr');const same=n._h===msg;n._h=msg;if(!same)n.textContent=msg;n.s
 if(!same){n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop')}
 if(ms)await sleep(ms)}
 function narrHTML(html){const n=$('#narr');if(n._h===html)return;n._h=html;n.innerHTML=html;n.style.color='#F3E6C8';n.classList.remove('pop');void n.offsetWidth;n.classList.add('pop');fitNarr()}
-(()=>{const n=document.getElementById('narr');if(!n||!window.MutationObserver)return;let q=0;new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;fitNarr()})}).observe(n,{childList:true,characterData:true,subtree:true})})();
-function fitNarr(){const n=$('#narr');if(!n||!isL())return;n.style.removeProperty('font-size');[...n.children].forEach(c=>c.style.removeProperty('font-size'));if(!n.textContent)return;let f=parseFloat(getComputedStyle(n).fontSize)||15,k=0;const over=()=>n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1;while(over()&&k++<24&&f>9.5){f-=.5;n.style.setProperty('font-size',f+'px','important');[...n.children].forEach(c=>c.style.setProperty('font-size',f+'px','important'))}}
+(()=>{const n=document.getElementById('narr');if(!n||!window.MutationObserver)return;let q=0;const kick=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;fitNarr()})};new MutationObserver(kick).observe(n,{childList:true,characterData:true,subtree:true});if(window.ResizeObserver){let lw=0;new ResizeObserver(()=>{const w=n.clientWidth;if(w!==lw){lw=w;kick()}}).observe(n)}})();
+function fitNarr(){const n=$('#narr');if(!n||!isL())return;n.style.removeProperty('font-size');[...n.children].forEach(c=>c.style.removeProperty('font-size'));if(!n.textContent)return;let f=parseFloat(getComputedStyle(n).fontSize)||15,k=0;const over=()=>n.scrollWidth>n.clientWidth+1||n.scrollHeight>n.clientHeight+1;[...n.children].forEach(c=>c.style.removeProperty('display'));while(over()&&k++<24&&f>9.5){f-=.5;n.style.setProperty('font-size',f+'px','important');[...n.children].forEach(c=>c.style.setProperty('font-size',f+'px','important'))}if(over()){const sm=n.querySelector('small');if(sm)sm.style.setProperty('display','none','important')}}
 async function banner(text,gold){if(!FXON())return;const b=$('#turnBanner');b.classList.toggle('gold',!!gold);b.querySelector('span').textContent=text;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');await sleep(1000);b.classList.remove('on')}
 function shake(){if(!FXON())return;const a=$('#app');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake');const f=$('#flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
 function hurt(p){if(!FXON())return;if(isMe(p)){shake();return}const el=document.querySelector(`.opp[data-p="${idxOf(p)}"]`);if(el){el.classList.remove('hurt');void el.offsetWidth;el.classList.add('hurt')}}
@@ -2361,7 +2381,7 @@ const players=[...hum.map((h,i)=>({name:h.name,ai:false,house:i})),...ais.map((n
 const seats=hum.map(h=>h.seat);const meIdx=seats.indexOf(this.seat);
 const remap={};seats.forEach((s,i)=>remap[s]=i);const q={};for(const s in this.q)q[remap[s]!=null?remap[s]:s]=this.q[s];this.q=q;this.seatMap=remap;
 {let h=[];try{h=JSON.parse(st.hist||'[]')}catch(e){}MATCH={total:st.total||1,n:st.mr||1,hist:h.slice(0,(st.mr||1)-1)}}
-this.on=true;this.replay=this.last>0;try{chatBtn();document.getElementById('btnChat').style.display=''}catch(e){}CFG.diff=st.diff;CFG.fast=this.replay;CFG.autoHuman=false;
+this.on=true;this.replay=this.last>0;try{chatBtn();document.getElementById('comm').style.display=''}catch(e){}CFG.diff=st.diff;CFG.fast=this.replay;CFG.autoHuman=false;
 $('#result').classList.remove('open');closeModal();
 startGame({},{seed:+st.seed,players,meIdx:meIdx>=0?meIdx:((this.joins||[]).some(j=>j.seat===this.seat)?-1:0)})},
 connect(){if(this.sub)return;const c=this.code;let cache={};let es;
@@ -2404,7 +2424,7 @@ for(const d of arr){if(this.seen.has(d.k))continue;this.seen.add(d.k);if(d.s===N
 who(d){if(!G)return -1;let i=G.players.findIndex(p=>p.name===d.n);if(i<0&&d.s!=null&&G.players[d.s])i=d.s;return i},
 show(d,mine){if(this.list.some(x=>x.k===d.k))return;this.list.push(d);if(this.list.length>40)this.list.shift();
 const txt=d.e||d.t||(d.a?'🔊 Sesli mesaj':'');this.bubble(d,txt);
-if(!mine){if(!this.open){this.unread++;this.badge()}if(!d.a&&!d.e)sfx('tap');if(d.a)this.play(d.a)}
+if(!mine){if(this.open!=='msg'&&d.t){this.unread++;this.badge()}if(!d.a&&!d.e)sfx('tap');if(d.a)this.play(d.a)}
 this.renderList()},
 bubble(d,txt){const i=this.who(d);let host=null;if(G&&i>=0){host=i===G.meIdx?document.getElementById('hud'):document.querySelector(`#opps .opp[data-p="${i}"]`)}
 const app=document.getElementById('app');const a=app.getBoundingClientRect();const b=document.createElement('div');b.className='cbub'+(d.e&&!d.t?' emo':'')+(d.a?' aud':'');
@@ -2417,26 +2437,43 @@ async play(b64){if(CFG.vol===0||LS.get('ts_vmsg')==='0')return;try{if(!AC)AC=new
 const bin=atob(b64.split(',').pop());const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const buf=await AC.decodeAudioData(u.buffer.slice(0));const sr=AC.createBufferSource();sr.buffer=buf;const g=AC.createGain();g.gain.value=1.4;sr.connect(g);g.connect(AC.destination);sr.start()}catch(e){try{const au=new Audio(b64);au.volume=1;await au.play()}catch(e2){toast('Sesli mesaj bu cihazda çalınamadı')}}},
 renderList(){const L=document.querySelector('#chatP .cl');if(!L)return;L.innerHTML=this.list.slice(-30).map(d=>`<div class="cm${d.n===this.myName()?' me':''}"><b>${esc(d.n||'')}</b><span>${d.a?`<button class="cpl" data-k="${esc(d.k)}">▶ Sesli mesaj</button>`:esc(d.e||d.t||'')}</span></div>`).join('')||'<div class="cm0">Henüz mesaj yok. Bir ifade gönder!</div>';
 L.querySelectorAll('.cpl').forEach(x=>x.onclick=()=>{const d=this.list.find(y=>y.k===x.dataset.k);if(d)this.play(d.a)});L.scrollTop=L.scrollHeight},
-toggle(on){this.open=on??!this.open;let P=document.getElementById('chatP');if(!this.open){if(P)P.remove();return}
-this.unread=0;this.badge();P=document.createElement('div');P.id='chatP';
-P.innerHTML=`<div class="ch"><b>Sohbet</b><button class="cx" aria-label="Kapat">✕</button></div><div class="ce">${this.EMO.map(e=>`<button>${e}</button>`).join('')}</div><div class="cq">${this.QUICK.map(t=>`<button>${esc(t)}</button>`).join('')}</div><div class="cl"></div><div class="ci"><input maxlength="80" placeholder="Mesaj yaz…" enterkeyhint="send"><button class="cs">GÖNDER</button><button class="cmic" aria-label="Basılı tut, konuş">🎤</button></div><div class="chint">🎤 basılı tut, konuş, bırakınca gider (en fazla 10 sn)</div>`;
-document.getElementById('app').appendChild(P);this.renderList();
-P.querySelector('.cx').onclick=()=>this.toggle(false);
-P.querySelectorAll('.ce button').forEach(b=>b.onclick=()=>{this.send({e:b.textContent});this.toggle(false)});
+toggle(on,kind){kind=kind||'msg';const was=this.open===kind;['chatP','emoP'].forEach(id=>{const x=document.getElementById(id);if(x)x.remove()});document.querySelectorAll('#comm .ib').forEach(x=>x.classList.remove('act'));
+if(on===false||(on==null&&was)){this.open=false;return}this.open=kind;document.getElementById(kind==='emo'?'btnEmo':'btnChat').classList.add('act');
+const app=document.getElementById('app');
+if(kind==='emo'){const P=document.createElement('div');P.id='emoP';P.innerHTML=this.EMO.map(e=>`<button>${e}</button>`).join('');app.appendChild(P);this.place(P,'btnEmo');
+P.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();this.send({e:b.textContent});this.toggle(false)});return}
+this.unread=0;this.badge();const P=document.createElement('div');P.id='chatP';
+P.innerHTML=`<div class="ch"><b>Mesajlar</b><button class="cx" aria-label="Kapat">✕</button></div><div class="cq">${this.QUICK.map(t=>`<button>${esc(t)}</button>`).join('')}</div><div class="cl"></div><div class="ci"><input maxlength="80" placeholder="Mesaj yaz…" enterkeyhint="send" autocomplete="off"><button class="cs">GÖNDER</button></div>`;
+app.appendChild(P);this.renderList();P.querySelector('.cx').onclick=()=>this.toggle(false);
 P.querySelectorAll('.cq button').forEach(b=>b.onclick=()=>{this.send({t:b.textContent});this.toggle(false)});
-const inp=P.querySelector('input');const go=()=>{const t=inp.value.trim();if(!t)return;inp.value='';this.send({t:t.slice(0,80)})};P.querySelector('.cs').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
-const mic=P.querySelector('.cmic');mic.addEventListener('pointerdown',e=>{e.preventDefault();this.recStart(mic)});['pointerup','pointercancel','pointerleave'].forEach(t=>mic.addEventListener(t,()=>this.recStop(mic)))},
-async recStart(btn){if(this.rec)return;if(!navigator.mediaDevices||!window.MediaRecorder){toast('Bu cihaz ses kaydını desteklemiyor');return}
-try{const st=this._st||(this._st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}}));
+const inp=P.querySelector('input');const go=()=>{const t=inp.value.trim();if(!t)return;inp.value='';inp.blur();this.send({t:t.slice(0,80)})};P.querySelector('.cs').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}},
+place(P,bid){const b=document.getElementById(bid),a=document.getElementById('app');if(!b)return;const r=b.getBoundingClientRect(),q=a.getBoundingClientRect();P.style.top=(r.bottom-q.top+16)+'px';P.style.right=Math.max(6,q.right-r.right-8)+'px'},
+recUI(on,txt){let el=document.getElementById('recTag');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='recTag';document.getElementById('app').appendChild(el)}el.innerHTML=txt;this.place(el,'btnTalk')},
+async micStream(){if(this._st&&this._st.getAudioTracks().some(t=>t.readyState==='live'))return this._st;this._st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});return this._st},
+async recStart(btn){if(this.rec||this._starting)return;if(!navigator.mediaDevices||!window.MediaRecorder){toast('Bu cihaz ses kaydını desteklemiyor');return}
+this._starting=true;this._held=true;btn.classList.add('arm');
+try{const fresh=!this._st;const st=await this.micStream();
+if(!this._held){this._starting=false;btn.classList.remove('arm');if(fresh)toast('Mikrofon hazır — şimdi basılı tutup konuş');return}
 const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-const r=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});const ch=[];r.ondataavailable=e=>e.data.size&&ch.push(e.data);
-r.onstop=()=>{btn.classList.remove('rec');const dur=Date.now()-r._t0;if(dur<500){toast('Çok kısa — basılı tutup konuş');return}const bl=new Blob(ch,{type:r.mimeType||mt||'audio/mp4'});if(bl.size>220000){toast('Ses çok uzun');return}
-const fr=new FileReader();fr.onload=()=>this.send({a:fr.result});fr.readAsDataURL(bl)};
-r._t0=Date.now();r.start();this.rec=r;btn.classList.add('rec');this._lim=setTimeout(()=>this.recStop(btn),10000)}catch(e){toast('Mikrofon izni verilmedi')}},
-recStop(btn){clearTimeout(this._lim);const r=this.rec;if(!r)return;this.rec=null;try{r.stop()}catch(e){}}};
-function chatBtn(){if(document.getElementById('btnChat'))return;const b=document.createElement('button');b.id='btnChat';b.className='ib';b.setAttribute('aria-label','Sohbet');
-b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
-b.onclick=e=>{e.stopPropagation();CHAT.toggle()};const g=document.getElementById('btnMenu');g.parentNode.insertBefore(b,g)}
+const r=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});const ch=[];r.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
+r.onstop=()=>{btn.classList.remove('rec','arm');this.recUI(false);clearInterval(this._iv);const dur=Date.now()-r._t0;if(dur<600){toast('Çok kısa — basılı tutup konuş');return}const bl=new Blob(ch,{type:r.mimeType||mt||'audio/mp4'});if(bl.size>220000){toast('Ses çok uzun');return}
+const fr=new FileReader();fr.onload=()=>{this.send({a:fr.result});sfx('swoosh')};fr.readAsDataURL(bl)};
+r._t0=Date.now();r.start(250);this.rec=r;this._starting=false;btn.classList.remove('arm');btn.classList.add('rec');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+const upd=()=>{const t=Math.max(0,10-Math.floor((Date.now()-r._t0)/1000));this.recUI(true,`<i></i>Konuş… <b>${t}</b> sn · bırakınca gider`)};upd();this._iv=setInterval(upd,250);
+this._lim=setTimeout(()=>this.recStop(btn),10000)}catch(e){this._starting=false;btn.classList.remove('arm','rec');toast('Mikrofon izni verilmedi — ayarlardan izin ver')}},
+recStop(btn){this._held=false;clearTimeout(this._lim);const r=this.rec;if(!r)return;this.rec=null;try{r.requestData&&r.requestData()}catch(e){}try{r.stop()}catch(e){}}};
+function chatBtn(){if(document.getElementById('comm'))return;const g=document.getElementById('btnMenu');const w=document.createElement('div');w.id='comm';
+const mk=(id,lbl,svg)=>{const b=document.createElement('button');b.id=id;b.className='ib';b.setAttribute('aria-label',lbl);b.innerHTML=svg+`<span class="lb">${lbl}</span>`;w.appendChild(b);return b};
+const talk=mk('btnTalk','TELSİZ','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>');
+const emo=mk('btnEmo','SEMBOL','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.5a5 5 0 0 0 8 0"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3"/></svg>');
+const msg=mk('btnChat','MESAJ','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>');
+talk.style.touchAction='none';
+talk.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{talk.setPointerCapture(e.pointerId)}catch(_){}CHAT.toggle(false);CHAT.recStart(talk)});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>talk.addEventListener(t,e=>{e.stopPropagation();CHAT.recStop(talk)}));
+talk.addEventListener('contextmenu',e=>e.preventDefault());talk.onclick=e=>e.stopPropagation();
+emo.onclick=e=>{e.stopPropagation();CHAT.toggle(null,'emo')};msg.onclick=e=>{e.stopPropagation();CHAT.toggle(null,'msg')};
+g.parentNode.insertBefore(w,g);
+document.addEventListener('pointerdown',e=>{if(!CHAT.open)return;if(e.target.closest&&e.target.closest('#chatP,#emoP,#comm'))return;CHAT.toggle(false)},true)}
 
 /* oyun sırasında katılan oyuncular (kurucu onaylı) — her cihazda aynı turda, aynı şekilde eklenir */
 function applyJoins(){const js=(NET.on&&NET.joins)||[];if(!js.length)return;G.jdone=G.jdone||new Set();
@@ -2482,7 +2519,7 @@ g.querySelectorAll('.rcl button').forEach(b=>b.onclick=async()=>{const x=pl[+b.d
 try{UID=x.tok;LS.set('ts_uid',x.tok);LS.set('ts_name',x.name);await enterRoom(code,-1,x.tok)}catch(e){$('#rclErr').textContent=e.message||'Bağlanılamadı, tekrar dene';g.querySelectorAll('.rcl button').forEach(z=>z.disabled=false)}})}
 async function enterRoom(code,seat,token){NET.code=code;NET.seat=seat;NET.token=token;NET.round=null;NET.reset();NET.on=false;NET.seatMap=null;LS.set('ts_room',JSON.stringify({code,seat,token}));
 NET.connect();await NET.sync();try{if(NET.gone&&NET.seat>=0&&NET.gone[NET.seat]){NET._ungone=1;await api('gone',{code,token,on:0})}}catch(e){}if(!LS.get('ts_intro')&&!G){LS.set('ts_intro','1');showIntro(()=>{})}}
-function leaveRoom(){try{const b=document.getElementById('btnChat');if(b)b.style.display='none';CHAT.toggle(false);CHAT.seen=null;CHAT.list=[]}catch(e){}NET.code=null;NET.on=false;NET.room=null;LS.set('ts_room','');try{NET.sub&&NET.sub.close&&NET.sub.close()}catch(e){}NET.sub=null;MY.round=-1;MY.l=[];}
+function leaveRoom(){try{const b=document.getElementById('comm');if(b)b.style.display='none';CHAT.toggle(false);CHAT.recUI(false);CHAT.seen=null;CHAT.list=[]}catch(e){}NET.code=null;NET.on=false;NET.room=null;LS.set('ts_room','');try{NET.sub&&NET.sub.close&&NET.sub.close()}catch(e){}NET.sub=null;MY.round=-1;MY.l=[];}
 (function init(){
 const seg=(id,items,get,set)=>{const el=$(id);items.forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;if(get()===k)b.className='on';b.onclick=()=>{set(k);sfx('tap');el.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};el.appendChild(b)})};
 seg('#segOpp',[1,2,3,4,5,6,7,8,9].map(i=>[i,String(i)]),()=>CFG.opps,v=>CFG.opps=v);
@@ -2534,7 +2571,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-175021';
+const BUILD='20261129-175949';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
@@ -2586,7 +2623,7 @@ const sm=nt>=5||nl>1;els.forEach(el=>el.classList.toggle('sm',sm));
 const apr=document.getElementById('app').getBoundingClientRect();const rel=e=>{const r=e.getBoundingClientRect();return{l:r.left-apr.left,t:r.top-apr.top,r:r.right-apr.left,b:r.bottom-apr.top}};
 const tb=rel(document.getElementById('table')),hw=rel(document.getElementById('handWrap'));const GP=10;
 const crowd=nt>=3;document.getElementById('game').classList.toggle('crowd',crowd);const ht=crowd?null:document.getElementById('htitle');let tR=0,tBt=T+30;if(ht){const rg=document.createRange();rg.selectNodeContents(ht);const rr=rg.getBoundingClientRect();if(rr.width&&rr.bottom>0){tR=rr.right-apr.left;tBt=rr.bottom-apr.top}}
-const gb=document.getElementById('btnMenu'),cbn=document.getElementById('btnChat');const gL=Math.min(gb?rel(gb).l:W-M-40,cbn&&cbn.offsetParent&&getComputedStyle(cbn).display!=='none'?rel(cbn).l:1e9);const wide=nt>=3;const tin=30;const xa=wide?M:nt<=3?0:Math.max(tb.l+tin,tR+30),xb=wide?gL-8:tb.r-tin;const slotT=wide?(xb-xa)/nt:nt<=1?(tb.r-tb.l)/2:nt<=3?(tb.r-tb.l)/(nt+1):(xb-xa)/(nt-1);
+const gb=document.getElementById('btnMenu'),cbn=document.getElementById('comm');const gL=Math.min(gb?rel(gb).l:W-M-40,cbn&&cbn.offsetParent&&getComputedStyle(cbn).display!=='none'?rel(cbn).l:1e9);const wide=nt>=3;const tin=30;const xa=wide?M:nt<=3?0:Math.max(tb.l+tin,tR+30),xb=wide?gL-8:tb.r-tin;const slotT=wide?(xb-xa)/nt:nt<=1?(tb.r-tb.l)/2:nt<=3?(tb.r-tb.l)/(nt+1):(xb-xa)/(nt-1);
 const sideW=Math.max(60,tb.l-GP-M);const sx=Math.round((M+tb.l-GP)/2);const rx=Math.round((tb.r+GP+W-M)/2);
 const y0=wide?tb.t+2:Math.max(T+46,tBt+8),y1=hw.t-GP;const nameH=sm?19:21;const C=40;
 const Dt=sm?24:28;
