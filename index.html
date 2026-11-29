@@ -1055,6 +1055,16 @@ html.L #playTag.side{transform:translate(-100%,-50%)!important;flex-direction:co
 .hfade.l{display:none!important}.hfade.r{width:22px!important;opacity:0}.hfade.r.on{opacity:.85}
 
 html.L #narr b{display:inline!important}
+
+/* panel: PAS + PUAN düzeni */
+html.L #hud #passBtn{min-height:36px!important;padding:0 6px!important;line-height:1!important}
+html.L #hud #passBtn b{display:block!important;line-height:1!important;font:800 19px var(--serif)!important;letter-spacing:.14em!important;padding-left:.14em;margin:0!important}
+html.L #hud #myScore{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:10px!important;padding:0 8px!important;height:40px!important;box-sizing:border-box}
+html.L #hud #myScore small{font:800 10px Inter,system-ui!important;letter-spacing:.2em!important;padding-left:.2em;margin:0!important;line-height:1!important;color:#e7c873!important;display:block!important}
+html.L #hud #myScore b{font:800 23px var(--serif)!important;line-height:1!important;font-variant-numeric:tabular-nums;color:#fff3d6!important;display:block!important;margin:0!important;text-shadow:0 0 10px rgba(255,214,120,.35)}
+html.L #hud #myScore i{display:none!important}
+
+#passBtn{-webkit-appearance:none;appearance:none;font-family:inherit}html.L #hud #passBtn{overflow:visible!important;text-indent:0;justify-content:center!important;align-items:center!important}
 </style>
 </head>
 <body>
@@ -2204,7 +2214,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-103138';
+const BUILD='20261129-103859';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
