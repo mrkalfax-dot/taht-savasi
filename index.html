@@ -1475,7 +1475,7 @@ posTag();
 t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')}
 function posTag(){const t=document.getElementById('playTag'),tb=document.getElementById('table');if(!t||!tb||t.style.display==='none')return;t.classList.remove('side');const d=document.querySelector('#disc .pc2')||document.getElementById('disc');if(d){const a=tb.getBoundingClientRect(),r=d.getBoundingClientRect();t.style.left=(r.left-a.left-tb.clientLeft+r.width/2)+'px';t.style.top=(r.top-a.top-tb.clientTop-4)+'px'}}
 function playFlash(p){const e=isMe(p)?document.getElementById('hud'):document.querySelector(`.opp[data-p="${idxOf(p)}"]`);if(!e)return;e.classList.remove('plays');void e.offsetWidth;e.classList.add('plays');setTimeout(()=>e.classList.remove('plays'),900)}
-function passBtn(){let b=document.getElementById('passBtn');const m=G&&G.players&&me();const show=!!(m&&G.humanTurn&&G.waitRes&&!G.chain&&!G.pick&&!G.targeting&&!m.passUsed&&!G.over);
+function passBtn(){let b=document.getElementById('passBtn');const m=G&&G.players&&me();const show=!!(m&&G.humanTurn&&G.waitRes&&!G.chain&&!G.pick&&!G.targeting&&!G.over);
 if(!b){b=document.createElement('button');b.id='passBtn';b.type='button';document.getElementById('handWrap').appendChild(b);
 b.onclick=e=>{e.stopPropagation();if(!G||!G.waitRes||!G.humanTurn)return;if(!b.classList.contains('arm')){b.classList.add('arm');b.innerHTML=isL()?'<b>EMİN MİSİN?</b>':'EMİN MİSİN?';sfx('tap');clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove('arm');passBtn()},2600);return}
 b.classList.remove('arm');const r=G.waitRes;G.waitRes=null;G.sel=null;sfx('tap');r(null)}}
@@ -1972,7 +1972,7 @@ else{
 if(p.ai){G.thinking=p;renderOpps();await sleep(220);G.thinking=null;renderOpps()}
 const d=await decide(p,async()=>{G.humanTurn=true;render();const x=await waitPlay(p);G.humanTurn=false;G.tutor=false;render();return x?{k:'play',id:x.id}:{k:'play',id:null,pass:'v'}},()=>{const x=aiPick(p);return{k:'play',id:x?x.id:null}},()=>({k:'play',id:null,pass:'t'}),'oynayacağı kartı seçiyor');
 G.humanTurn=false;c=d.id==null?null:p.hand.find(x=>x.id===d.id)||null;
-if(!c&&d.pass){if(d.pass==='v')p.passUsed=true;render();await say(d.pass==='v'?T(p,'Pas geçtin (bu oyundaki hakkın kullanıldı)',`${p.name} pas geçti`):NET.gone&&NET.gone[idxOf(p)]?`${p.name} oyunda değil — pas`:T(p,'Süren doldu — pas',`${p.name}: süresi doldu, pas`),1000)}}
+if(!c&&d.pass){if(d.pass==='v')p.passUsed=true;render();await say(d.pass==='v'?T(p,'Pas geçtin',`${p.name} pas geçti`):NET.gone&&NET.gone[idxOf(p)]?`${p.name} oyunda değil — pas`:T(p,'Süren doldu — pas',`${p.name}: süresi doldu, pas`),1000)}}
 }else await say(T(p,'Elin boş — sıra geçiyor',`${p.name}: eli boş`),800);
 G.humanTurn=false;
 if(c)await playCard(p,c,c.dbl&&!NODOUBLE.has(c.name)?2:1);
@@ -2214,7 +2214,7 @@ window.__game={startGame,STATS,CFG,NET,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-103859';
+const BUILD='20261129-104141';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden');
