@@ -1334,6 +1334,11 @@ html.L #pLobby .lbp>*{white-space:nowrap}
 #comm{padding:3px 6px 12px!important;align-self:flex-start;margin-top:max(0px,calc(var(--T,0px) * 0))}
 html.L #comm{margin-top:2px}html.L #comm .ib{width:34px!important;height:34px!important}
 #chatP .cq{-webkit-mask-image:linear-gradient(180deg,#000 85%,transparent);mask-image:linear-gradient(180deg,#000 85%,transparent);padding-bottom:10px}
+
+#hand .card.rghost{opacity:.18!important;filter:grayscale(.6)}
+.card.rfloat{transform:scale(1.12) rotate(-3deg)!important;box-shadow:0 14px 28px #000c,0 0 0 2px #f3d27a!important;transition:none}
+#hand.reorder .card{transition:none}
+#hand,#hand .card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -1693,7 +1698,8 @@ renderOpps();renderOrder();renderPiles();renderMe();renderHand();
 const t=$('#htitle');const th='<svg viewBox="0 0 40 22"><path d="M4 18 l3-13 7 7 6-10 6 10 7-7 3 13z" fill="url(#tsgl)" stroke="#5a3a0a"/></svg>TAHT SAVAŞI'+(G.final?'<small>SON TUR</small>':'');if(t._h!==th){t.innerHTML=th;t._h=th}
 $('#game').classList.toggle('myturn',!!G.humanTurn);$('#game').classList.toggle('chain',!!G.chain);{const cb=$('#chainBar');if(cb){cb.className=G.chain?'on':'';cb.innerHTML=G.chain?`<b>×${G.chain.mult}</b><span>▼</span>`:''}}
 updateInfo()}
-function sortedHand(m){return m.hand.slice().sort((a,b)=>(M[b.name].pts-M[a.name].pts)||(M[a.name].type===M[b.name].type?(a.name<b.name?-1:a.name>b.name?1:a.id-b.id):0))}
+function sortedHand(m){const base=sortedHand0(m);if(m!==me()||!G.handOrder)return base;const ix=new Map(G.handOrder.map((id,i)=>[id,i]));return base.map((c,i)=>[c,ix.has(c.id)?ix.get(c.id):1e6+i]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
+function sortedHand0(m){return m.hand.slice().sort((a,b)=>(M[b.name].pts-M[a.name].pts)||(M[a.name].type===M[b.name].type?(a.name<b.name?-1:a.name>b.name?1:a.id-b.id):0))}
 function handGeom(n){if(isL())return{w:LV.CW||80,step:0,start:0,grid:true,cols:n};const W=($('#hand').clientWidth||360);
 let cols=n<=5?Math.max(1,n):n<=8?4:n<=15?5:6;if(n>3&&n<=6&&innerHeight/W>1.9)cols=3;if(cols===6&&(W-14-30)/6<62)cols=5;if(cols===5&&n>5&&(W-14-24)/5<58)cols=4;
 const w=Math.max(40,Math.min(cols<=3?118:n<=5?96:90,Math.floor((W-14-(cols-1)*6)/cols)));
@@ -1737,9 +1743,9 @@ const setPeek=id=>{document.querySelectorAll('#hand .card').forEach(el=>el.class
 h('pointerdown',e=>{if(!G||!e.target.closest||!e.target.closest('#hand')){st=null;return}const c=cardAt(e.clientX,e);if(!c){st=null;return}
 st={id:c.id,y:e.clientY,x:e.clientX,done:false,scrub:false};if(!handGeom(me().hand.length).grid)setPeek(c.id);clearTimeout(lp);if(G.pick&&G.pick.mine&&G.pick.ids.has(c.id)){lp=setTimeout(()=>{if(st){st.done=true;showTip(c)}},380)}
 });
-h('pointermove',e=>{if(!st||!G)return;if(Math.abs(e.clientX-st.x)>8){if(handGeom(me().hand.length).grid){clearTimeout(lp);setPeek(null);return}st.scrub=true;clearTimeout(lp)}if(Math.abs(e.clientY-st.y)>10)clearTimeout(lp);
+h('pointermove',e=>{if(!st||!G)return;if(window.__ro){clearTimeout(lp);st=null;return}if(Math.abs(e.clientX-st.x)>8){if(handGeom(me().hand.length).grid){clearTimeout(lp);setPeek(null);return}st.scrub=true;clearTimeout(lp)}if(Math.abs(e.clientY-st.y)>10)clearTimeout(lp);
 if(st.scrub&&e.clientY-st.y>-40){const c=cardAt(e.clientX,e);if(c&&c.id!==st.id){st.id=c.id;setPeek(c.id);sfx('tap')}}});
-h('pointerup',e=>{clearTimeout(lp);hideTip();if(!st||!G)return;const s0=st;st=null;setPeek(null);if(s0.done)return;const dy=e.clientY-s0.y;const m=me();const c=m.hand.find(x=>x.id===s0.id);if(!c)return;
+h('pointerup',e=>{clearTimeout(lp);hideTip();if(window.__ro){st=null;return}if(!st||!G)return;const s0=st;st=null;setPeek(null);if(s0.done)return;const dy=e.clientY-s0.y;const m=me();const c=m.hand.find(x=>x.id===s0.id);if(!c)return;
 if(dy<-50&&!handGeom(m.hand.length).grid){G.sel=c.id;sfx('tap');renderHand();updateInfo();return}
 if(s0.scrub){G.sel=c.id;sfx('tap');renderHand();updateInfo();return}
 if(Math.abs(dy)<14&&Math.abs(e.clientX-s0.x)<14)selectCard(c.id)});
@@ -1777,7 +1783,7 @@ const T=ms||Math.min(420,Math.max(220,Math.abs(d)*1.6)),t0=performance.now();con
 (()=>{let d=null;
 document.addEventListener('pointerdown',e=>{if(!isL())return;const H=e.target.closest&&e.target.closest('#hand');if(!H||!H.querySelector('.hstrip'))return;cancelAnimationFrame(H._an);
 d={H,id:e.pointerId,y0:e.clientY,x0:e.clientX,base:H._y||0,drag:false,hist:[[performance.now(),e.clientY]],raf:0,ty:H._y||0}},{passive:true,capture:true});
-document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dy=e.clientY-d.y0,dx=e.clientX-d.x0;
+document.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;if(window.__ro){d=null;return}const dy=e.clientY-d.y0,dx=e.clientX-d.x0;
 if(!d.drag){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;d.drag=true;d.y0=e.clientY;d.H.classList.add('drag');document.querySelectorAll('#hand .card.press,#hand .card.peek').forEach(c=>c.classList.remove('press','peek'))}
 const now=performance.now();d.hist.push([now,e.clientY]);while(d.hist.length>2&&now-d.hist[0][0]>90)d.hist.shift();
 const max=(hsRows(d.H)-1)*hsRowH();let y=d.base-(e.clientY-d.y0);if(y<0)y=y*.35;else if(y>max)y=max+(y-max)*.35;d.ty=y;
@@ -1788,6 +1794,31 @@ const rh=hsRowH(),r0=Math.round(s0.base/rh),dd=(s0.ty-s0.base)/rh;let r=Math.rou
 const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350)};
 document.addEventListener('pointerup',up,{capture:true,passive:true});document.addEventListener('pointercancel',up,{capture:true,passive:true});
 document.addEventListener('wheel',e=>{if(!isL())return;const H=e.target.closest&&e.target.closest('#hand');if(!H||!H.querySelector('.hstrip'))return;e.preventDefault();if(H._wl&&performance.now()-H._wl<260)return;H._wl=performance.now();hsGoRow(H,(H._row|0)+(e.deltaY>0?1:-1))},{passive:false})})();
+/* ===== Istakada sürükle-bırak sıralama (okey gibi). Sadece görünüm; oyun durumuna dokunmaz ===== */
+(()=>{let h=null,tm=0;const HOLD=260;
+const cards=()=>[...document.querySelectorAll('#hand .hstrip>.card')];
+const order=()=>sortedHand(me()).map(c=>c.id);
+const flip=(fn)=>{const before=new Map(cards().map(e=>[e.dataset.id,e.getBoundingClientRect()]));fn();cards().forEach(e=>{const b=before.get(e.dataset.id);if(!b||e.classList.contains('rghost'))return;const a=e.getBoundingClientRect();const dx=b.left-a.left,dy=b.top-a.top;if(!dx&&!dy)return;e.style.transition='none';e.style.transform=`translate(${dx}px,${dy}px)`;requestAnimationFrame(()=>{e.style.transition='transform .18s cubic-bezier(.2,.8,.3,1)';e.style.transform=''})})};
+const render=()=>{const H=$('#hand');H._k=null;renderHand();const g=cards().find(e=>+e.dataset.id===h.id);if(g)g.classList.add('rghost')};
+const target=(x,y)=>{const H=$('#hand');const cs=cards();if(!cs.length)return 0;const r0=cs[0].getBoundingClientRect();const cw=r0.width,gap=cs[1]?Math.max(0,cs[1].getBoundingClientRect().left-r0.right):8;const col=Math.max(0,Math.min(6,Math.floor((x-r0.left+gap/2)/(cw+gap))));return Math.max(0,Math.min(cs.length-1,(H._row|0)*7+col))};
+const start=e=>{const H=$('#hand');const el=e.target.closest('#hand .card');if(!el)return;const id=+el.dataset.id;window.__ro=true;
+const ord=order();h={id,pid:e.pointerId,idx:ord.indexOf(id),ord};G.handOrder=ord.slice();
+const r=el.getBoundingClientRect(),a=document.getElementById('app').getBoundingClientRect();const fl=el.cloneNode(true);fl.classList.add('rfloat');fl.classList.remove('sel','peek','press');fl.style.cssText+=`;position:absolute;left:${r.left-a.left}px;top:${r.top-a.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:95;pointer-events:none`;
+document.getElementById('app').appendChild(fl);h.fl=fl;h.ox=e.clientX-r.left;h.oy=e.clientY-r.top;h.a=a;
+el.classList.add('rghost');try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}sfx('sel');document.querySelectorAll('#hand .card.press,#hand .card.peek').forEach(c=>c.classList.remove('press','peek'));H.classList.add('reorder')};
+const edge=(y)=>{const H=$('#hand'),hr=H.getBoundingClientRect();const now=performance.now();if(h.et&&now-h.et<520)return;if(y<hr.top+10&&(H._row|0)>0){h.et=now;hsGoRow(H,(H._row|0)-1,260)}else if(y>hr.bottom-6&&(H._row|0)<hsRows(H)-1){h.et=now;hsGoRow(H,(H._row|0)+1,260)}};
+document.addEventListener('pointerdown',e=>{if(!isL()||!G||G.over)return;const el=e.target.closest&&e.target.closest('#hand .card');if(!el||!el.closest('.hstrip'))return;if(G.pick&&G.pick.mine)return;
+clearTimeout(tm);const x0=e.clientX,y0=e.clientY,pid=e.pointerId;let moved=false;
+const mv=ev=>{if(ev.pointerId!==pid)return;if(Math.abs(ev.clientX-x0)>7||Math.abs(ev.clientY-y0)>7){moved=true;clearTimeout(tm);document.removeEventListener('pointermove',mv,true)}};
+document.addEventListener('pointermove',mv,true);tm=setTimeout(()=>{document.removeEventListener('pointermove',mv,true);if(!moved)start(e)},HOLD)},{capture:true,passive:true});
+document.addEventListener('pointermove',e=>{if(!h||e.pointerId!==h.pid)return;const a=h.a;h.fl.style.left=(e.clientX-a.left-h.ox)+'px';h.fl.style.top=(e.clientY-a.top-h.oy)+'px';
+edge(e.clientY);const t=target(e.clientX,e.clientY);if(t!==h.idx){const ord=G.handOrder.filter(x=>x!==h.id);ord.splice(t,0,h.id);G.handOrder=ord;h.idx=t;flip(render);sfx('tap')}},{capture:true,passive:true});
+const end=e=>{clearTimeout(tm);if(!h||(e&&e.pointerId!==h.pid))return;const s0=h;h=null;const H=$('#hand');H.classList.remove('reorder');
+const g=cards().find(x=>+x.dataset.id===s0.id);if(g){const r=g.getBoundingClientRect();s0.fl.style.transition='left .16s ease-out,top .16s ease-out';s0.fl.style.left=(r.left-s0.a.left)+'px';s0.fl.style.top=(r.top-s0.a.top)+'px';setTimeout(()=>{s0.fl.remove();g.classList.remove('rghost')},170)}else s0.fl.remove();
+const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350);
+setTimeout(()=>{window.__ro=false},0)};
+document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hand'))e.preventDefault()},true)})();
 function oppAct(i){const p=G&&G.players[i];if(!p)return;if(G.targeting){if(G.targeting.cands.includes(p)){const r=G.targeting.res;G.targeting=null;sfx('tap');renderOpps();r(p)}else{sfx('tap');toast('Bu oyuncu seçilemez')}}else showOpp(p)}
 (()=>{let dn=null,lastH=0,lastDn=0;const at=(x,y)=>{const e=document.elementFromPoint(x,y);const o=e&&e.closest&&e.closest('#opps .opp');return o?+o.dataset.p:null};
 const clr=()=>document.querySelectorAll('#opps .opp.pressed').forEach(x=>x.classList.remove('pressed'));
@@ -2352,7 +2383,7 @@ const players=spec?spec.players.map(x=>({name:x.name,ai:!!x.ai,house:x.house})):
 if(CFG.autoHuman&&!spec)players[0].ai=true;if(CFG.d0&&!spec)players[0].diff=CFG.d0;
 players.forEach(p=>{Object.assign(p,{hand:[],saray:[],played:[],prot:0,noDraw:false,last:null,ni:0})});
 {const e=document.getElementById('explain');if(e)e.classList.remove('on');const z=document.getElementById('zone');if(z){z.className='';z.innerHTML=''}const g=document.getElementById('game');if(g)g.classList.remove('zfull','zmine')}
-G={meIdx:spec?spec.meIdx:0,players,ord:players.slice(),deck,disc:[],log:[],hide:new Set(),top:null,turnIdx:R()*players.length|0,firstTurn:true,cur:null,endTrig:false,final:false,over:false,ceasefire:null,humanTurn:false,thinking:null,targeting:null,sel:null,tutor:!LS.get('ts_played')};
+G={handOrder:null,meIdx:spec?spec.meIdx:0,players,ord:players.slice(),deck,disc:[],log:[],hide:new Set(),top:null,turnIdx:R()*players.length|0,firstTurn:true,cur:null,endTrig:false,final:false,over:false,ceasefire:null,humanTurn:false,thinking:null,targeting:null,sel:null,tutor:!LS.get('ts_played')};
 return G}
 async function dealAll(){
 if(!FXON()){for(let r=0;r<5;r++)for(const p of G.players)p.hand.push(G.deck.pop());return}
@@ -2395,7 +2426,7 @@ r.innerHTML=`<div class="mbox rules"><h3>Nasıl oynanır?</h3><div class="rtab">
 <li><b>Oyun sonu:</b> Deste bitince son kartı çeken sırasını bitirir. Ardından herkes kart çekmeden bir hamle daha yapar.</li>
 <li><b>Puan:</b> Elinde kalan karakterlerin puan toplamı. Hazine elindeyse toplam iki katına çıkar. Eşitlikte taht paylaşılır.</li>
 <li><b>Maç:</b> Başlarken 1, 3, 5 veya 7 oyun seçebilirsin. Her oyunun puanı tabloya yazılır, en sonda toplamı en yüksek olan maçı kazanır.</li>
-<li><b>İpucu:</b> Kart çoksa elini parmağınla yukarı aşağı kaydır. Karta dokununca bilgisi açılır; oynamak için <b>OYNA</b>’ya, vazgeçmek için ✕’e bas. Kart seçme ekranlarında karta basılı tutarsan ne yaptığını görürsün. Rakibe dokunursan son oynadıklarını görürsün. Sağ üstteki ⚙ menüsünden adım adım anlatımı, hızı ve sesi ayarlayabilirsin.</li>
+<li><b>Istakayı diz:</b> Bir karta basılı tut, kart kalkınca sürükleyip istediğin yere bırak (okey gibi). Alt/üst kenara götürürsen diğer sıraya geçer.</li><li><b>İpucu:</b> Kart çoksa elini parmağınla yukarı aşağı kaydır. Karta dokununca bilgisi açılır; oynamak için <b>OYNA</b>’ya, vazgeçmek için ✕’e bas. Kart seçme ekranlarında karta basılı tutarsan ne yaptığını görürsün. Rakibe dokunursan son oynadıklarını görürsün. Sağ üstteki ⚙ menüsünden adım adım anlatımı, hızı ve sesi ayarlayabilirsin.</li>
 </ul></div><div id="rtB" class="hidden">${rows}</div><button class="btn primary" id="rx">Kapat</button></div>`;
 r.classList.add('open');$('#rx').onclick=()=>r.classList.remove('open');
 r.querySelectorAll('.rtab button').forEach(b=>b.onclick=()=>{r.querySelectorAll('.rtab button').forEach(x=>x.classList.toggle('on',x===b));$('#rtA').classList.toggle('hidden',b.dataset.t!=='a');$('#rtB').classList.toggle('hidden',b.dataset.t!=='b')})}
@@ -2731,7 +2762,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-210040';
+const BUILD='20261129-220012';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
