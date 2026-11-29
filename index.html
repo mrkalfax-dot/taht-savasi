@@ -1336,7 +1336,7 @@ html.L #comm{margin-top:2px}html.L #comm .ib{width:34px!important;height:34px!im
 #chatP .cq{-webkit-mask-image:linear-gradient(180deg,#000 85%,transparent);mask-image:linear-gradient(180deg,#000 85%,transparent);padding-bottom:10px}
 
 #hand .card.rghost{opacity:.18!important;filter:grayscale(.6)}
-.card.rfloat{transform:scale(1.12) rotate(-3deg)!important;box-shadow:0 14px 28px #000c,0 0 0 2px #f3d27a!important;transition:none}
+.card.rfloat{will-change:transform;transform:scale(1.12) rotate(-3deg);box-shadow:0 14px 28px #000c,0 0 0 2px #f3d27a!important;transition:none}
 #hand.reorder .card{transition:none}
 #hand,#hand .card{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
@@ -1711,7 +1711,7 @@ const upd=()=>{hh._rd&&hh._rd();const L=hh.scrollLeft>4,Rr=hh.scrollLeft+hh.clie
 document.querySelectorAll('#hand .pck').forEach(x=>x.remove());document.querySelectorAll('#hand .card.pdim,#hand .card.psel').forEach(e=>e.classList.remove('pdim','psel'));if(!G.pick||!G.pick.mine)return;const P=G.pick;document.querySelectorAll('#hand .card').forEach(el=>{const id=+el.dataset.id;el.classList.remove('dis','sel');const c=m.hand.find(x=>x.id===id);const on=c&&P.sel.includes(c);el.classList.toggle('pdim',!P.ids.has(id));el.classList.toggle('psel',!!on);if(on){const b=document.createElement('span');b.className='pck';b.textContent=P.n>1?P.sel.indexOf(c)+1:'✓';el.appendChild(b)}})}
 function renderHand0(){const m=me();if(G.sel!=null&&!m.hand.some(c=>c.id===G.sel))G.sel=null;
 const n=m.hand.length;if(!n){const H0=$('#hand');H0._k=null;H0.classList.remove('grid','hs');H0.style.height='';H0.style.maxHeight='';H0.innerHTML=`<div class="hempty"><div class="hei">${UI.shield}</div><b>Elinde kart yok</b><span>${G.emptyWhy||'Kartların atıldı ya da verildi.'}</span><small>Sıran gelince desteden kart çekip oyuna devam edeceksin.</small></div>`;return}G.emptyWhy=null;const g=handGeom(n),mid=(n-1)/2;const hs=sortedHand(m);const H=$('#hand');H.classList.toggle('hs',G.sel!=null);H.classList.toggle('grid',!!g.grid);
-if(g.grid){const sT=H.scrollTop;H.style.height='';const hh=hs.map(c=>cardHTML(c,{w:g.w,hid:G.hide.has(c.id),sel:G.sel===c.id,dis:G.humanTurn&&(G.chain?!G.chain.ids.has(c.id):!canPlay(m,c))})).join('');const hk=hh+(G.pick&&G.pick.mine?'|P':'')+(isL()?'|L':'');if(H._k!==hk){H.innerHTML=isL()?'<div class="hstrip">'+hh+'</div>':hh;H._k=hk;if(isL())hsApply(H,true)}else H.querySelectorAll('.card.peek').forEach(e=>e.classList.remove('peek'))
+if(g.grid){const sT=H.scrollTop;H.style.height='';const hh=hs.map(c=>cardHTML(c,{w:g.w,hid:G.hide.has(c.id),sel:G.sel===c.id,dis:G.humanTurn&&(G.chain?!G.chain.ids.has(c.id):!canPlay(m,c))})).join('');const hk=hh+(G.pick&&G.pick.mine?'|P':'')+(isL()?'|L':'');if(H._k!==hk){H.innerHTML=isL()?'<div class="hstrip">'+hh+'</div>':hh;H._k=hk;if(isL())hsApply(H,true);if(window.__roId!=null){const gg=H.querySelector(`.card[data-id="${window.__roId}"]`);if(gg)gg.classList.add('rghost')}}else H.querySelectorAll('.card.peek').forEach(e=>e.classList.remove('peek'))
 H.style.maxHeight='';if(!isL())H.scrollTop=sT}
 else{H.style.maxHeight='';H.style.height=Math.round(g.w*1.42+30)+'px';
 H._k=null;H.innerHTML=hs.map((c,i)=>{const d=i-mid;const st=`;left:${(g.start+i*g.step).toFixed(1)}px;--rot:${(d*(n>6?2.2:3)).toFixed(1)}deg;--ty:${(d*d*1.5).toFixed(1)}px;z-index:${i+1}`;
@@ -1799,22 +1799,22 @@ document.addEventListener('wheel',e=>{if(!isL())return;const H=e.target.closest&
 const cards=()=>[...document.querySelectorAll('#hand .hstrip>.card')];
 const order=()=>sortedHand(me()).map(c=>c.id);
 const flip=(fn)=>{const before=new Map(cards().map(e=>[e.dataset.id,e.getBoundingClientRect()]));fn();cards().forEach(e=>{const b=before.get(e.dataset.id);if(!b||e.classList.contains('rghost'))return;const a=e.getBoundingClientRect();const dx=b.left-a.left,dy=b.top-a.top;if(!dx&&!dy)return;e.style.transition='none';e.style.transform=`translate(${dx}px,${dy}px)`;requestAnimationFrame(()=>{e.style.transition='transform .18s cubic-bezier(.2,.8,.3,1)';e.style.transform=''})})};
-const render=()=>{const H=$('#hand');H._k=null;renderHand();const g=cards().find(e=>+e.dataset.id===h.id);if(g)g.classList.add('rghost')};
+const moveTo=t=>{const st=document.querySelector('#hand .hstrip');if(!st)return;const cs=cards();const g=cs.find(e=>+e.dataset.id===h.id);if(!g)return;const rest=cs.filter(e=>e!==g);const ref=rest[t]||null;if(ref)st.insertBefore(g,ref);else st.appendChild(g)};
 const target=(x,y)=>{const H=$('#hand');const cs=cards();if(!cs.length)return 0;const r0=cs[0].getBoundingClientRect();const cw=r0.width,gap=cs[1]?Math.max(0,cs[1].getBoundingClientRect().left-r0.right):8;const col=Math.max(0,Math.min(6,Math.floor((x-r0.left+gap/2)/(cw+gap))));return Math.max(0,Math.min(cs.length-1,(H._row|0)*7+col))};
 const start=e=>{const H=$('#hand');const el=e.target.closest('#hand .card');if(!el)return;const id=+el.dataset.id;window.__ro=true;
 const ord=order();h={id,pid:e.pointerId,idx:ord.indexOf(id),ord};G.handOrder=ord.slice();
 const r=el.getBoundingClientRect(),a=document.getElementById('app').getBoundingClientRect();const fl=el.cloneNode(true);fl.classList.add('rfloat');fl.classList.remove('sel','peek','press');fl.style.cssText+=`;position:absolute;left:${r.left-a.left}px;top:${r.top-a.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:95;pointer-events:none`;
-document.getElementById('app').appendChild(fl);h.fl=fl;h.ox=e.clientX-r.left;h.oy=e.clientY-r.top;h.a=a;
+document.getElementById('app').appendChild(fl);h.fl=fl;h.ox=e.clientX-r.left;h.oy=e.clientY-r.top;h.a=a;h.l0=r.left-a.left;h.t0=r.top-a.top;window.__roId=id;
 el.classList.add('rghost');try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}sfx('sel');document.querySelectorAll('#hand .card.press,#hand .card.peek').forEach(c=>c.classList.remove('press','peek'));H.classList.add('reorder')};
 const edge=(y)=>{const H=$('#hand'),hr=H.getBoundingClientRect();const now=performance.now();if(h.et&&now-h.et<520)return;if(y<hr.top+10&&(H._row|0)>0){h.et=now;hsGoRow(H,(H._row|0)-1,260)}else if(y>hr.bottom-6&&(H._row|0)<hsRows(H)-1){h.et=now;hsGoRow(H,(H._row|0)+1,260)}};
 document.addEventListener('pointerdown',e=>{if(!isL()||!G||G.over)return;const el=e.target.closest&&e.target.closest('#hand .card');if(!el||!el.closest('.hstrip'))return;if(G.pick&&G.pick.mine)return;
 clearTimeout(tm);const x0=e.clientX,y0=e.clientY,pid=e.pointerId;let moved=false;
 const mv=ev=>{if(ev.pointerId!==pid)return;if(Math.abs(ev.clientX-x0)>7||Math.abs(ev.clientY-y0)>7){moved=true;clearTimeout(tm);document.removeEventListener('pointermove',mv,true)}};
 document.addEventListener('pointermove',mv,true);tm=setTimeout(()=>{document.removeEventListener('pointermove',mv,true);if(!moved)start(e)},HOLD)},{capture:true,passive:true});
-document.addEventListener('pointermove',e=>{if(!h||e.pointerId!==h.pid)return;const a=h.a;h.fl.style.left=(e.clientX-a.left-h.ox)+'px';h.fl.style.top=(e.clientY-a.top-h.oy)+'px';
-edge(e.clientY);const t=target(e.clientX,e.clientY);if(t!==h.idx){const ord=G.handOrder.filter(x=>x!==h.id);ord.splice(t,0,h.id);G.handOrder=ord;h.idx=t;flip(render);sfx('tap')}},{capture:true,passive:true});
+document.addEventListener('pointermove',e=>{if(!h||e.pointerId!==h.pid)return;const a=h.a;h.px=e.clientX-a.left-h.ox-h.l0;h.py=e.clientY-a.top-h.oy-h.t0;if(!h.fr)h.fr=requestAnimationFrame(()=>{if(!h)return;h.fr=0;h.fl.style.transform=`translate3d(${h.px}px,${h.py}px,0) scale(1.12) rotate(-3deg)`});
+edge(e.clientY);const t=target(e.clientX,e.clientY);if(t!==h.idx){const ord=G.handOrder.filter(x=>x!==h.id);ord.splice(t,0,h.id);G.handOrder=ord;h.idx=t;if(!h.raf)h.raf=requestAnimationFrame(()=>{if(!h)return;h.raf=0;flip(()=>moveTo(h.idx))});sfx('tap')}},{capture:true,passive:true});
 const end=e=>{clearTimeout(tm);if(!h||(e&&e.pointerId!==h.pid))return;const s0=h;h=null;const H=$('#hand');H.classList.remove('reorder');
-const g=cards().find(x=>+x.dataset.id===s0.id);if(g){const r=g.getBoundingClientRect();s0.fl.style.transition='left .16s ease-out,top .16s ease-out';s0.fl.style.left=(r.left-s0.a.left)+'px';s0.fl.style.top=(r.top-s0.a.top)+'px';setTimeout(()=>{s0.fl.remove();g.classList.remove('rghost')},170)}else s0.fl.remove();
+cancelAnimationFrame(s0.fr);cancelAnimationFrame(s0.raf);window.__roId=null;const g=cards().find(x=>+x.dataset.id===s0.id);if(g){const r=g.getBoundingClientRect();s0.fl.style.transition='transform .16s ease-out';s0.fl.style.transform=`translate3d(${r.left-s0.a.left-s0.l0}px,${r.top-s0.a.top-s0.t0}px,0)`;setTimeout(()=>{s0.fl.remove();g.classList.remove('rghost')},170)}else s0.fl.remove();
 const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350);
 setTimeout(()=>{window.__ro=false},0)};
 document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
@@ -2762,7 +2762,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-220012';
+const BUILD='20261129-221140';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
