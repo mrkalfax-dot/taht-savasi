@@ -1279,6 +1279,43 @@ html.L .hset h3{margin:0!important}html.L .hset .hcols{display:grid;grid-templat
 html.L .hset .hpl{max-height:150px}html.L .hset #okb{margin-top:6px!important;min-height:38px!important;padding:8px!important}
 
 .mwait{display:flex;gap:6px;justify-content:center;margin-top:12px}.mwait i{width:8px;height:8px;border-radius:50%;background:#f3d27a;animation:gd 1s infinite}.mwait i:nth-child(2){animation-delay:.2s}.mwait i:nth-child(3){animation-delay:.4s}
+
+/* ===== giriş ekranları: hizalama ve boşluk düzeni ===== */
+#setup .lab{margin:10px 0 0!important;line-height:1}
+#lbHost{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%}
+#lbHost .lab:first-child{margin-top:4px!important}
+#segAi,#segOpp{display:grid!important;grid-template-columns:repeat(5,1fr);gap:7px;width:100%}
+#segTot2,#segTot{display:grid!important;grid-template-columns:repeat(4,1fr);gap:7px;width:100%}
+#segTsec{display:grid!important;grid-template-columns:repeat(6,1fr);gap:6px;width:100%}
+#segDiff2,#segDiff{display:grid!important;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}
+#segAi button,#segOpp button,#segTot2 button,#segTot button,#segTsec button,#segDiff2 button,#segDiff button{width:auto!important;min-width:0!important;margin:0!important;padding-left:2px!important;padding-right:2px!important}
+#pSolo .seg,#pLobby .seg{margin-top:2px}
+#masaHint{font-size:12.5px;line-height:1.4;opacity:.85;text-align:center;margin:-2px 0 2px;max-width:320px}#masaHint:empty{display:none}#masaHint b{color:#ffd866;letter-spacing:.06em}
+#setup:has(#pLobby:not(.hidden)) .hero{transform:scale(.6);margin:-26px 0 -30px!important}
+#pLobby #lbStart{margin-top:12px!important}#pLobby #lbLeave{margin-top:4px}
+#kodBox{width:100%}#kodIn{text-align:center}
+#kodInfo{font-size:12px!important;line-height:1.4;margin-top:-4px}
+html.L #pLobby #lbHost{gap:5px}
+html.L #segAi{grid-template-columns:repeat(10,1fr)}html.L #segTsec{grid-template-columns:repeat(6,1fr)}
+
+#pMain,#pOnline,#pSolo,#pLobby{max-width:330px!important}
+#pMain>.inp,#pMain>.btn.big,#pMain>.btn.big2,#pOnline .inp,#pOnline .btn.big,#pOnline #createBtn,#pSolo #startBtn{width:100%!important;box-sizing:border-box;max-width:none!important}
+#pMain>.btn.big,#pMain>.btn.big2{min-height:50px}
+#kodBox{gap:8px!important}#kodBox .inp{height:46px;box-sizing:border-box;margin:0}#kodSave{height:46px;box-sizing:border-box;flex:none}
+#setup:has(#pLobby:not(.hidden)){gap:8px!important;padding-top:calc(env(safe-area-inset-top,0px) + 8px)!important}
+#pLobby{gap:8px!important}#pLobby .lbp{display:flex;flex-direction:column;gap:6px;width:100%}#pLobby .lbp>*{margin:0!important}
+#setup:has(#pLobby:not(.hidden)) .hero{transform:scale(.52);margin:-34px 0 -38px!important}
+
+@media (max-height:700px) and (orientation:portrait){#setup{gap:10px!important;padding-top:14px!important}#setup .fan{transform:scale(.8);margin:-12px 0 -14px!important}#setup .hero{transform:scale(.85);margin:-6px 0 -8px!important}}
+
+#lbLeft{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+html.L #setup #pLobby:not(.hidden){grid-template-rows:auto auto!important;align-items:start!important;row-gap:10px!important}
+html.L #pLobby>#lbLeft{grid-column:1!important;grid-row:1!important;align-self:center}
+html.L #pLobby>#lbHost,html.L #pLobby>#lbWait{grid-column:2!important;grid-row:1/span 2!important;align-self:center}
+html.L #pLobby>#lbLeave{grid-column:1!important;grid-row:2!important;align-self:start}
+html.L #pLobby>#lbErr{grid-column:2!important;grid-row:3!important}
+html.L #pLobby .lbp{display:flex!important;flex-direction:column;gap:6px;max-height:calc(var(--vh1,1vh)*100 - 210px)}
+html.L #pLobby .lbp>*{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1292,7 +1329,7 @@ html.L .hset .hpl{max-height:150px}html.L .hset #okb{margin-top:6px!important;mi
 <button class="btn primary big" id="soloBtn">TEK BAŞINA</button>
 <button class="btn big2" id="onlineBtn">ARKADAŞLARLA</button>
 <button class="btn ghost" id="setupRules">Nasıl oynanır?</button>
-<div id="kodBox" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:4px"><input id="kodIn" class="inp" maxlength="16" placeholder="Oda kodun (ör. ASLAN1)" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:#ffd866"><button class="btn" id="kodSave" style="padding:10px 14px;width:auto">KAYDET</button></div><div id="kodInfo" class="sub" style="font-size:11.5px;opacity:.75;text-align:center"></div><button class="btn ghost" id="masaShare" style="font-size:13px">Uygulama linkini paylaş</button>
+<div id="kodBox" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:4px"><input id="kodIn" class="inp" maxlength="16" placeholder="ODA KODUN" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:#ffd866"><button class="btn" id="kodSave" style="padding:10px 14px;width:auto">KAYDET</button></div><div id="kodInfo" class="sub" style="font-size:11.5px;opacity:.75;text-align:center"></div><button class="btn ghost" id="masaShare" style="font-size:13px">Uygulama linkini paylaş</button>
 </div>
 <div id="pSolo" class="panel hidden">
 <div class="lab">RAKİP SAYISI</div><div class="seg" id="segOpp"></div>
@@ -1312,11 +1349,13 @@ html.L .hset .hpl{max-height:150px}html.L .hset #okb{margin-top:6px!important;mi
 </div>
 <div id="pGate" class="panel hidden"><div class="sub2" id="gateTxt" style="font-size:16px;line-height:1.5;max-width:300px;text-align:center">Bu oyuna sadece davet linkiyle girilir.</div></div>
 <div id="pLobby" class="panel hidden">
-<div class="lab">DAVETLİ ODA</div>
+<div id="lbLeft">
+<div class="lab">ODA</div>
 <div class="bigcode" id="lbCode" style="display:none"></div>
-<button class="btn" id="shareBtn">Davet linkini paylaş</button><div class="sub" id="masaHint" style="font-size:11.5px;opacity:.75;margin-top:4px;text-align:center">Düzenli arkadaşların bu linki bir kez açıp <b>Ana Ekrana Ekle</b> yaparsa, sonraki oyunlarda uygulamayı açmaları yeterli: istekleri sana gelir.</div>
+<button class="btn" id="shareBtn">Davet linkini paylaş</button><div class="sub" id="masaHint"></div>
 <div class="lab">OYUNCULAR <span id="lbTot"></span></div>
 <div id="lbPlayers" class="lbp"></div>
+</div>
 <div id="lbHost">
 <div class="lab">YAPAY ZEKÂ RAKİP</div><div class="seg" id="segAi"></div>
 <div class="lab">KAÇ OYUN (MAÇ)</div><div class="seg" id="segTot2"></div>
@@ -2433,7 +2472,7 @@ setInterval(()=>{if(!NET.code)return;
 if(false)$('#takeBtn').style.display='block'},4000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)NET.sync()});
 function showPanel(id){['pMain','pSolo','pOnline','pLobby','pGate'].forEach(x=>$('#'+x).classList.toggle('hidden',x!==id))}
-function showLobby(){if(G)return;const _r=NET.room||{};const _k=JSON.stringify([NET.code,NET.players,_r.ai,_r.diff,_r.total,_r.tsec]);if(showLobby.k===_k&&!$('#pLobby').classList.contains('hidden')&&!$('#setup').classList.contains('hidden'))return;showLobby.k=_k;$('#setup').classList.remove('hidden');$('#game').classList.add('hidden');showPanel('pLobby');
+function showLobby(){if(G)return;try{const mh=$('#masaHint'),k=LS.get('ts_kod');if(mh)mh.innerHTML=NET.room&&NET.room.host===UID?(k?`Arkadaşların uygulamada oda kodu olarak <b>${esc(k)}</b> yazarsa istekleri sana gelir`:'Ana menüden bir oda kodu belirlersen arkadaşların linksiz katılabilir'):''}catch(e){}const _r=NET.room||{};const _k=JSON.stringify([NET.code,NET.players,_r.ai,_r.diff,_r.total,_r.tsec]);if(showLobby.k===_k&&!$('#pLobby').classList.contains('hidden')&&!$('#setup').classList.contains('hidden'))return;showLobby.k=_k;$('#setup').classList.remove('hidden');$('#game').classList.add('hidden');showPanel('pLobby');
 $('#lbCode').textContent=NET.code;const host=NET.seat===0;const r=NET.room||{ai:0,diff:'normal'};
 $('#lbPlayers').innerHTML=NET.players.map((p,i)=>`<div>${houseShield(i,p.seat===NET.seat,p.name)}<span class="nm">${esc(p.name)}${p.seat===NET.seat?' (sen)':''}</span>${p.seat===0?'<small>KURUCU</small>':''}</div>`).join('')+(r.ai?`<div class="lbai" style="opacity:.8">${houseShield(NET.players.length,false,'Y')}<span class="nm">+ ${r.ai} yapay zekâ rakip</span><small>YZ</small></div>`:'');$('#lbPlayers').classList.toggle('two',NET.players.length+(r.ai?1:0)>4);$('#lbPlayers').dataset.tot=NET.players.length+(r.ai|0);$('#lbTot').textContent='· '+(NET.players.length+(r.ai|0))+' / 10';
 $('#lbHost').classList.toggle('hidden',!host);$('#lbWait').classList.toggle('hidden',host);
@@ -2670,7 +2709,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-195152';
+const BUILD='20261129-200336';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
