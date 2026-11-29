@@ -2556,7 +2556,7 @@ let _chau=null;function CHAT_AU(){if(!_chau){_chau=new Audio();_chau.setAttribut
 document.addEventListener('pointerdown',function un(){try{const a=CHAT_AU();a.muted=true;a.src='data:audio/mp4;base64,AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29tbXA0MgAAAAhmcmVlAAAAAG1kYXQ=';const pr=a.play();if(pr)pr.catch(()=>{}).finally(()=>{a.pause();a.muted=false})}catch(e){}document.removeEventListener('pointerdown',un,true)},true);
 const CHAT={seen:null,unread:0,open:false,list:[],rec:null,
 EMO:['👍','😂','😮','😡','👏','🔥','😢','🤝','😎','🙏'],
-QUICK:['Sıra sende!','Hadi acele et 😅','Bir dakika…','Düşünüyorum 🤔','Güzel hamle! 👏','Vay be! 😮','Bunu ödeyeceksin 😈','Bekle sen 😏','Şanslısın!','Bu nasıl kart? 😂','Beni neden seçtin? 😤','Bana dokunma 🛡️','Acıdı ama… 😢','Kral benim 👑','Taht benim olacak','Hazine bende 💎','İttifak yapalım mı? 🤝','Hile var 😄','Haha 😂','Ellerinize sağlık','İyi oyun 🤝','Bir el daha?','Ses gelmiyor 🔇','Bağlantım koptu, geldim'],
+QUICK:['Sıra sende!','Hadi acele et 😅','Bir dakika…','Düşünüyorum 🤔','Güzel hamle! 👏','Vay be! 😮','Bunu ödeyeceksin 😈','Bekle sen 😏','Şanslısın!','Bu nasıl kart? 😂','Beni neden seçtin? 😤','Bana dokunma 🛡️','Acıdı ama… 😢','Kral benim 👑','Taht benim olacak','Hazine bende 💎','İttifak yapalım mı? 🤝','Hile var 😄','Haha 😂','Ellerinize sağlık','İyi oyun 🤝','Bir el daha?','Ses gelmiyor 🔇','Bağlantım koptu, geldim','Vaa Öyle Mii','İntikamım Alınacağ','Vurun Zalıma','Yuhh','Ohaa','Yapma bunu bee','Bu heç iyi olmadı','Sakin ol Kral','Sen Kaşındın'],
 myName(){const m=G&&G.meIdx>=0&&G.players[G.meIdx];return (m&&m.name)||LS.get('ts_name')||'Oyuncu'},
 async send(o){if(!NET.code)return;const r=(NET.room&&NET.room.round)||0;const k=r+'_ch_'+Date.now().toString(36)+'_'+UID.slice(0,6);
 const d=Object.assign({r,ch:1,s:NET.seat,n:this.myName()},o);this.show(Object.assign({k},d),true);
@@ -2731,7 +2731,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-204815';
+const BUILD='20261129-210040';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
