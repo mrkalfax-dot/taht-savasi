@@ -2039,8 +2039,9 @@ el.onclick=()=>{if(lp)return;const k=sel.indexOf(c);if(k>=0)sel.splice(k,1);else
 m.querySelector('#okb').onclick=()=>{sfx('tap');closeModal();res(sel.slice())}};paint()})}
 function viewLimit(){return NET.on?15000:0}
 function reveal(title,groups){if(CFG.fast)return Promise.resolve();const lim=viewLimit();if(!lim)return reveal0(title,groups);const g0=G;let done=false;
-const until=Date.now()+lim;const me0=me();timerShow(me0,until);
-return Promise.race([reveal0(title,groups),new Promise(r=>setTimeout(r,lim))]).then(()=>{timerHide();if(G===g0&&G.pick&&G.pick.view){endPick()}if(G===g0&&document.querySelector('#modal.open'))closeModal()})}
+const until=Date.now()+lim;const me0=me();timerShow(me0,until);const tid=_tmrId;
+const rp=reveal0(title,groups);const myPick=G.pick;const myModal=document.querySelector('#modal.open')?document.querySelector('#modal').innerHTML:null;let to;
+return Promise.race([rp,new Promise(r=>{to=setTimeout(r,lim)})]).then(()=>{clearTimeout(to);if(tid===_tmrId)timerHide();if(G===g0&&myPick&&G.pick===myPick){endPick()}if(G===g0&&myModal!=null&&document.querySelector('#modal.open')&&document.querySelector('#modal').innerHTML===myModal)closeModal()})}
 function reveal0(title,groups){if(isL())return revealL(title,groups);return new Promise(res=>{const m=modalEl();m.innerHTML=`<div class="mbox"><h3>${title}</h3>${groups.map(g=>`<div class="div"></div><div class="sub"><b style="color:var(--gold2)">${g.p.name}</b> · ${g.p.hand.length} kart</div><div class="grid">${g.p.hand.map(c=>cardHTML(c,{w:62})).join('')||'<span class="sub">(boş)</span>'}</div>`).join('')}<button class="btn primary" id="okb">Tamam</button></div>`;m.classList.add('open');m.querySelector('#okb').onclick=()=>{closeModal();res()}})}
 function pickName(title){if(isL())return pickNameL(title);return new Promise(res=>{const m=modalEl();m.innerHTML=`<div class="mbox"><h3>${title}</h3><div class="names">${NAMES.map(n=>`<button data-n="${n}">${cardHTML({id:'n',name:n},{w:50})}${n}</button>`).join('')}</div></div>`;m.classList.add('open');m.querySelectorAll('.names button').forEach(b=>b.onclick=()=>{sfx('tap');closeModal();res(b.dataset.n)})})}
 /* kurucu araçları: oyun içi ayar ve oyuncu atma */
@@ -2068,7 +2069,7 @@ const TSECS=[10,15,20,30,40,60];
 function turnMs(){return window.__tms||((NET.on&&NET.room&&TSECS.includes(NET.room.tsec|0)?NET.room.tsec:40)*1000)}
 function turnUntil(p){return Date.now()+turnMs()}
 let _tmr=0;
-function timerShow(p,until){timerHide();let el=document.getElementById('turnTimer');if(!el){el=document.createElement('div');el.id='turnTimer';el.innerHTML='<div class="tt-bar"><i></i></div><b></b>';document.getElementById('game').appendChild(el)}
+let _tmrId=0;function timerShow(p,until){timerHide();_tmrId++;let el=document.getElementById('turnTimer');if(!el){el=document.createElement('div');el.id='turnTimer';el.innerHTML='<div class="tt-bar"><i></i></div><b></b>';document.getElementById('game').appendChild(el)}
 const host=isMe(p)?document.getElementById('hud'):document.querySelector(`.opp[data-p="${idxOf(p)}"]`);el.classList.toggle('me',isMe(p));el.style.display='flex';let last=-1;
 const g0=G;const tick=()=>{if(!G||G!==g0){el.style.display='none';return}const left=Math.max(0,until-Date.now()),sec=Math.ceil(left/1000);const h=isMe(p)?document.getElementById('hud'):document.querySelector(`.opp[data-p="${idxOf(p)}"]`);
 if(h){const a=document.getElementById('app').getBoundingClientRect(),r=h.getBoundingClientRect();el.style.left=(r.left-a.left+r.width/2)+'px';el.style.top=(isMe(p)?(r.top-a.top-14):(r.bottom-a.top+4))+'px';el.style.width=Math.max(56,Math.min(r.width,120))+'px'}
@@ -2086,7 +2087,8 @@ const q=NET.peek(seat,n);if(q)return take(q);
 NET.live();
 if(isMe(p)){try{const rr=(NET.room&&NET.room.round)||0;fb('PUT','/rooms/'+NET.code+'/m/'+rr+'_'+NET.seat+'_live',{r:rr,s:NET.seat,lv:n,rem:Math.max(0,until-Date.now())}).catch(()=>{})}catch(e){}
 if(NET.gone&&NET.gone[seat]&&!NET._ungone){NET._ungone=1;api('gone',{code:NET.code,token:NET.token,on:0}).catch(()=>{})}NET.mine=n;let tmo;const tp=new Promise(r=>{tmo=setTimeout(()=>r({__t:1}),Math.max(0,until-Date.now()))});timerShow(p,until);
-const d=await Promise.race([Date.now()>=until?Promise.resolve({__t:1}):localFn(),NET.wait(seat,n).then(x=>({__q:x})),tp]);clearTimeout(tmo);timerHide();if(G!==g0)throw new Error('abort');
+let wdIv=0;const wd=new Promise(res=>{let miss=0,rl=0;wdIv=setInterval(()=>{if(G!==g0){clearInterval(wdIv);return}const vis=G.pick||G.targeting||G.waitRes||G.chain||G.chainRes||G.humanTurn||document.querySelector('#modal.open,#explain.on,#duel.on');if(vis){miss=0;return}if(++miss>=2&&rl<3){miss=0;rl++;try{console.warn('decide watchdog: UI kayboldu, yeniden açılıyor');localFn().then(res)}catch(e){}}},800)});
+const d=await Promise.race([Date.now()>=until?Promise.resolve({__t:1}):localFn(),wd,NET.wait(seat,n).then(x=>({__q:x})),tp]);clearInterval(wdIv);clearTimeout(tmo);timerHide();if(G!==g0)throw new Error('abort');
 if(d.__q){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(d.__q)}
 if(d.__t){try{await NET.sync()}catch(e){}if(G!==g0)throw new Error('abort');const q3=NET.peek(seat,n);if(q3){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(q3)}
 closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;G.sel=null;hideTip&&hideTip();
@@ -2493,7 +2495,8 @@ reset(){this.q={};this.waiters={};this.last=0;this.seatMap=null},
 peek(s,n){const a=this.q[s];return a?a[n]:undefined},
 hasPending(){return false},
 wait(s,n){const v=this.peek(s,n);if(v!==undefined)return Promise.resolve(v);return new Promise(r=>{(this.waiters[s+':'+n]=this.waiters[s+':'+n]||[]).push(r)})},
-ingest(moves){for(const m of moves){const a=(this.q[m.seat]=this.q[m.seat]||[]);if(a[m.n]!==undefined){if(this.on&&G&&!this._heal&&JSON.stringify(a[m.n])!==JSON.stringify(m.data)){this._heal=1;setTimeout(()=>location.reload(),300)}continue}this.last++;a[m.n]=m.data;const k=m.seat+':'+m.n;if(this.waiters[k]){this.waiters[k].forEach(f=>f(m.data));delete this.waiters[k]}}},
+ingest(moves){for(const m of moves){const a=(this.q[m.seat]=this.q[m.seat]||[]);if(a[m.n]!==undefined){if(this.on&&G&&!this._heal&&JSON.stringify(a[m.n])!==JSON.stringify(m.data)){this._heal=1;setTimeout(()=>location.reload(),300)}continue}this.last++;a[m.n]=m.data;const k=m.seat+':'+m.n;if(this.waiters[k]){this.waiters[k].forEach(f=>f(m.data));delete this.waiters[k]}}
+try{if(this.on&&G&&!G.over&&!this.replay){let bk=0;for(const i in this.q){const pl=G.players[i];if(pl)bk+=Math.max(0,this.q[i].length-(pl.ni||0))}if(bk>2){this.replay=true;CFG.fast=true;toast('Oyuna yetişiliyor…')}}}catch(e){}},
 live(){if(this.replay){this.replay=false;CFG.fast=false;if(G){render();renderStage(null,null)}}},
 async post(seat,n,data){const c=this.code;let warned=false;for(let t=0;;t++){if(this.code!==c)return;try{await api('move',{code:this.code,token:this.token,n,data});if(warned)toast('Bağlantı geri geldi');return}catch(e){if(e.status===403){toast(e.message);return}if(t===2&&!warned){warned=true;toast('Bağlantı zayıf — hamlen gönderiliyor…')}await new Promise(r=>setTimeout(r,Math.min(8000,800*(t+1))))}}},
 async sync(){if(!this.code)return;try{const st=await api('state?code='+this.code+'&since='+(this.round===null?0:this.last)+'&round='+this.round);this.apply(st)}catch(e){if(e.status===404){leaveRoom();toast('Oda kapandı');showSetup()}}},
@@ -2777,7 +2780,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261202-213950';
+const BUILD='20261202-221525';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
