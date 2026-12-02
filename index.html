@@ -2301,7 +2301,7 @@ case'Tek Atış':g=D;break;case'Çifte Şans':g=2*D;break;case'Üçlü Kombo':g=
 case'Bolluk':g=4*D-2*D*rv.length*W;break;case'Kalkan':g=late?14:8;break;case'Engel':g=tg.length?16:0;break;
 case'Harakiri':g=own.some(x=>x.blocked)?5:-worst;break;case'Olta':g=3;break;case'İttifak':g=12;break;
 case'Kana Susamış':h=tg.reduce((a,q)=>a+2*avg(q),0);break;case'Zehir':h=top(lead,1);break;
-case'Deprem':h=rv.reduce((a,q)=>a+2*avg(q),0);g=-2*worst;break;case'Ödül':g=3*D-worst;h=rv.length*5;break;
+case'Deprem':h=rv.reduce((a,q)=>a+2*avg(q),0);g=-2*worst;break;case'Ödül':g=3*D;h=rv.length*5;break;
 case'İsyan':{const lo=Math.min(...actv().map(q=>q.hand.length));g=p.hand.length-1<=lo?2.5*D:-2*D*W;break}
 case'Salgın':g=0;break;case'Kaos':g=0;break;case'Savaş':g=top(big,1)+10;h=top(big,1);break;case'Ateşkes':g=0;break;
 case'Kıtlık':h=tg.reduce((a,q)=>a+Math.min(3,q.hand.length)*6,0);break;case'İhanet':h=lead?handInfo(lead).sum:0;break;
