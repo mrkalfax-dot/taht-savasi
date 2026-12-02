@@ -2015,6 +2015,7 @@ if(c.name==='Büyü')return p.hand.filter(x=>x!==c&&eligibleInner(p,x,true)).len
 if(['Harakiri','Köylü','Tüccar'].includes(c.name))return p.hand.some(x=>x!==c);
 if(c.name==='İntikam')return rivals(p).some(q=>q.last&&!['Hazine','İntikam','Büyü','Fedai'].includes(q.last.name)&&!(q.last.name==='Asker'||q.last.name==='Kombo'||q.last.name==='Prenses'));
 return true}
+function noPlayWhy(p,c){const n=c.name;if(c.blocked)return `${n} bloke edildi, oynanamaz`;if(n==='Hazine')return 'Hazine oynanmaz (oyun sonunda puanını katlar)';if(['Köylü','Tüccar','Harakiri'].includes(n))return `${n} oynamak için elinde başka bir kart olmalı`;if(['Asker','Kombo','Prenses'].includes(n))return `${n} tek başına oynanmaz, birlikte oynanacak bir kart gerekir`;if(n==='Büyü')return 'Büyü için elinde 2 uygun kart olmalı';if(n==='İntikam')return 'İntikam için kopyalanacak bir rakip hamlesi yok';return `${n} şu an oynanamaz`}
 function whyNot(p,c){if(p.noDraw)return 'Engellisin.';if(c.blocked)return 'Bu kart bloke edildi: oynanamaz, yalnızca atılabilir.';if(c.name==='Hazine')return 'Hazine oynanmaz; elinde tutarsan oyun sonunda puanını ikiye katlar.';
 if(!canPlay(p,c))return 'Şu an oynanamaz (uygun kart yok).';return ''}
 const modalEl=()=>$('#modal');
@@ -2333,7 +2334,7 @@ render();
 let c=null;
 if(skip){}else if(p.hand.length){
 const any=p.hand.some(x=>canPlay(p,x));
-if(!any){G.humanTurn=false;await say(T(p,'Oynayacak kart yok',`${p.name}: oynanabilir kart yok`),1000)}
+if(!any){G.humanTurn=false;const c1=p.hand.length===1?p.hand[0]:null;const why=c1?noPlayWhy(p,c1):'Elindeki kartların hiçbiri şu an oynanamaz';render();await say(T(p,`${why} — sıra geçiyor`,`${p.name}: oynanabilir kartı yok, pas`),isH?2600:1100,isH?'bad':'')}
 else{
 if(p.ai){G.thinking=p;renderOpps();await sleep(220);G.thinking=null;renderOpps()}
 const d=await decide(p,async()=>{G.humanTurn=true;render();const x=await waitPlay(p);G.humanTurn=false;G.tutor=false;render();return x?{k:'play',id:x.id}:{k:'play',id:null,pass:'v'}},()=>{const x=aiPick(p);return{k:'play',id:x?x.id:null}},()=>({k:'play',id:null,pass:'t'}),'oynayacağı kartı seçiyor');
@@ -2767,7 +2768,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261202-204113';
+const BUILD='20261202-213437';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
