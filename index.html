@@ -1344,6 +1344,8 @@ html.L #game.zfull #playRow,html.L #game.zfull #playTag{visibility:hidden}
 html.L #zone.on.full{z-index:40}
 
 html.L #zone.tight .zh span{display:none}html.L #zone.tight{padding:5px 10px!important;gap:2px!important}html.L #zone.tight .zh b{font-size:14px}
+
+#gateTxt .btn,#gateTxt input,#gateTxt b{font-style:normal!important}#gateTxt #gkBtn{letter-spacing:.14em;font-weight:800}
 </style>
 </head>
 <body>
@@ -2356,7 +2358,7 @@ await banner('SON TUR',true);await say('Herkes kart çekmeden son bir hamle yapa
 for(const p of q)await turn(p,true);
 await finish()
 }catch(e){if(e&&e.message==='abort')return;STATS.errors.push('run: '+(e&&e.stack||e));console.error(e);narrHTML('Bir hata oluştu<small>Yeni oyun başlatabilirsin</small>');if(G.resolve)G.resolve({error:String(e)})}}
-async function finish(){G.over=true;G.cur=null;render();renderStage(null,null);
+async function finish(){G.over=true;G.cur=null;render();renderStage(null,null);try{if(NET.on&&NET.room&&NET.room.host===UID)fb('PATCH','/rooms/'+NET.code+'/info',{done:NET.room.round}).catch(()=>{})}catch(e){}
 const rows=actv().map(p=>{const hi=handInfo(p);return{p,s:hi.sum,h:hi.sum,od:hi.od,t:hi.total}});
 rows.sort((a,b)=>b.t-a.t);
 const top=rows.filter(r=>r.t===rows[0].t);
@@ -2409,7 +2411,7 @@ await dealAll();
 if(!CFG.autoHuman)LS.set('ts_played','1');
 run()}catch(e){if(!(e&&e.message==='abort'))console.error(e)}})();
 return pr}
-function showSetup(){NET.on=false;CFG.fast=false;G=null;showPanel(NET.code?'pLobby':(OWNER?'pMain':'pGate'));if(!NET.code&&!OWNER&&LS.get('ts_masa'))setTimeout(()=>{if(!NET.code)masaFlow(LS.get('ts_masa'))},50);closeModal();$('#info').style.display='none';$('#fx').innerHTML='';$('#game').classList.add('hidden');$('#setup').classList.remove('hidden');G=null}
+function showSetup(){NET.on=false;CFG.fast=false;G=null;showPanel(NET.code?'pLobby':(OWNER?'pMain':'pGate'));if(!NET.code&&!OWNER)setTimeout(()=>{if(!NET.code&&!(typeof G!=='undefined'&&G))gateKod()},50);closeModal();$('#info').style.display='none';$('#fx').innerHTML='';$('#game').classList.add('hidden');$('#setup').classList.remove('hidden');G=null}
 const INTRO=[
 {t:'Sıra sana gelince',p:'Desteden otomatik <b>1 kart çekersin</b>. Sonra elinden <b>1 kart oynarsın</b>: karta dokun, <b>OYNA</b>’ya bas.',il:()=>['Kahin','Kalkan','Casus'].map((n,i)=>`<div style="transform:rotate(${(i-1)*8}deg) translateY(${i===1?-10:0}px)">${cardHTML({id:'i',name:n},{w:76})}</div>`).join('')},
 {t:'Puan elindeki karakterlerdir',p:'Altın rozetli <b>karakterler</b> oyun sonunda <b>elinde kalırsa</b> puandır. Oynarsan yeteneğini kullanırsın ama o puanı kaybedersin. Rakiplerin elleri gizlidir.',il:()=>['Kral','Şövalye'].map(n=>cardHTML({id:'i',name:n},{w:80})).join('')},
@@ -2500,7 +2502,7 @@ if(st.room.status==='play'&&this.on&&((this.kicked&&this.kicked[this.seat])||thi
 if(pr&&G&&this.on&&st.room.status==='play'){if(pr.tsec!==st.room.tsec)toast(`Kurucu hamle süresini ${st.room.tsec} sn yaptı`);if(pr.total!==st.room.total&&MATCH&&st.room.total>=MATCH.n){MATCH.total=st.room.total;toast(`Kurucu maçı ${st.room.total} oyun yaptı`)}}try{CHAT.feed(st.chats||[])}catch(e){}if(st.room.status==='play'&&st.room.round===this.round){const js=st.joins||[],ks=st.kicks||[];if(G&&this.on&&G.tn&&(js.some(j=>!(G.jdone&&G.jdone.has(j.tok))&&j.at<=G.tn)||ks.some(k=>!(G.kdone&&G.kdone.has(k.tok))&&k.at<=G.tn))){setTimeout(()=>location.reload(),200)}this.joins=js;this.kicks=ks}
 try{if(st.room.host===UID&&(st.room.status==='play'||st.room.status==='lobby'))joinReqUI(st.reqs);else{const e=document.getElementById('joinReq');if(e)e.remove()}}catch(e){}
 if(st.room.status==='lobby'&&(st.ban||[]).includes(UID)&&st.room.host!==UID){leaveRoom();showSetup();gateKod('Kurucu seni bu odadan çıkardı.');return}
-if(st.room.status==='closed'){if(st.room.host!==UID){leaveRoom();if(!G||!this.on){toast('Kurucu odayı kapattı');const K=LS.get('ts_kod'),M=LS.get('ts_masa');if(M||K)masaFlow(M||kodTid(K));else{showSetup();gateKod('Kurucu odayı kapattı')}}}return}
+if(st.room.status==='closed'){if(st.room.host!==UID){leaveRoom();if(!G||!this.on){toast('Kurucu odayı kapattı');showSetup();setTimeout(()=>gateKod('Kurucu odayı kapattı.'),80)}}return}
 if(st.room.status==='lobby'){if(!G)showLobby();return}
 if(st.room.round!==this.round&&(this.round===null||st.room.round>this.round)){this.round=st.room.round;this.joins=st.joins||[];this.kicks=st.kicks||[];this.reset();this.ingest(st.moves||[]);this.begin();return}
 if(st.room.round===this.round)this.ingest(st.moves||[])},
@@ -2551,11 +2553,12 @@ async function setKod(kod,name){kod=normKod(kod);if(kod.length<3)throw E('Kod en
 const r=await fetch(FB+'/keys/'+tid+'.json',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(OWNER)});if(!r.ok)throw E('Kod kaydedilemedi',r.status);
 let cur='';try{const old=LS.get('ts_table');if(old){const oi=await fb('GET','/rooms/'+old+'/info');cur=(oi&&oi.cur)||''}}catch(e){}
 await fb('PUT','/rooms/'+tid+'/info',{status:'table',host:UID,hname:name,cur,kod,t:TS});LS.set('ts_table',tid);LS.set('ts_kod',kod);return kod}
-function gateKod(msg){if(OWNER)return;const g=$('#gateTxt');if(!g)return;_mf++;
-g.innerHTML=`<div style="font:700 18px var(--serif);color:#f3d27a;margin-bottom:4px">Odaya katıl</div><div style="font-size:13px;opacity:.8;margin-bottom:10px">Arkadaşının verdiği oda kodunu yaz</div>
-<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><input id="gkName" maxlength="14" placeholder="Adın" autocomplete="off" value="${esc(LS.get('ts_name')||'')}" style="width:220px;padding:11px;border-radius:12px;border:1px solid #8a6a2c;background:#120a04;color:#f3e6c8;font:16px inherit;text-align:center">
-<input id="gkKod" maxlength="16" placeholder="ODA KODU" autocomplete="off" autocapitalize="characters" value="${esc(LS.get('ts_kod')||'')}" style="width:220px;padding:11px;border-radius:12px;border:1px solid #c9a24a;background:#120a04;color:#ffd866;font:800 18px Inter,system-ui;letter-spacing:.12em;text-align:center;text-transform:uppercase">
-<button class="btn primary" id="gkBtn" style="width:220px;padding:12px">KATIL</button></div><div id="gkErr" style="color:#ff8a7a;font-size:13px;margin-top:8px">${msg?esc(msg):''}</div>`;
+function gateKod(msg){if(OWNER)return;const g=$('#gateTxt');if(!g)return;_mf++;const nm=(LS.get('ts_name')||'').trim();
+g.innerHTML=`<div style="font:700 20px var(--serif);color:#f3d27a;margin-bottom:12px;letter-spacing:.04em">Oda Kodunu Giriniz</div>
+<div style="display:flex;flex-direction:column;gap:9px;align-items:center"><input id="gkKod" maxlength="16" placeholder="ODA KODU" autocomplete="off" autocapitalize="characters" value="${esc(LS.get('ts_kod')||'')}" style="width:230px;padding:12px;border-radius:12px;border:1px solid #c9a24a;background:#120a04;color:#ffd866;font:800 20px Inter,system-ui;letter-spacing:.14em;text-align:center;text-transform:uppercase">
+<input id="gkName" maxlength="14" placeholder="Adın" autocomplete="off" value="${esc(nm)}" style="width:230px;padding:11px;border-radius:12px;border:1px solid #8a6a2c;background:#120a04;color:#f3e6c8;font:16px inherit;text-align:center;${nm?'display:none':''}">
+<button class="btn primary" id="gkBtn" style="width:230px;padding:13px">KATIL</button>${nm?`<div style="font-size:12.5px;opacity:.7">Adın: <b>${esc(nm)}</b> · <a href="#" id="gkCh" style="color:#e7c873">değiştir</a></div>`:''}</div><div id="gkErr" style="color:#ff8a7a;font-size:13px;margin-top:8px">${msg?esc(msg):''}</div>`;
+{const ch=$('#gkCh');if(ch)ch.onclick=e=>{e.preventDefault();const i=$('#gkName');i.style.display='';i.focus();ch.parentNode.remove()}}
 showPanel('pGate');
 $('#gkBtn').onclick=async()=>{const n=($('#gkName').value||'').trim(),k=normKod($('#gkKod').value);if(n.length<2){$('#gkErr').textContent='Adını yaz';return}if(k.length<3){$('#gkErr').textContent='Oda kodunu yaz';return}
 LS.set('ts_name',n.slice(0,14));const tid=kodTid(k);$('#gkBtn').disabled=true;
@@ -2696,7 +2699,7 @@ if(info.status==='play'&&pl.some(x=>x.tok===tok)){await enterRoom(code,-1,tok);r
 if(rq&&rq.st==='ok'){show('Onaylandı!','Oyuna giriliyor…');await enterRoom(code,-1,tok);return}
 if(rq&&rq.st==='next')show('Bu oyuna alınmadın','Bu oyun bitince yeni oyuna otomatik katılacaksın. Bu ekranı açık bırak.');
 if(info.status==='lobby'){if(!opt.masa||(rq&&rq.st==='ok')){const r=await api('join',{code,name});await enterRoom(r.code,r.seat,r.token);return}}
-if(rq&&rq.st==='no'){LS.set('ts_rej',code);show('Kurucu isteğini onaylamadı','');if(opt.masa)setTimeout(()=>masaFlow(opt.masa),3500);return}
+if(rq&&rq.st==='no'){LS.set('ts_rej',code);gateKod('Kurucu isteğini onaylamadı.');return}
 if(!rq){const rr=info.round||0;rp='/rooms/'+code+'/m/'+rr+'_req_'+tok;try{const c2=await fb('GET',rp);if(!c2)await fb('PUT',rp,{r:rr,rq:1,tok,name,st:'wait'})}catch(e){}}}catch(e){}setTimeout(tick,2000)};setTimeout(tick,1500)}
 
 /* düşen oyuncu: aynı linkle kaldığı yerden devam (başka tarayıcı/telefon olsa da adını seçerek) */
@@ -2733,12 +2736,18 @@ $('#lbStart').onclick=async()=>{try{$('#lbStart').disabled=true;await api('start
 {const ki=$('#kodIn'),kf=$('#kodInfo');const upd=()=>{const k=LS.get('ts_kod');kf.innerHTML=k?`Arkadaşların uygulamada <b style="color:#ffd866">${esc(k)}</b> yazınca istekleri sana gelir`:'Bir kod belirle; arkadaşların bu kodla sana katılma isteği gönderir';if(k&&!ki.value)ki.value=k};upd();
 $('#kodSave').onclick=async()=>{try{const k=await setKod(ki.value,(LS.get('ts_name')||$('#myName').value||'Kurucu').trim());ki.value=k;upd();toast('Oda kodun: '+k)}catch(e){toast(e.message||'Kaydedilemedi')}}}
 $('#masaShare').onclick=async()=>{try{const url=location.origin+location.pathname;const k=LS.get('ts_kod');const txt='Taht Savaşı! Bu linki bir kez aç ve Paylaş → Ana Ekrana Ekle yap.'+(k?' Oyun açınca uygulamada oda kodu olarak '+k+' yaz:':'');if(navigator.share){try{await navigator.share({title:'Taht Savaşı',text:txt,url});return}catch(e){return}}await navigator.clipboard.writeText(txt+' '+url);toast('Masa linki kopyalandı')}catch(e){toast('Masa linki hazırlanamadı')}};
-$('#lbLeave').onclick=()=>{const code=NET.code,host=NET.room&&NET.room.host===UID;try{const tid=LS.get('ts_table');if(host){if(tid)fb('PATCH','/rooms/'+tid+'/info',{cur:''}).catch(()=>{});fb('PATCH','/rooms/'+code+'/info',{status:'closed'}).catch(()=>{})}else if(code)fb('DELETE','/rooms/'+code+'/p/'+UID).catch(()=>{})}catch(e){}leaveRoom();if(OWNER)showPanel('pMain');else{const K=LS.get('ts_kod'),M=LS.get('ts_masa');if(M||K){LS.set('ts_rej',code||'');masaFlow(M||kodTid(K),false)}else gateKod()}};
+$('#lbLeave').onclick=()=>{const code=NET.code,host=NET.room&&NET.room.host===UID;try{const tid=LS.get('ts_table');if(host){if(tid)fb('PATCH','/rooms/'+tid+'/info',{cur:''}).catch(()=>{});fb('PATCH','/rooms/'+code+'/info',{status:'closed'}).catch(()=>{})}else if(code)fb('DELETE','/rooms/'+code+'/p/'+UID).catch(()=>{})}catch(e){}leaveRoom();if(OWNER)showPanel('pMain');else gateKod()};
 $('#takeBtn').onclick=async()=>{const p=G&&G.thinking;if(!p)return;const i=idxOf(p);const seat=Object.keys(NET.seatMap||{}).find(k=>NET.seatMap[k]===i);NET.hideTake();try{await api('move',{code:NET.code,token:NET.token,n:p.ni||0,forSeat:+seat,data:{k:'ai'}});await NET.sync()}catch(e){toast(e.message)}};
 (async()=>{const qs=new URLSearchParams(location.search).get('oda');const qm=new URLSearchParams(location.search).get('masa');if(qm)LS.set('ts_masa',qm);const MASA=qm||LS.get('ts_masa');let sv=null;try{sv=JSON.parse(LS.get('ts_room')||'null')}catch(e){}
 const gate=t=>{if(t)$('#gateTxt').textContent=t;showPanel('pGate');gatePaste()};
 if(!OWNER){showPanel('pGate');gatePaste()}
 const code=qs?qs.trim():(sv&&sv.code);
+if(!OWNER){try{history.replaceState(null,'',location.pathname)}catch(e){}
+if(code){try{const room=await fb('GET','/rooms/'+code);if(room&&room.info){let bn=[];try{bn=JSON.parse(room.info.ban||'[]')}catch(e){}if(bn.includes(UID)){LS.set('ts_room','');gateKod('Kurucu seni bu odadan çıkardı.');return}
+const st=room.info.status;let fin=(room.info.done!=null&&room.info.done===room.info.round)||Date.now()-(room.info.t||0)>3*36e5;try{const K=LS.get('ts_kod');if(!fin&&K){const ti=await fb('GET','/rooms/'+kodTid(K)+'/info');if(ti&&ti.cur&&ti.cur!==code)fin=true}}catch(e){}let pl=[];try{pl=JSON.parse(room.info.pl||'[]')}catch(e){}
+const member=st==='play'&&!fin&&(pl.some(x=>x.tok===UID)||joinsOf(room).some(x=>x.tok===UID));const inLobby=st==='lobby'&&room.p&&room.p[UID];
+if(member||inLobby){await enterRoom(code,-1,UID);return}}}catch(e){}LS.set('ts_room','')}
+gateKod();return}
 if(code){try{if(sv&&sv.code===code){try{const r=await api('join',{code,name:LS.get('ts_name')||'Oyuncu'});await enterRoom(r.code,r.seat,r.token);return}catch(e){if(e.status===404||e.status===403)throw e}}
 const room=await fb('GET','/rooms/'+code);if(!room||!room.info)throw E('Bu davet artık geçerli değil.',404);
 {let bn=[];try{bn=JSON.parse(room.info.ban||'[]')}catch(e){}if(bn.includes(UID))throw E('Kurucu seni bu odadan çıkardı.',403)}
@@ -2768,7 +2777,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261202-213437';
+const BUILD='20261202-213950';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
