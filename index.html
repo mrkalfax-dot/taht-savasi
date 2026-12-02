@@ -1484,7 +1484,7 @@ def('Tek Atış','act',0,4,'+1','draw','1 kart çek.');
 def('Çifte Şans','act',0,4,'+2','draw','2 kart çek.');
 def('Üçlü Kombo','act',0,3,'+3','draw','3 kart çek.');
 def('Kalkan','act',0,4,'▣','prot','Bir tur boyunca saldırılardan korun.');
-def('Engel','act',0,4,'⊘','atk','Seçtiğin rakip sırası ona gelene kadar kart çekemez, oynayamaz, diğer kartların avantajından yararlanamaz.',{atk:1});
+def('Engel','act',0,4,'⊘','atk','Seçtiğin rakip sırası ona gelene kadar kart çekemez, oynayamaz, diğer kartların avantajından yararlanamaz. Kombo/Asker ile katlanırsa o kadar sıra engelli kalır.',{atk:1});
 def('Harakiri','act',0,4,'➤','spe','Elindeki bir kartı at. Kart geçersiz olur.');
 def('Olta','act',0,2,'⚓','draw','Bir rakip seç, elindeki kartları gör.',{atk:1});
 def('İttifak','act',0,2,'⇄','prot','Bir oyuncu seç: iki tur boyunca ikiniz de saldırılardan korunursunuz.');
@@ -1672,8 +1672,8 @@ const n=G.ord.length,others=[],mi=Math.max(0,G.ord.indexOf(me()));for(let k=1;k<
 const oe=$('#opps');const ocls=others.length>7?'x2':others.length>5?'x1':'';const ohtml=others.map(p=>{const i=idxOf(p),k=p.house;
 const cls=['opp'];if(G.cur===p)cls.push('turn');if(G.thinking===p)cls.push('thinking');if(G.targeting)cls.push(G.targeting.cands.includes(p)?'tgt':'no');if(p.noDraw)cls.push('nod');
 const lt=esc((p.name||'?')[0].toLocaleUpperCase('tr')),oc=OPPC[k%OPPC.length];
-if(isL())return `<div class="${cls.join(' ')} b2" data-p="${i}"><div class="pl"><div class="onm"><span>${hyTR(p.name)}</span></div><div class="col"><span class="k">${p.hand.length}</span><span class="s${p.prot?'':' off'}">${UI.shield}${p.prot?`<b>${p.prot}</b>`:''}</span><span class="e${p.noDraw?'':' off'}">${UI.chain}</span></div></div><div class="med">${crestSVG(lt,oc)}</div>${G.cur===p?'<div class="sira2">SIRA</div>':''}<div class="think"><b>•</b><b>•</b><b>•</b></div></div>`;
-return `<div class="${cls.join(' ')}" data-p="${i}">${G.cur===p?'<div class="sira">SIRA</div>':''}<div class="avw${p.prot?' prot':''}">${crestSVG(lt,oc)}${p.prot?`<div class="pbadge">${UI.shield}<b>${p.prot}</b></div>`:''}${p.noDraw?`<div class="cbadge">${UI.chain}</div>`:''}</div><div class="think"><b>•</b><b>•</b><b>•</b></div>
+if(isL())return `<div class="${cls.join(' ')} b2" data-p="${i}"><div class="pl"><div class="onm"><span>${hyTR(p.name)}</span></div><div class="col"><span class="k">${p.hand.length}</span><span class="s${p.prot?'':' off'}">${UI.shield}${p.prot?`<b>${p.prot}</b>`:''}</span><span class="e${p.noDraw?'':' off'}">${UI.chain}${p.noDraw>1?`<b>${p.noDraw}</b>`:''}</span></div></div><div class="med">${crestSVG(lt,oc)}</div>${G.cur===p?'<div class="sira2">SIRA</div>':''}<div class="think"><b>•</b><b>•</b><b>•</b></div></div>`;
+return `<div class="${cls.join(' ')}" data-p="${i}">${G.cur===p?'<div class="sira">SIRA</div>':''}<div class="avw${p.prot?' prot':''}">${crestSVG(lt,oc)}${p.prot?`<div class="pbadge">${UI.shield}<b>${p.prot}</b></div>`:''}${p.noDraw?`<div class="cbadge">${UI.chain}${p.noDraw>1?`<b>${p.noDraw}</b>`:""}</div>`:''}</div><div class="think"><b>•</b><b>•</b><b>•</b></div>
 <div class="onm"><span>${esc(p.name)}</span>${NET.on&&p.ai?' <small>YZ</small>':''}</div><div class="fan"><i></i><i></i><i></i><span>${p.hand.length}</span></div></div>`}).join('');
 const okey=ocls+ohtml+'|'+LV.W+'x'+LV.H+'|'+isL();if(oe._k===okey){drawTrack&&isL()&&drawTrackSoon();return}oe._k=okey;oe.className=ocls;oe.innerHTML=ohtml;
 placeSeats()}
@@ -1686,7 +1686,7 @@ const pc=$('#disc .pc2');pc.onclick=()=>{if(G.top)zoom(G.top)};
 $('#deck .pc2').style.width=$('#disc .pc2').style.width='';placeStage()}
 function renderMe(){const m=me();const hi=handInfo(m);
 const el=$('#me');el.classList.toggle('turn',G.cur===m);
-el.innerHTML=`<div class="mel"><div id="meAv">${crestSVG(esc((m.name||'S')[0].toLocaleUpperCase('tr')),'#a87a20')}</div><div class="mtx"><b>${esc(m.name)}</b><span class="${m.prot?'on':''}">${UI.shield}${m.prot?m.prot+' tur':'—'}</span>${m.noDraw?'<span class="eng">Engelli</span>':''}</div></div><div class="sc" id="myScore"><small>PUAN</small><b>${hi.total}</b>${hi.od?'<i>×2 Hazine</i>':''}</div>`;try{passBtn()}catch(e){}
+el.innerHTML=`<div class="mel"><div id="meAv">${crestSVG(esc((m.name||'S')[0].toLocaleUpperCase('tr')),'#a87a20')}</div><div class="mtx"><b>${esc(m.name)}</b><span class="${m.prot?'on':''}">${UI.shield}${m.prot?m.prot+' tur':'—'}</span>${m.noDraw?`<span class="eng">Engelli${m.noDraw>1?' ×'+m.noDraw:''}</span>`:''}</div></div><div class="sc" id="myScore"><small>PUAN</small><b>${hi.total}</b>${hi.od?'<i>×2 Hazine</i>':''}</div>`;try{passBtn()}catch(e){}
 el.querySelector('#myScore').onclick=()=>zoomScore()}
 function renderOrder(){const el=$('#order');if(!el||!G)return;const ord=G.ord,n=ord.length;let st=G.cur?ord.indexOf(G.cur):ord.indexOf(me());if(st<0)st=0;
 const sz=n>8?15:n>6?17:n>4?19:21;el.style.setProperty('--s',sz+'px');
@@ -2181,10 +2181,10 @@ EFF['Darbe']=async({p})=>{const rs=rivals(p).filter(q=>!q.prot&&q.hand.length);i
 if(isLocal(p))await reveal('Darbe: rakiplerin elleri',rs.map(q=>({p:q})));
 let any=false;for(const q of rs){const cs=q.hand.filter(c=>c.name==='Kral'||c.name==='Kraliçe');if(cs.length){any=true;if(isMe(q))await showdown(p,q,'Darbe');else hurt(q);await takeSay(p,q,cs)}}
 if(!any)await say('Kral ya da Kraliçe çıkmadı',800)};
-EFF['Engel']=async({p,m,forced})=>{for(let k=0;k<(forced?1:m);k++){const cs=k?rivals(p).filter(q=>!q.noDraw):rivals(p);const v=cs.length?await choosePlayer(p,cs,XT(k,m,'Engel: kim engellensin?'),{unprot:1,forced,ask:1}):null;if(!v){if(!k)return fizzle(p,'hedef yok');break}
-await hit(p,v,true,'Engel',async()=>{v.noDraw=true;render();sfx('block');await say(T(v,'Sırası gelene dek çekemez',`${v.name} sırası gelene kadar çekemez, oynayamaz`),1000,isMe(v)?'bad':'')})}};
+EFF['Engel']=async({p,m,forced})=>{const n=forced?1:Math.max(1,m|0);const cs=rivals(p);const v=cs.length?await choosePlayer(p,cs,n>1?`Engel ×${n}: kim ${n} sıra engellensin?`:'Engel: kim engellensin?',{unprot:1,forced,ask:1}):null;if(!v)return fizzle(p,'hedef yok');
+await hit(p,v,true,'Engel',async()=>{v.noDraw=(v.noDraw|0)+n;render();sfx('block');await say(n>1?T(v,`${v.noDraw} sıra boyunca engellisin`,`${v.name} ${v.noDraw} sıra boyunca çekemez, oynayamaz`):T(v,'Sırası gelene dek çekemez',`${v.name} sırası gelene kadar çekemez, oynayamaz`),1100,isMe(v)?'bad':'')})};
 EFF['Yardım']=async({p,m})=>{for(let k=0;k<m;k++){const cs=G.players.filter(q=>q.noDraw&&q!==p&&!q.out);if(!cs.length){if(!k)return fizzle(p,'engelli oyuncu yok');break}const v=await choosePlayer(p,cs,XT(k,m,'Yardım: kimin engeli kalksın?'),{ask:1});if(!v){if(!k)return fizzle(p);break}
-v.noDraw=false;render();sfx('good');await say(T(v,'Engelin kalktı',`${v.name} engeli kalktı`),800,'good')}};
+v.noDraw=0;render();sfx('good');await say(T(v,'Engelin kalktı',`${v.name} engeli kalktı`),800,'good')}};
 EFF['Zehir']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'Zehir: kimin puanlı kartı atılsın?',{unprot:1,forced,ask:1,mode:'hand'});if(!v)return fizzle(p,'hedef yok');
 await hit(p,v,true,'Zehir',async()=>{for(let i=0;i<m;i++){if(!v.hand.some(c=>M[c.name].type==='char')){await say(T(v,'Elinde puanlı kart yok',`${gen(v)} elinde puanlı kart yok`),700);break}
 await discardN(v,1,c=>M[c.name].type==='char',{title:'Zehir: puanlı bir kartını at'})}})};
@@ -2321,9 +2321,9 @@ if(isH){sfx('turn');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}await
 else await sleep(300);
 if(!final){
 if(G.firstTurn){G.firstTurn=false;await say(T(p,'Sen başlıyorsun',`${p.name} başlıyor`),1000)}
-else if(p.noDraw){p.noDraw=false;skip=true;render();await say(T(p,'Engelli: sıra geçiyor',`${p.name} engelli — bu sıra pas`),1100,isH?'bad':'')}
+else if(p.noDraw){p.noDraw=Math.max(0,(p.noDraw|0)-1);skip=true;render();const kl=p.noDraw;await say(T(p,kl?`Engelli: sıra geçiyor (${kl} sıra daha)`:'Engelli: sıra geçiyor',kl?`${p.name} engelli — bu sıra pas (${kl} sıra daha)`:`${p.name} engelli — bu sıra pas`),1100,isH?'bad':'')}
 else{await drawStage(p);await sleep(200)}
-}else if(p.noDraw){p.noDraw=false;skip=true;render();await say(T(p,'Engellisin: son hamle yapamazsın',`${p.name} engelli — son hamlesi yok`),1100,isH?'bad':'')}else{await say(isH?'Son tur: bir kart oyna':`${p.name} son hamlesini yapıyor`,isH?800:400)}
+}else if(p.noDraw){p.noDraw=Math.max(0,(p.noDraw|0)-1);skip=true;render();await say(T(p,'Engellisin: son hamle yapamazsın',`${p.name} engelli — son hamlesi yok`),1100,isH?'bad':'')}else{await say(isH?'Son tur: bir kart oyna':`${p.name} son hamlesini yapıyor`,isH?800:400)}
 render();
 let c=null;
 if(skip){}else if(p.hand.length){
@@ -2762,7 +2762,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261129-221140';
+const BUILD='20261202-204038';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
