@@ -1346,6 +1346,12 @@ html.L #zone.on.full{z-index:40}
 html.L #zone.tight .zh span{display:none}html.L #zone.tight{padding:5px 10px!important;gap:2px!important}html.L #zone.tight .zh b{font-size:14px}
 
 #gateTxt .btn,#gateTxt input,#gateTxt b{font-style:normal!important}#gateTxt #gkBtn{letter-spacing:.14em;font-weight:800}
+
+#cfBadge{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border-radius:999px;background:linear-gradient(180deg,#1f4a6e,#0d2236);box-shadow:0 0 0 1.5px #8fd0ff,0 0 14px rgba(120,200,255,.45);color:#e6f6ff;font:700 12px Inter,system-ui;letter-spacing:.06em;white-space:nowrap;pointer-events:none;animation:cfP 2.4s ease-in-out infinite}
+#cfBadge i{font-style:normal;font-size:15px}#cfBadge b{letter-spacing:.14em}#cfBadge span{color:#bfe6ff;font-weight:800}
+@keyframes cfP{50%{box-shadow:0 0 0 1.5px #8fd0ff,0 0 22px rgba(120,200,255,.75)}}
+
+#cfBadge{bottom:auto!important;top:-13px;z-index:12}
 </style>
 </head>
 <body>
@@ -1506,7 +1512,7 @@ def('İsyan','act',0,1,'⚑','draw','En az kartı olan oyuncu 3 kart çeker. Eş
 def('Salgın','act',0,1,'☣','atk','Tüm oyuncular elinden bir kart atar ve yeni bir kart çeker.',{atk:1});
 def('Kaos','act',0,1,'☯','atk','Rakiplerin elleri toplanıp karıştırılır, herkese eski kart sayısı kadar dağıtılır. Seninkine dokunulmaz.',{atk:1});
 def('Savaş','act',0,1,'⚔','atk','Bir rakibin elini gör. Bir kartını çal ve o kartı bir rakibe uygula. Kendi lehine de kullanabilirsin.',{atk:1});
-def('Ateşkes','act',0,1,'☮','prot','Bir tur herkes dokunulmaz olur. Çekilen kartlar yere atılır, oynanan kartların etkisi geçersizdir.');
+def('Ateşkes','act',0,1,'☮','prot','Bir tur herkes dokunulmaz olur. Bu sürede desteden kart çekilmez, oynanan kartların etkisi geçersizdir.');
 def('Kıtlık','act',0,1,'✖','atk','Sen hariç herkes elinden 3 kart feda eder.',{atk:1});
 def('Bolluk','act',0,1,'✺','draw','Tüm oyuncular 2 kart çeker, sen 4 çekersin.');
 def('İhanet','act',0,1,'♠','atk','Seçtiğin rakip elindeki tüm kartları atar.',{atk:1});
@@ -1699,7 +1705,8 @@ function renderOrder(){const el=$('#order');if(!el||!G)return;const ord=G.ord,n=
 const sz=n>8?15:n>6?17:n>4?19:21;el.style.setProperty('--s',sz+'px');
 el.innerHTML=Array.from({length:n},(_,k)=>ord[(st+k)%n]).map((p,k)=>{const h=isMe(p)?{c:'#C9962F'}:HOUSES[p.house%HOUSES.length];return `<i class="o${k===0&&G.cur?' cur':''}${isMe(p)?' me':''}" style="--c:${h.c}">${esc((p.name||'?')[0].toLocaleUpperCase('tr'))}</i><u${k===n-1?' class="rt"':''}>${k===n-1?'↻':'›'}</u>`}).join('')}
 let _rq=0;function softRender(){if(_rq)return;_rq=requestAnimationFrame(()=>{_rq=0;render()})}
-function render(){
+function cfBadge(){const tb=document.getElementById('table');if(!tb)return;let b=document.getElementById('cfBadge');const on=G&&G.ceasefire&&!G.over;if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='cfBadge';tb.appendChild(b)}const n=(G.cfN|0)+1;const h=`<i>☮</i><b>ATEŞKES</b><span>${n} el kaldı</span>`;if(b._h!==h){b._h=h;b.innerHTML=h;b.title=`${G.ceasefire.name} sırası ${n} kez daha gelene kadar ateşkes`}}
+function render(){try{cfBadge()}catch(e){}
 if(!G||!$('#game'))return;if(!LV.W)layL();
 renderOpps();renderOrder();renderPiles();renderMe();renderHand();
 const t=$('#htitle');const th='<svg viewBox="0 0 40 22"><path d="M4 18 l3-13 7 7 6-10 6 10 7-7 3 13z" fill="url(#tsgl)" stroke="#5a3a0a"/></svg>TAHT SAVAŞI'+(G.final?'<small>SON TUR</small>':'');if(t._h!==th){t.innerHTML=th;t._h=th}
@@ -1911,10 +1918,11 @@ svg.animate([{opacity:1},{opacity:0}],{duration:500*CFG.speed,delay:350*CFG.spee
 async function draw(p,n){
 if(p.noDraw)return 0;
 const got=[];
+if(G.ceasefire&&n){render();await say(T(p,'Ateşkes: kart çekilmez',p.name+': ateşkes — kart çekmedi'),450);return 0}
 for(let i=0;i<n&&G.deck.length;i++){const c=G.deck.pop();
-if(G.ceasefire){G.disc.push(c);G.top=c}else{got.push(c);p.hand.push(c)}
+got.push(c);p.hand.push(c)
 if(!G.deck.length&&!G.endTrig){G.endTrig=true;G.lastDrawer=p}}
-if(!got.length){if(G.ceasefire&&n&&G.deck.length>=0){render();sfx('draw');await say(T(p,'Ateşkes: kart atıldı',p.name+': çekilen kart yere atıldı'),450)}return 0}
+if(!got.length)return 0;
 if(FXON()){got.forEach(c=>G.hide.add(c.id));render();const from=rectOf($('#deck .pc2'));sfx('draw');
 await Promise.all(got.map((c,i)=>{const to=anchorOf(p,c);return fly(c,isMe(p),from,to,{delay:i*110,dur:460}).then(()=>{G.hide.delete(c.id);softRender()})}));
 got.forEach(c=>G.hide.delete(c.id));render()}
@@ -2205,7 +2213,7 @@ for(const q of rs)await hit(p,q,false,'Şans',async()=>{if(!q.hand.length)return
 EFF['Olta']=async({p,m,forced})=>{const seen=new Set();for(let k=0;k<(forced?1:m);k++){const cs=rivals(p).filter(q=>!seen.has(q));const v=cs.length?await choosePlayer(p,cs,XT(k,m,'Olta: kimin eline bakacaksın?'),{unprot:1,forced,ask:1}):null;if(!v){if(!k)return fizzle(p,'hedef yok');break}seen.add(v);
 await hit(p,v,true,'Olta',async()=>{if(isLocal(p))await reveal('Olta: '+v.name+' eli',[{p:v}])})}};
 EFF['İttifak']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'İttifak: kiminle korunacaksın?',{forced,ask:1});p.prot=(p.prot|0)+2*m;if(v){v.prot=(v.prot|0)+2*m;render();sfx('shield');await say(isMe(p)?`Sen ve ${v.name} ${2*m} tur korunuyorsunuz`:isMe(v)?`${p.name} ve sen ${2*m} tur korunuyorsunuz`:`${p.name} ve ${v.name} ${2*m} tur korunuyor`,900,'good')}else render()};
-EFF['Ateşkes']=async({p,m})=>{G.ceasefire=p;G.cfN=Math.max(G.cfN|0,(m|0)-1);for(const q of G.players)q.prot=Math.max(q.prot|0,1);render();sfx('shield');await say(m>1?`Ateşkes ×${m}! ${T(p,'Senin sıran',gen(p)+' sırası')} ${m} kez gelene kadar herkes korunur, çekilen kartlar atılır`:`Ateşkes! ${T(p,'Senin sıran',gen(p)+' sırası')} gelene kadar herkes korunur, çekilen kartlar atılır`,1200,'good')};
+EFF['Ateşkes']=async({p,m})=>{G.ceasefire=p;G.cfN=Math.max(G.cfN|0,(m|0)-1);for(const q of G.players)q.prot=Math.max(q.prot|0,1);render();sfx('shield');await say(m>1?`Ateşkes ×${m}! ${T(p,'Senin sıran',gen(p)+' sırası')} ${m} kez gelene kadar herkes korunur, kart çekilmez`:`Ateşkes! ${T(p,'Senin sıran',gen(p)+' sırası')} gelene kadar herkes korunur, çekilen kartlar atılır`,1200,'good')};
 EFF['Bolluk']=async({p,m})=>{await draw(p,4*m);for(const q of rivals(p))await draw(q,2*m)};
 EFF['İsyan']=async({p,m})=>{const mn=Math.min(...actv().map(q=>q.hand.length));const ws=actv().filter(q=>q.hand.length===mn);const n=ws.length>1?2:3;
 for(const q of ws){await say(T(q,`En az kart sende: ${n*m} kart çekiyorsun`,`${q.name} en az kartlı: ${n*m} kart çekiyor`),300);await draw(q,n*m)}};
@@ -2780,7 +2788,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261202-221525';
+const BUILD='20261205-165419';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
