@@ -102,7 +102,7 @@ a{color:inherit}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="scr" style="align-items:center;justify-content:center;text-align:center"><div class="disp" style="font-size:40px">Köy uyanıyor…</div><div class="small mute" id="bootHint" style="margin-top:12px">Sürüm 2 · birkaç saniye sürebilir</div></div></div>
 <div class="toast" id="toast"></div>
 <script>
 'use strict';
@@ -222,7 +222,7 @@ function act(fn){return async(...a)=>{if(ui.busy)return;ui.busy=true;try{await f
 /* ---------- giriş akışı ---------- */
 async function enterRoom(code){CODE=code;RP='/vk/'+code;LS.set('vk_room',code);room=await fb('GET',RP);connect();await syncClock();schedule();heartbeat()}
 let hbT=null;function heartbeat(){clearInterval(hbT);const beat=()=>{if(CODE&&room&&room.p&&room.p[UID])fb('PATCH',RP+'/p/'+UID,{on:{'.sv':'timestamp'}}).catch(()=>{})};beat();hbT=setInterval(beat,10000)}
-async function boot(){render();try{await boot2()}catch(e){console.warn(e);LS.del('vk_room');CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();toast(e.message||'Bağlantı sorunu')}}
+async function boot(){render();setTimeout(()=>{if(view==='load'&&!CODE){view=OWNER?'home':'gate';render()}},15000);try{await boot2()}catch(e){console.warn(e);LS.del('vk_room');CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();toast(e.message||'Bağlantı sorunu')}}
 async function boot2(){const code=(Q.get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'')||LS.get('vk_room')||'';
 if(code){try{const r=await fb('GET','/vk/'+code+'/info');if(r&&r.host){if(Q.get('oda'))try{if(!LOCAL)history.replaceState(null,'',location.pathname)}catch(e){}await enterRoom(code);return}}catch(e){}LS.del('vk_room');if(Q.get('oda')){view='gone';render();return}}
 view=OWNER?'home':'gate';render()}
