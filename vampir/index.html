@@ -70,6 +70,10 @@ html.light,body.light{background:var(--bone)}html.night,body.night{background:va
 .hostg{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:30;height:48px;padding:0 12px;border:1px solid currentColor;background:rgba(14,12,11,.9);color:var(--bone);display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase}
 body.ctl .scr{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
 .mybtn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:30;height:48px;padding:0 14px;border:1px solid currentColor;background:rgba(14,12,11,.9);color:var(--bone);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;touch-action:none}
+.talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:31;height:48px;padding:0 16px;border:0;background:var(--red);color:#fff;display:none;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;touch-action:none;-webkit-touch-callout:none;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+.talk.on{display:flex}.talk.v{background:#4A0716}.talk.rec{background:#fff;color:var(--red)}.talk.arm{opacity:.7}
+.recTag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 72px);z-index:32;background:var(--ink);color:#fff;border:1px solid var(--red);padding:8px 14px;font-size:13px;display:none}
+body.ctl .talk{bottom:calc(env(safe-area-inset-bottom) + 72px)}body.ctl.hastalk .scr{padding-bottom:calc(env(safe-area-inset-bottom) + 140px)}body.ctl .recTag{bottom:calc(env(safe-area-inset-bottom) + 130px)}body.hastalk:not(.ctl) .scr{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
 .peek{position:fixed;inset:0;z-index:40;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.92);padding:24px}
 .peek>div{background:var(--ink);border:2px solid var(--red);padding:24px;max-width:340px;width:100%;color:var(--bone)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);z-index:50;background:var(--bone);color:var(--ink);padding:10px 16px;font-size:14px;font-weight:600;max-width:90%;display:none;box-shadow:0 4px 16px rgba(0,0,0,.4)}
@@ -103,7 +107,7 @@ a{color:inherit}
 </head>
 <body>
 <div id="app"><div class="scr" style="align-items:center;justify-content:center;text-align:center"><div class="disp" style="font-size:40px">Köy uyanıyor…</div><div class="small mute" id="bootHint" style="margin-top:12px">Sürüm 2 · birkaç saniye sürebilir</div></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"></div><button class="talk" id="talk" aria-label="Basılı tut, konuş"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Bas, konuş</span></button><div class="recTag" id="recTag"></div>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
@@ -356,7 +360,7 @@ const sendChat=act(async()=>{const m=ui.draft.trim().slice(0,240);if(!m)return;u
 const kickInGame=act(async t=>{if(!confirm(nm(t)+' oyundan çıkarılsın mı? Köyü terk etmiş sayılır.'))return;await fb('PUT',RP+'/kx/'+t,S().gid);ui.menu=false});
 const kickLobby=act(async t=>{if(!confirm(nm(t)+' lobiden çıkarılsın mı?'))return;await fb('DELETE',RP+'/p/'+t)});
 const endNow=act(async()=>{if(!confirm('Oyun bitirilsin ve lobiye dönülsün mü?'))return;await backToLobby()});
-async function backToLobby(){await fb('PATCH',RP,{a:null,v:null,rd:null,x:null,c:null,z:null,s:null,hs:null,skip:null,kx:null});await fb('PATCH',RP+'/info',{status:'lobby'});HS=null;MY=null;myPrivRaw=null;ui.menu=false}
+async function backToLobby(){await fb('PATCH',RP,{vo:null,vv:null,a:null,v:null,rd:null,x:null,c:null,z:null,s:null,hs:null,skip:null,kx:null});await fb('PATCH',RP+'/info',{status:'lobby'});HS=null;MY=null;myPrivRaw=null;ui.menu=false}
 const rematch=act(backToLobby);
 
 /* ---------- çizim ---------- */
@@ -386,7 +390,7 @@ else if(st==='lobby'){if(ui.setup&&isHost()){h=setupV();bc='light'}else h=lobbyV
 else if(!inGame())h=lateV(true);
 else{const s=S();if(s&&s.ph){const r=gameV(s);h=r[0];bc=r[1]}}}
 if(!h||h==='<div class="scr"></div>')h=stuckV();
-const cls=bc+((CODE&&INGAME()&&S()&&S().ph!=='roles'&&inGame())?' ctl':'');document.documentElement.className=bc;document.body.className=cls;const full=h+(ui.menu&&isHost()?menuV():'')+(ui.rules?rulesV():'');if(full===render.last){tick();showPeek();return}render.last=full;app.innerHTML=full;
+const cls=bc+((CODE&&INGAME()&&S()&&S().ph!=='roles'&&inGame())?' ctl':'');document.documentElement.className=bc;document.body.className=cls;try{VO.update();VO.feed()}catch(e){}const full=h+(ui.menu&&isHost()?menuV():'')+(ui.rules?rulesV():'');if(full===render.last){tick();showPeek();return}render.last=full;app.innerHTML=full;
 if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(sel,sel)}catch(x){}}}
 const ch=$('.chat');if(ch)ch.scrollTop=ch.scrollHeight;holdBind();tick();showPeek()}
 /* olay yönlendirme */
@@ -407,7 +411,7 @@ case 'abstain':ui.sel='_';ui.selK=PK(s);sendVote('_');break;
 case 'verd':sendVote(v);break;
 case 'ready':ready();break;case 'mu':revealMu();break;case 'skip':skipPhase();break;
 case 'chat':sendChat();break;case 'menu':ui.menu=!ui.menu;render();break;case 'kick':kickInGame(v);break;case 'kickl':kickLobby(v);break;case 'endnow':endNow();break;
-case 'rematch':rematch();break;case 'mute':LS.set('vk_mute',LS.get('vk_mute')==='1'?'0':'1');render();break;case 'rules':ui.rules=!ui.rules;render();break;case 'rename':renameVillage();break;case 'ownerlogin':{const c=prompt('Ev sahibi kodu:');if(c&&c.trim().toLocaleLowerCase('tr')==='kapı'){LS.set('vk_owner','1');location.replace(location.pathname+'?sahip=1')}else if(c!=null)toast('Kod yanlış')}break;case 'reset':LS.del('vk_room');disconnect();CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();break;case 'home':view=OWNER?'home':'gate';render();break}});
+case 'rematch':rematch();break;case 'mute':LS.set('vk_mute',LS.get('vk_mute')==='1'?'0':'1');render();break;case 'rules':ui.rules=!ui.rules;render();break;case 'rename':renameVillage();break;case 'vmsg':LS.set('vk_vmsg',LS.get('vk_vmsg')==='0'?'1':'0');render.last=null;render();break;case 'ownerlogin':{const c=prompt('Ev sahibi kodu:');if(c&&c.trim().toLocaleLowerCase('tr')==='kapı'){LS.set('vk_owner','1');location.replace(location.pathname+'?sahip=1')}else if(c!=null)toast('Kod yanlış')}break;case 'reset':LS.del('vk_room');disconnect();CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();break;case 'home':view=OWNER?'home':'gate';render();break}});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{if(ui.peek){ui.peek=false;showPeek()}}));
 document.addEventListener('input',e=>{if(e.target.id==='nm')ui.name=e.target.value;if(e.target.id==='msg')ui.draft=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='msg'){e.preventDefault();sendChat()}if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();(CODE?joinRoom:createRoom)()}});
@@ -433,7 +437,7 @@ return `<div class="scr">${topBar('Lobi · oyuncular geliyor','<span style="colo
 <div class="box"><div class="mono mute">Bu oyunda</div><div style="font-size:15px;line-height:1.5">${ok?roleSummary(r).replace(/^(\d+ )?Vampir/,m=>'<b style="color:var(--red2)">'+m+'</b>'):'<span class="mute">'+(ps.length<2?'En az 2 kişi gerekli ('+ps.length+'/2)':'Rol sayısı oyuncu sayısına uymuyor ('+sumR(r)+'/'+ps.length+')')+'</span>'}</div>
 ${ps.length>=2&&ps.length<4?'<div class="small" style="color:var(--amber)">'+ps.length+' kişi: deneme oyunu. Gerçek oyun için 5–6 kişi önerilir.</div>':''}<div class="small mute">Ölünün rolü: ${{tam:'açıklanır',takim:'sadece takımı',gizli:'gizli'}[c.reveal]} · Eşitlikte: ${{kimse:'kimse ölmez',tur2:'2. tur',muhtar:'muhtar bozar'}[c.tie]} · ${c.mode==='masa'?'Masa modu (aynı oda)':'Uzak mod (sohbetli)'} · Gece ${c.night} sn · Gündüz ${fmt(c.day)}</div></div>
 <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${H?`<button class="btn" data-a="start" ${ok?'':'disabled'}>Geceyi başlat</button><button class="chip" data-a="setup" style="height:46px">Kurulumu düzenle</button>`:`<div class="box" style="align-items:center"><span class="pulse small">Ev sahibinin başlatması bekleniyor…</span></div>`}
-<div class="row sp"><button class="chip" data-a="rules" style="border:0">Kurallar</button><button class="chip" data-a="leave" style="border:0;color:var(--mute)">${H?'Odayı kapat':'Ayrıl'}</button></div></div></div>`}
+<div class="row sp"><button class="chip" data-a="rules" style="border:0">Kurallar</button><button class="chip" data-a="vmsg" style="border:0">Sesli mesaj: ${LS.get('vk_vmsg')==='0'?'kapalı':'açık'}</button><button class="chip" data-a="leave" style="border:0;color:var(--mute)">${H?'Odayı kapat':'Ayrıl'}</button></div></div></div>`}
 function setupV(){const ps=players();const n=ps.length;const c=CFG();const r=rolesFor(c,n);const tot=sumR(r);const bal=balance(r);const pos=Math.max(4,Math.min(96,50+bal*3));
 const seg=(k,opts)=>`<span class="seg">${opts.map(([v,t])=>`<button data-a="cfg" data-v="${k}:${v}" class="${String(c[k])===String(v)?'on':''}">${t}</button>`).join('')}</span>`;
 return `<div class="scr light">${topBar(`<button data-a="setupBack" aria-label="Geri" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;padding:0">${svg(ICO.back,22)}</button>`,`${n} oyuncu · <b style="color:${tot===n?'inherit':'var(--red)'}">${tot} rol</b>`)}
@@ -465,7 +469,7 @@ function rulesV(){return `<div class="sheet" data-a="rulesBg"><div><div class="r
 <p style="margin:0"><b>Sabah:</b> Gece ölen açıklanır. <b>Gündüz:</b> Tartışın, sonra oy verin. En çok oyu alan asılır; ama oyu, çekimserlerin (oy vermeyenler dahil) sayısından fazla olmalı. Eşitlikte ayara göre kimse ölmez, ikinci tur yapılır ya da muhtar bozar.</p>
 <p style="margin:0"><b>Kazanma:</b> Tüm vampirler asılırsa köy kazanır. Vampir sayısı diğerlerine eşitlenirse vampirler kazanır. Soytarı asılırsa tek başına kazanır.</p>
 ${RORDER.map(k=>`<div class="row" style="align-items:flex-start"><span class="bar8" style="width:6px;height:36px;background:${ROLES[k].c};flex:none"></span><span><b>${ROLES[k].ad}:</b> ${ROLES[k].y}</span></div>`).join('')}
-<p style="margin:0" class="mute">İpucu: Rolünü unuttuysan sağ alttaki "Rolüm" düğmesine basılı tut. Ekranı kimseye gösterme.</p></div></div></div>`}
+<p style="margin:0"><b>Sesli mesaj:</b> Ortadaki kırmızı düğmeye basılı tut, konuş, bırak; herkes duyar (en fazla 15 sn). Uzak modda oyun sırasında da açıktır; gece sadece vampirler birbirine fısıldayabilir, köylüler duymaz. Masa modunda herkes aynı odada olduğu için sadece lobide ve oyun sonunda açıktır.</p><p style="margin:0" class="mute">İpucu: Rolünü unuttuysan sağ alttaki "Rolüm" düğmesine basılı tut. Ekranı kimseye gösterme.</p></div></div></div>`}
 
 function gameV(s){const ph=s.ph;const me=UID;const dead=!amAlive()&&ph!=='end';const c=CFG();
 const myBtn=(ph!=='roles'&&ph!=='end'&&MY)?`<button class="mybtn" data-hold="1">Rolüm · basılı tut</button>`:'';
@@ -537,6 +541,40 @@ return `<div class="scr">${topBar(esc(vName())+' · oyun bitti',iWon?'<span styl
 
 /* test kancası (yalnızca yerel) */
 if(LOCAL)window.__vk={get room(){return room},get MY(){return MY},get HS(){return HS},UID,PK,S,ROLES,autoRoles,rolesFor,DEFCFG};
+/* ---------- sesli mesaj (Taht Savaşı'ndaki gibi bas-konuş) ---------- */
+const VO={seen:null,rec:null,st:null,held:false,au:null,
+mode(){if(!CODE||!room||!room.p||!room.p[UID])return null;const st=INFO().status;if(st==='lobby')return 'all';const s=S();if(!s||!s.ph)return null;
+if(s.ph==='end')return 'all';if(s.ph==='roles')return null;if(CFG().mode!=='uzak')return null;if(!s.alive.includes(UID))return null;
+if(s.ph==='night'){if(MY&&MY.role==='vampir'&&(MY.allies||[]).some(a=>s.alive.includes(a)))return 'vamp';return null}return 'all'},
+update(){const b=$('#talk');if(!b)return;const m=this.mode();const on=!!m&&LS.get('vk_vmsg')!=='0';b.classList.toggle('on',on);b.classList.toggle('v',m==='vamp');document.body.classList.toggle('hastalk',on);const sp=b.querySelector('span');if(sp)sp.textContent=m==='vamp'?'Kan kardeşine fısılda':'Bas, konuş';if(!on&&this.rec)this.stop()},
+audio(){if(!this.au){this.au=new Audio();this.au.setAttribute('playsinline','')}return this.au},
+async play(src){try{const a=this.audio();a.src=src;a.volume=1;await a.play()}catch(e){try{const a=new Audio(src);await a.play()}catch(e2){}}},
+async mic(){if(this.st&&this.st.getAudioTracks().some(t=>t.readyState==='live'))return this.st;this.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});return this.st},
+tag(t){const e=$('#recTag');if(!e)return;if(!t){e.style.display='none';return}e.style.display='block';e.innerHTML=t},
+async start(){if(this.rec||this.busy)return;const m=this.mode();if(!m)return;if(!navigator.mediaDevices||!window.MediaRecorder){toast('Bu cihaz ses kaydını desteklemiyor');return}
+const b=$('#talk');this.busy=true;this.held=true;b.classList.add('arm');
+try{const fresh=!this.st;const st=await this.mic();if(!this.held){this.busy=false;b.classList.remove('arm');if(fresh)toast('Mikrofon hazır. Şimdi basılı tutup konuş');return}
+const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+const r=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});const ch=[];r.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
+r.onstop=()=>{b.classList.remove('rec','arm');this.tag('');clearInterval(this.iv);const dur=Date.now()-r.t0;if(dur<600){toast('Çok kısa. Basılı tutup konuş');return}const bl=new Blob(ch,{type:r.mimeType||mt||'audio/mp4'});if(bl.size>230000){toast('Ses çok uzun');return}
+const fr=new FileReader();fr.onload=()=>this.send(fr.result,r.mode);fr.readAsDataURL(bl)};
+r.mode=m;r.t0=Date.now();r.start(250);this.rec=r;this.busy=false;b.classList.remove('arm');b.classList.add('rec');
+const upd=()=>{const t=Math.max(0,15-Math.floor((Date.now()-r.t0)/1000));this.tag((m==='vamp'?'Sadece vampirler duyar · ':'Herkes duyar · ')+'<b>'+t+'</b> sn · bırakınca gider')};upd();this.iv=setInterval(upd,250);this.lim=setTimeout(()=>this.stop(),15000)}
+catch(e){this.busy=false;b.classList.remove('arm','rec');toast('Mikrofon izni verilmedi. Ayarlardan izin ver')}},
+stop(){this.held=false;clearTimeout(this.lim);const r=this.rec;if(!r)return;this.rec=null;try{r.requestData&&r.requestData()}catch(e){}try{r.stop()}catch(e){}},
+async send(a,m){if(!RP)return;const k=Date.now().toString(36)+'_'+UID.slice(0,6);const g=(S()||{}).gid||0;
+try{if(m==='vamp'){const s=S();const pm=pmap();const z={};for(const t of (MY.allies||[]))if(s.alive.includes(t)&&pm[t]&&pm[t].pub)z[t]=await enc(pm[t].pub,{a});await fb('PUT',RP+'/vv/'+k,{u:UID,z,g,t:{'.sv':'timestamp'}})}
+else await fb('PUT',RP+'/vo/'+k,{u:UID,a,g,t:{'.sv':'timestamp'}});toast(m==='vamp'?'Fısıltın gitti':'Sesli mesaj gitti');
+const path=m==='vamp'?'/vv/':'/vo/';const rp=RP;setTimeout(()=>{fb('DELETE',rp+path+k).catch(()=>{})},60000)}catch(e){toast('Ses gönderilemedi')}},
+async feed(){if(!room)return;const all=[];for(const [p,o] of [['vo',room.vo||{}],['vv',room.vv||{}]])for(const k in o)all.push({k:p+k,p,d:o[k]});
+if(this.seen===null){this.seen=new Set(all.map(x=>x.k));return}
+for(const x of all){if(this.seen.has(x.k))continue;this.seen.add(x.k);const d=x.d;if(!d||d.u===UID)continue;if(LS.get('vk_vmsg')==='0')continue;
+if(Date.now()+OFFSET-(+d.t||0)>45000)continue;
+if(x.p==='vo'){if(!d.a)continue;toast(nm(d.u)+' konuşuyor…');this.play(d.a)}
+else{const z=d.z&&d.z[UID];const pp=room.p&&room.p[d.u]&&room.p[d.u].pub;if(!z||!pp)continue;const v=await dec(pp,z);if(v&&v.a){toast(nm(d.u)+' fısıldıyor…');this.play(v.a)}}}}};
+(()=>{const b=$('#talk');if(!b)return;const on=e=>{e.preventDefault();VO.start()};b.addEventListener('pointerdown',on);b.addEventListener('contextmenu',e=>e.preventDefault());
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{if(VO.held||VO.rec)VO.stop()}));
+document.addEventListener('pointerdown',function un(){try{const a=VO.audio();a.muted=true;a.src='data:audio/mp4;base64,AAAAHGZ0eXBNNEEgAAAAAE00QSBpc29tbXA0MgAAAAhmcmVlAAAAAG1kYXQ=';const pr=a.play();if(pr)pr.catch(()=>{}).finally(()=>{a.pause();a.muted=false})}catch(e){}document.removeEventListener('pointerdown',un,true)},true)})();
 window.addEventListener('error',e=>{showFatal(e.message);toast('Hata: '+e.message)});window.addEventListener('unhandledrejection',e=>{const m=e.reason&&e.reason.message;if(m&&!/abort|fetch|Load failed|NetworkError/i.test(m))showFatal(m)});
 function showFatal(m){const app=$('#app');if(app&&app.innerHTML.trim())return;document.body.className='';app.innerHTML=`<div class="scr" style="justify-content:center"><h1 class="disp" style="font-size:44px">Bir sorun oldu</h1><p class="small mute">${esc(m||'')}</p><button class="btn" onclick="localStorage.removeItem('vk_room');location.href=location.pathname">Baştan başla</button></div>`}
 boot();
