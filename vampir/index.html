@@ -259,7 +259,7 @@ if(isHost())await fb('DELETE',RP);else await fb('DELETE',RP+'/p/'+UID);disconnec
 const saveCfg=async c=>{room.info.cfg=c;schedule();await fb('PUT',RP+'/info/cfg',c)};
 const startGame=act(async()=>{const ps=players();const c=CFG();const r=rolesFor(c,ps.length);
 if(ps.length<2)throw E('En az 2 kişi gerekli');if(sumR(r)!==ps.length)throw E('Rol sayısı oyuncu sayısına eşit değil ('+sumR(r)+'/'+ps.length+')');if(!r.vampir)throw E('En az 1 vampir olmalı');
-if(ps.length>=4&&r.vampir*2>=ps.length)throw E('Vampir sayısı çok fazla');if(ps.length<4&&!confirm(ps.length+' kişiyle oyun deneme amaçlıdır ve çabuk biter. Gerçek bir oyun için en az 5–6 kişi önerilir. Başlatılsın mı?'))return;if(ps.some(p=>!p.pub))throw E('Bir oyuncunun bağlantısı tamamlanmadı, birkaç saniye bekle');
+if(ps.length>=4){const need=c.firstKill?2*r.vampir+2:2*r.vampir+1;if(ps.length<need)throw E('Vampir sayısı çok fazla: '+ps.length+' kişide en fazla '+Math.floor((ps.length-(c.firstKill?2:1))/2)+' vampir olabilir, yoksa vampirler ilk sabah kazanır');}if(ps.length<4&&!confirm(ps.length+' kişiyle oyun deneme amaçlıdır ve çabuk biter. Gerçek bir oyun için en az 5–6 kişi önerilir. Başlatılsın mı?'))return;if(ps.some(p=>!p.pub))throw E('Bir oyuncunun bağlantısı tamamlanmadı, birkaç saniye bekle');
 try{speechSynthesis&&speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}
 const deck=shuffle(RORDER.flatMap(k=>Array(r[k]||0).fill(k)));const order=shuffle(ps.map(p=>p.tok));const roles={};order.forEach((t,i)=>roles[t]=deck[i]);
 const gid=(+INFO().gid||1)+1;
@@ -288,7 +288,7 @@ if(role==='vampir'){o.picks={};for(const v of o.allies.concat([t]))if(s.alive.in
 if(role==='cadi'&&!noKill){const vc=vampConsensus(s,acts);o.vt=vc.t||null}}
 return o}
 async function writePrivs(s,force){const pm=pmap();const acts=s.ph==='night'?await decActs():{};const patch={};
-for(const t of Object.keys(HS.roles)){if(!pm[t]||!pm[t].pub)continue;const o=privFor(t,s,acts);const j=JSON.stringify(o);if(!force&&lastPriv[t]===j)continue;lastPriv[t]=j;patch[t]=await enc(pm[t].pub,o)}
+const objs={};let changed=!!force;for(const t of Object.keys(HS.roles)){if(!pm[t]||!pm[t].pub)continue;const o=privFor(t,s,acts);objs[t]=o;if(lastPriv[t]!==JSON.stringify(o))changed=true}if(!changed)return;for(const t in objs){lastPriv[t]=JSON.stringify(objs[t]);patch[t]=await enc(pm[t].pub,objs[t])}
 if(Object.keys(patch).length)await fb('PATCH',RP+'/z',patch)}
 const ROLEREV=(t)=>{const c=CFG();const r=HS.roles[t];return c.reveal==='tam'?r:c.reveal==='takim'?ROLES[r].tk:null};
 function kill(s,t,how){if(!s.alive.includes(t))return false;s.alive=s.alive.filter(x=>x!==t);s.dead=s.dead||{};s.dead[t]={h:how,n:s.n,r:ROLEREV(t)};if(HS.roles[t]==='avci'&&how!=='terk')HS.pend.push(t);if(HS.mu===t){HS.mu=null;s.mu=null}return true}
@@ -305,7 +305,7 @@ async function startDay(s){const c=CFG();const d=Math.max(60,c.day-(c.shrink?((s
 async function resolveNight(s){const acts=await decActs();const c=CFG();const n=s.n;const noKill=!c.firstKill&&n===1;const R=HS.roles;const h=[],hw=[],hk=[];
 const vc=vampConsensus(s,acts);let vt=noKill?null:(vc.t||(vc.top&&vc.top.length?vc.top[rnd(vc.top.length)]:null));
 let prot=null,doc=null;for(const t of s.alive)if(R[t]==='doktor'){doc=t;const a=acts[t];if(a&&a.t&&s.alive.includes(a.t)&&a.t!==HS.lastProt[t]&&(c.docSelf||a.t!==t))prot=a.t;HS.lastProt[t]=prot}
-let saved=false,poisoned=null;for(const t of s.alive)if(R[t]==='cadi'){const a=acts[t]||{};const x=a.x||{};if(x.save&&HS.heal[t]&&vt&&vt!==prot){saved=true;HS.heal[t]=false;hw.push('Cadı hayat iksiriyle '+ek(nm(vt),'i')+' kurtardı')}if(x.poison&&HS.poison[t]&&s.alive.includes(x.poison)&&x.poison!==t){poisoned=x.poison;HS.poison[t]=false;hw.push('Cadı '+ek(nm(x.poison),'i')+' zehirledi')}}
+let saved=false,poisoned=null;for(const t of s.alive)if(R[t]==='cadi'){const a=acts[t]||{};const x=a.x||{};if(x.save&&HS.heal[t]&&vt&&vt!==prot&&(!x.for||x.for===vt)){saved=true;HS.heal[t]=false;hw.push('Cadı hayat iksiriyle '+ek(nm(vt),'i')+' kurtardı')}if(x.poison&&HS.poison[t]&&s.alive.includes(x.poison)&&x.poison!==t){poisoned=x.poison;HS.poison[t]=false;hw.push('Cadı '+ek(nm(x.poison),'i')+' zehirledi')}}
 for(const t of s.alive)if(R[t]==='kahin'){const a=acts[t];if(a&&a.t&&a.t!==t&&s.alive.includes(a.t)){const res=R[a.t]==='vampir';(HS.seen[t]=HS.seen[t]||[]).push({t:a.t,v:res,n});hk.push('Kahin '+ek(nm(a.t),'e')+' baktı: '+(res?'VAMPİR':'vampir değil'))}}
 const pre=noKill?'Vampirler ilk gece birbirini tanıdı':(vt?'Vampirler '+ek(nm(vt),'i')+' seçti':'Vampirler kimseyi seçmedi');h.push(pre);if(doc)h.push(prot?'Doktor '+ek(nm(prot),'i')+' korudu':'Doktor kimseyi korumadı');
 const deaths=[];if(vt&&vt!==prot&&!saved)deaths.push(vt);if(vt&&vt===prot)h.push('Doktorun koruması işe yaradı');h.push(...hw,...hk);if(poisoned&&poisoned!==prot&&!deaths.includes(poisoned))deaths.push(poisoned);
@@ -313,7 +313,7 @@ HS.hist.push(n+'. GECE · '+h.join('. ')+'.');const ns=phase(s,'morning',9);ns.n
 await writePrivs(ns,true);await saveHS();await putS(ns);speak(deaths.length?'Sabah oldu. Köy bu gece '+nNames(deaths)+' kişisini kaybetti.':'Sabah oldu. Bu gece kimse ölmedi.')}
 function voteTally(s){const v=(room&&room.v)||{};const K=PK(s);const cnt={};let abst=0,voted=0;const by={};
 for(const t of s.alive){const x=v[t];if(!x||x.k!==K)continue;voted++;const w=(s.mu===t)?2:1;const ok=x.t&&x.t!=='_'&&s.alive.includes(x.t)&&x.t!==t&&(!s.cands||s.cands.includes(x.t));if(ok){cnt[x.t]=(cnt[x.t]||0)+w;(by[x.t]=by[x.t]||[]).push(t)}else abst+=w}return {cnt,abst,voted,by}}
-async function tally(s){const c=CFG();const {cnt,by,abst,voted}=voteTally(s);const silent=s.alive.filter(t=>!(((room.v||{})[t]||{}).k===PK(s))).length;const ab=abst+silent;const mx=Math.max(0,...Object.values(cnt));const top=Object.keys(cnt).filter(k=>cnt[k]===mx&&mx>0);let ch=null;if(top.length&&mx<=ab&&!s.cands){HS.hist.push((s.n||1)+'. GÜN · Çekimserler ağır bastı ('+mx+' oya karşı '+ab+' çekimser), kimse asılmadı.');await saveHS();await putS(phase(s,'exec',7,{ann:{t:'none',abst:true}}));speak('Çekimserler ağır bastı. Bugün kimse asılmadı.');return}
+async function tally(s){const c=CFG();const {cnt,by,abst,voted}=voteTally(s);const silent=s.alive.filter(t=>!(((room.v||{})[t]||{}).k===PK(s))).reduce((a,t)=>a+(s.mu===t?2:1),0);const ab=abst+silent;const mx=Math.max(0,...Object.values(cnt));const top=Object.keys(cnt).filter(k=>cnt[k]===mx&&mx>0);let ch=null;if(top.length&&mx<=ab){HS.hist.push((s.n||1)+'. GÜN · Çekimserler ağır bastı ('+mx+' oya karşı '+ab+' çekimser), kimse asılmadı.');await saveHS();await putS(phase(s,'exec',7,{ann:{t:'none',abst:true}}));speak('Çekimserler ağır bastı. Bugün kimse asılmadı.');return}
 if(top.length===1)ch=top[0];else if(top.length>1){if(c.tie==='tur2'&&!s.rev){await putS(phase(s,'vote',c.vote,{rev:1,cands:top}));speak('Oylar eşit. Eşit kalanlar arasında ikinci tur.');return}
 if(c.tie==='muhtar'&&s.mu&&s.alive.includes(s.mu)){const mv=((room.v||{})[s.mu]||{});if(mv.k===PK(s)&&top.includes(mv.t))ch=mv.t}}
 if(!ch){HS.hist.push((s.n||1)+'. GÜN · '+(top.length>1?'Oylar eşit çıktı, kimse asılmadı.':'Kimse yeterli oy almadı.'));await saveHS();await putS(phase(s,'exec',7,{ann:{t:'none',tie:top.length>1}}));speak('Bugün kimse asılmadı.');return}
@@ -323,7 +323,7 @@ async function execute(s,t,voters){const ns=phase(s,'exec',9);const day=(s.n||1)
 if(HS.roles[t]==='soytari'){kill(ns,t,'asildi');HS.hist.push(day+nm(t)+' asıldı'+(voters&&voters.length?' ('+voters.join(', ')+' oy verdi)':'')+'.');return endGame(ns,'s',t)}
 kill(ns,t,'asildi');HS.hist.push(day+nm(t)+' asıldı'+(voters&&voters.length?' ('+voters.join(', ')+' oy verdi)':'')+'. Rolü: '+ROLES[HS.roles[t]].ad+'.');ns.ann={t:'hang',who:t,fl:rnd(4)};await saveHS();await putS(ns);
 speak(nm(t)+' asıldı.'+(ns.dead[t].r?' Rolü '+revealText(ns.dead[t])+'.':''))}
-async function verdict(s){const v=(room.v||{});const K=PK(s);let as=0,bi=0;for(const t of s.alive){if(t===s.cand)continue;const x=v[t];if(!x||x.k!==K)continue;const w=s.mu===t?2:1;if(x.t==='as')as+=w;else if(x.t==='birak')bi+=w}
+async function verdict(s){if(!s.alive.includes(s.cand)){await putS(phase(s,'exec',5,{ann:{t:'none'}}));return}const v=(room.v||{});const K=PK(s);let as=0,bi=0;for(const t of s.alive){if(t===s.cand)continue;const x=v[t];const w=s.mu===t?2:1;if(x&&x.k===K&&x.t==='as')as+=w;else bi+=w}
 if(as>bi)return execute(s,s.cand,null);HS.hist.push((s.n||1)+'. GÜN · '+nm(s.cand)+' savunmasıyla kurtuldu ('+as+' as / '+bi+' bırak).');await saveHS();await putS(phase(s,'exec',7,{ann:{t:'spared',who:s.cand,as,bi}}));speak(nm(s.cand)+' bırakıldı.')}
 async function applyHunter(s,acts){const h=s.hunter;const a=acts[h]||null;let tg=a&&a.t&&s.alive.includes(a.t)&&a.t!==h?a.t:null;
 const ns=phase(s,'shot',8,{ann:{t:'shot',who:h,tg}});if(tg){kill(ns,tg,'avci');HS.hist.push('Avcı '+nm(h)+' son atışta '+ek(nm(tg),'i')+' vurdu ('+ROLES[HS.roles[tg]].ad+').')}else HS.hist.push('Avcı '+nm(h)+' kimseyi vuramadı.');
@@ -345,7 +345,7 @@ case 'hunter':{const acts=await hostDecActsAll(s);if(acts[s.hunter]||now>s.dl||!
 case 'shot':if(now>s.dl){const ns=Object.assign({},s);await afterDeaths(ns,HS.after||'night')}break;
 case 'day':if(now>s.dl||(room.skip===K)){await putS(phase(s,'vote',CFG().vote,{}));speak('Oylama başladı.')}break;
 case 'vote':{const t=voteTally(s);if(t.voted>=s.alive.length||now>s.dl)await tally(s);break}
-case 'defense':if(now>s.dl||room.skip===K){await putS(phase(s,'verdict',20,{cand:s.cand}));speak('Karar zamanı. As ya da bırak.')}break;
+case 'defense':if(!s.alive.includes(s.cand)){await putS(phase(s,'exec',5,{ann:{t:'none'}}));break}if(now>s.dl||room.skip===K){await putS(phase(s,'verdict',20,{cand:s.cand}));speak('Karar zamanı. As ya da bırak.')}break;
 case 'verdict':{const v=room.v||{};const need=s.alive.filter(t=>t!==s.cand);if(need.every(t=>v[t]&&v[t].k===K)||now>s.dl)await verdict(s);break}
 case 'exec':if(now>s.dl)await afterDeaths(s,'night');break}
 }catch(e){console.warn(e)}finally{hBusy=false}}
@@ -403,7 +403,7 @@ case 'preset':{const c=CFG();c.preset=v;c.auto=true;c.roles=null;if(v==='hizli')
 case 'pm':{const c=CFG();const n=players().length;const r=rolesFor(c,n);const [k,d]=v.split(':');r[k]=Math.max(0,(r[k]||0)+(+d));if(k==='vampir'&&r.vampir<1)r.vampir=1;c.roles=r;c.auto=false;saveCfg(c);break}
 case 'cfg':{const c=CFG();const [k,val]=v.split(':');c[k]=val==='true'?true:val==='false'?false:isNaN(+val)?val:+val;saveCfg(c);break}
 case 'pick':ui.sel=v;ui.selK=PK(s);render();break;
-case 'confirm':if(s.ph==='night'){const x=MY&&MY.role==='cadi'?{save:ui.witchSave,poison:ui.witchPoison}:null;sendAct(ui.selK===PK(s)?ui.sel:null,x)}else if(s.ph==='hunter')sendAct(ui.selK===PK(s)?ui.sel:null);break;
+case 'confirm':if(s.ph==='night'){const x=MY&&MY.role==='cadi'?{save:ui.witchSave,for:ui.witchSave?(MY.vt||null):null,poison:ui.witchPoison}:null;sendAct(ui.selK===PK(s)?ui.sel:null,x)}else if(s.ph==='hunter')sendAct(ui.selK===PK(s)?ui.sel:null);break;
 case 'wsave':ui.witchSave=!ui.witchSave;ui.selK=PK(s);render();break;
 case 'wpoison':ui.witchPoison=ui.witchPoison===v?null:v;ui.selK=PK(s);render();break;
 case 'vote':ui.sel=v;ui.selK=PK(s);render();break;
@@ -450,7 +450,7 @@ ${tot!==n?`<div class="banner">Rol sayısı ${tot}, oyuncu ${n}. ${tot>n?(tot-n)
 <div style="display:flex;flex-direction:column;gap:6px"><div class="mono row sp" style="font-size:10px;letter-spacing:1px"><span>Vampir lehine</span><span>Dengeli</span><span>Köy lehine</span></div><div class="meter"><span style="left:${pos}%"></span></div><div class="small mute">Denge puanı ${bal>0?'+':''}${bal} · ${Math.abs(bal)<=3?'dengeli':bal>0?'köy avantajlı':'vampir avantajlı'}</div></div>
 <div style="display:flex;flex-direction:column;gap:6px">
 <div class="krow"><span class="small">Ölünün rolü</span>${seg('reveal',[['tam','Tam'],['takim','Takım'],['gizli','Gizli']])}</div>
-<div class="krow"><span class="small">Eşit oy</span>${seg('tie',[['kimse','Kimse'],['tur2','2. tur'],['muhtar','Muhtar']])}</div>
+<div class="krow"><span class="small">Eşit oy</span>${seg('tie',[['kimse','Kimse'],['tur2','2. tur'],['muhtar','Muhtar']])}</div>${c.tie==='muhtar'&&!(r.muhtar>0)?'<div class="small" style="color:var(--red)">Bu oyunda Muhtar rolü yok; eşitlikte kimse asılmaz. Muhtar ekle ya da başka seçenek seç.</div>':c.tie==='muhtar'?'<div class="small mute">Muhtar ancak kendini açıkladıysa eşitliği bozar.</div>':''}
 <div class="krow"><span class="small">Mod</span>${seg('mode',[['masa','Masa'],['uzak','Uzak']])}</div>
 <div class="krow"><span class="small">Gece süresi</span>${seg('night',[[20,'20 sn'],[30,'30 sn'],[45,'45 sn'],[60,'60 sn']])}</div>
 <div class="krow"><span class="small">Tartışma</span>${seg('day',[[120,'2 dk'],[180,'3 dk'],[300,'5 dk'],[420,'7 dk']])}</div>
