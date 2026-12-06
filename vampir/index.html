@@ -373,7 +373,7 @@ if(!me){h=st==='lobby'?joinV():lateV()}
 else if(st==='lobby'){if(ui.setup&&isHost()){h=setupV();bc='light'}else h=lobbyV()}
 else if(!inGame())h=lateV(true);
 else{const s=S();if(s){const r=gameV(s);h=r[0];bc=r[1]}}}
-document.documentElement.className=bc;document.body.className=bc+((CODE&&INGAME()&&S()&&S().ph!=='roles'&&inGame())?' ctl':'');app.innerHTML=h+(ui.menu&&isHost()?menuV():'')+(ui.rules?rulesV():'');
+const cls=bc+((CODE&&INGAME()&&S()&&S().ph!=='roles'&&inGame())?' ctl':'');document.documentElement.className=bc;document.body.className=cls;const full=h+(ui.menu&&isHost()?menuV():'')+(ui.rules?rulesV():'');if(full===render.last){tick();showPeek();return}render.last=full;app.innerHTML=full;
 if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(sel,sel)}catch(x){}}}
 const ch=$('.chat');if(ch)ch.scrollTop=ch.scrollHeight;holdBind();tick();showPeek()}
 /* olay yönlendirme */
