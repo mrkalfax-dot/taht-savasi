@@ -220,12 +220,20 @@ let renderQ=false;function schedule(){if(renderQ)return;renderQ=true;requestAnim
 function act(fn){return async(...a)=>{if(ui.busy)return;ui.busy=true;try{await fn(...a)}catch(e){toast(e.message||'Bir sorun oldu')}finally{ui.busy=false;schedule()}}}
 
 /* ---------- giriş akışı ---------- */
-async function enterRoom(code){CODE=code;RP='/vk/'+code;LS.set('vk_room',code);room=await fb('GET',RP);connect();await syncClock();schedule();heartbeat()}
+async function enterRoom(code){const rr=await quickGet('/vk/'+code,9000);CODE=code;RP='/vk/'+code;LS.set('vk_room',code);room=rr;connect();await syncClock();schedule();heartbeat()}
 let hbT=null;function heartbeat(){clearInterval(hbT);const beat=()=>{if(CODE&&room&&room.p&&room.p[UID])fb('PATCH',RP+'/p/'+UID,{on:{'.sv':'timestamp'}}).catch(()=>{})};beat();hbT=setInterval(beat,10000)}
-async function boot(){render();setTimeout(()=>{if(view==='load'&&!CODE){view=OWNER?'home':'gate';render()}},15000);try{await boot2()}catch(e){console.warn(e);LS.del('vk_room');CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();toast(e.message||'Bağlantı sorunu')}}
-async function boot2(){const code=(Q.get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'')||LS.get('vk_room')||'';
-if(code){try{const r=await fb('GET','/vk/'+code+'/info');if(r&&r.host){if(Q.get('oda'))try{if(!LOCAL)history.replaceState(null,'',location.pathname)}catch(e){}await enterRoom(code);return}}catch(e){}LS.del('vk_room');if(Q.get('oda')){view='gone';render();return}}
-view=OWNER?'home':'gate';render()}
+let bootStep='Başlatılıyor';
+function step(t){bootStep=t;const h=document.getElementById('bootHint');if(h)h.textContent=t}
+async function quickGet(path,ms){const ac=new AbortController();const to=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(FB+path+'.json',{signal:ac.signal,cache:'no-store'});if(!r.ok)throw E('Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){if(e.name==='AbortError')throw E('Sunucu yanıt vermedi ('+Math.round(ms/1000)+' sn)',504);throw e}finally{clearTimeout(to)}}
+async function boot(){render();step('Sürüm 3 · başlatılıyor');
+const guard=setTimeout(()=>{if(!room||view==='load'){disconnect();CODE=null;RP=null;room=null;LS.del('vk_room');view=OWNER?'home':'gate';render();toast('Sunucuya ulaşılamadı: '+bootStep)}},15000);
+try{await boot2()}catch(e){console.warn(e);LS.del('vk_room');disconnect();CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();toast(e.message||'Bağlantı sorunu')}finally{clearTimeout(guard)}}
+async function boot2(){const inv=(Q.get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const saved=LS.get('vk_room')||'';
+if(!inv&&OWNER){view='home';render();if(saved){try{const r=await quickGet('/vk/'+saved+'/info',5000);if(r&&r.host&&view==='home'&&!CODE){await enterRoom(saved);return}}catch(e){}LS.del('vk_room')}return}
+const code=inv||saved;if(!code){view='gate';render();return}
+step('Davet kontrol ediliyor…');let r;try{r=await quickGet('/vk/'+code+'/info',9000)}catch(e){view='gone';render();toast(e.message);return}
+if(r&&r.host){if(inv)try{if(!LOCAL)history.replaceState(null,'',location.pathname)}catch(e){}step('Köye bağlanılıyor…');await enterRoom(code);return}
+LS.del('vk_room');view=inv?'gone':(OWNER?'home':'gate');render()}
 let view='load';
 const LET='ABCDEFGHJKLMNPRSTUVYZ23456789';
 const createRoom=act(async()=>{const name=ui.name.trim();if(!name)throw E('Önce adını yaz');const k=await keys();let code;for(let i=0;i<6;i++){code=Array.from({length:5},()=>LET[rnd(LET.length)]).join('');const ex=await fb('GET','/vk/'+code+'/info');if(!ex)break}
@@ -366,7 +374,7 @@ function deadList(){const s=S();const d=s.dead||{};const ks=Object.keys(d);if(!k
 
 function render(){const app=$('#app');const ae=document.activeElement;const fid=ae&&ae.id;const sel=ae&&ae.selectionStart;
 let h='',bc='';
-if(view==='load'&&!CODE){h=`<div class="scr" style="align-items:center;justify-content:center"><div class="disp pulse" style="font-size:40px">Köy uyanıyor…</div></div>`}
+if(view==='load'&&!CODE){h=`<div class="scr" style="align-items:center;justify-content:center"><div class="disp pulse" style="font-size:40px">Köy uyanıyor…</div><div class="small mute" id="bootHint" style="margin-top:12px">${esc(bootStep)}</div></div>`}
 else if(!CODE){h=view==='gone'?goneV():view==='gate'?gateV():homeV()}
 else if(!room||!room.info){h=goneV(true)}
 else{const me=room.p&&room.p[UID];const st=INFO().status;
