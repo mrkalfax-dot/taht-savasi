@@ -119,7 +119,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 const TEST=Q.get('test')||(()=>{try{return sessionStorage.getItem('vk_test')}catch(e){return null}})();if(TEST){try{sessionStorage.setItem('vk_test','1')}catch(e){}const ss=sessionStorage;LS.get=k=>{try{return ss.getItem(k)}catch(e){return null}};LS.set=(k,v)=>{try{ss.setItem(k,v)}catch(e){}};LS.del=k=>{try{ss.removeItem(k)}catch(e){}}}
 let UID=LS.get('vk_uid');if(!UID){UID=Array.from({length:20},()=>'abcdefghijklmnopqrstuvwxyz0123456789'[rnd(36)]).join('');LS.set('vk_uid',UID)}
-if(Q.get('sahip')){LS.set('vk_owner','1');try{if(!LOCAL)history.replaceState(null,'',location.pathname)}catch(e){}}
+if(Q.get('sahip')){LS.set('vk_owner','1');try{if(!LOCAL)history.replaceState(null,'',location.pathname+'?sahip=1')}catch(e){}try{const m=document.querySelector('link[rel=manifest]');if(m)m.href='manifest-sahip.json'}catch(e){}}
 const OWNER=!!(LS.get('vk_owner')||LS.get('ts_owner'));
 
 /* ---------- roller ---------- */
