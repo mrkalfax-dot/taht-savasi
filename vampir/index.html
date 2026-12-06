@@ -219,15 +219,15 @@ let renderQ=false;function schedule(){if(renderQ)return;renderQ=true;requestAnim
 function act(fn){return async(...a)=>{if(ui.busy)return;ui.busy=true;try{await fn(...a)}catch(e){toast(e.message||'Bir sorun oldu')}finally{ui.busy=false;schedule()}}}
 
 /* ---------- giriş akışı ---------- */
-async function enterRoom(code){CODE=code;RP='/rooms/vk_'+code;LS.set('vk_room',code);room=await fb('GET',RP);connect();await syncClock();schedule();heartbeat()}
+async function enterRoom(code){CODE=code;RP='/vk/'+code;LS.set('vk_room',code);room=await fb('GET',RP);connect();await syncClock();schedule();heartbeat()}
 let hbT=null;function heartbeat(){clearInterval(hbT);const beat=()=>{if(CODE&&room&&room.p&&room.p[UID])fb('PATCH',RP+'/p/'+UID,{on:{'.sv':'timestamp'}}).catch(()=>{})};beat();hbT=setInterval(beat,10000)}
 async function boot(){const code=(Q.get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'')||LS.get('vk_room')||'';
-if(code){try{const r=await fb('GET','/rooms/vk_'+code+'/info');if(r&&r.host){if(Q.get('oda'))try{if(!LOCAL)history.replaceState(null,'',location.pathname)}catch(e){}await enterRoom(code);return}}catch(e){}LS.del('vk_room');if(Q.get('oda')){view='gone';render();return}}
+if(code){try{const r=await fb('GET','/vk/'+code+'/info');if(r&&r.host){if(Q.get('oda'))try{if(!LOCAL)history.replaceState(null,'',location.pathname)}catch(e){}await enterRoom(code);return}}catch(e){}LS.del('vk_room');if(Q.get('oda')){view='gone';render();return}}
 view=OWNER?'home':'gate';render()}
 let view='load';
 const LET='ABCDEFGHJKLMNPRSTUVYZ23456789';
-const createRoom=act(async()=>{const name=ui.name.trim();if(!name)throw E('Önce adını yaz');const k=await keys();let code;for(let i=0;i<6;i++){code=Array.from({length:5},()=>LET[rnd(LET.length)]).join('');const ex=await fb('GET','/rooms/vk_'+code+'/info');if(!ex)break}
-await fb('PUT','/rooms/vk_'+code,{info:{host:UID,t:{'.sv':'timestamp'},status:'lobby',gid:1,cfg:DEFCFG},p:{[UID]:{name,sig:ui.sig,ts:{'.sv':'timestamp'},pub:k.pub,on:{'.sv':'timestamp'}}}});
+const createRoom=act(async()=>{const name=ui.name.trim();if(!name)throw E('Önce adını yaz');const k=await keys();let code;for(let i=0;i<6;i++){code=Array.from({length:5},()=>LET[rnd(LET.length)]).join('');const ex=await fb('GET','/vk/'+code+'/info');if(!ex)break}
+await fb('PUT','/vk/'+code,{info:{host:UID,t:{'.sv':'timestamp'},status:'lobby',gid:1,cfg:DEFCFG},p:{[UID]:{name,sig:ui.sig,ts:{'.sv':'timestamp'},pub:k.pub,on:{'.sv':'timestamp'}}}});
 LS.set('vk_name',name);await enterRoom(code);shareLink()});
 const joinRoom=act(async()=>{const name=ui.name.trim();if(!name)throw E('Önce adını yaz');const ps=players();if(ps.some(p=>p.tok!==UID&&p.name.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr')))throw E('Bu isim odada var, başka bir ad seç');if(ps.length>=16)throw E('Köy dolu (16 kişi)');
 if(Date.now()-(+INFO().t||Date.now())>24*36e5)throw E('Bu davetin süresi dolmuş. Yeni link iste.');const k=await keys();
