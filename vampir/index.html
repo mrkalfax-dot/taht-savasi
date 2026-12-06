@@ -152,7 +152,7 @@ const RICO={vampir:ICO.fang,kahin:ICO.eye,doktor:ICO.cross,avci:ICO.gun,muhtar:I
 
 /* ---------- ağ ---------- */
 function E(m,st){const e=new Error(m);e.status=st;return e}
-async function fb(method,path,body){let last;for(let t=0;t<3;t++){try{const r=await fetch(FB+path+'.json',{method,headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw E('Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){last=e;if(e.status&&e.status<500)break;await sleep(400*(t+1))}}throw last&&last.status?last:E('Bağlantı sorunu, internetini kontrol et',503)}
+async function fb(method,path,body){let last;for(let t=0;t<3;t++){try{const r=await fetch(FB+path+'.json',{method,headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw E(r.status===401||r.status===403?'Oyun sunucusu şu an kayda izin vermiyor (Firebase kuralları). Ev sahibine haber ver.':'Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){last=e;if(e.status&&e.status<500)break;await sleep(400*(t+1))}}throw last&&last.status?last:E('Bağlantı sorunu, internetini kontrol et',503)}
 let CODE=null,RP=null,room=null,es=null,pollT=null,OFFSET=0,lastMsg=0;
 const srvNow=()=>Date.now()+OFFSET;
 function setPath(root,path,data){const parts=path.split('/').filter(Boolean);if(!parts.length)return data;root=(root&&typeof root==='object')?root:{};let o=root;for(let i=0;i<parts.length-1;i++){if(!o[parts[i]]||typeof o[parts[i]]!=='object')o[parts[i]]={};o=o[parts[i]]}const k=parts[parts.length-1];if(data===null)delete o[k];else o[k]=data;return root}
