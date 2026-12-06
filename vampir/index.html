@@ -196,7 +196,7 @@ const players=()=>{const p=(room&&room.p)||{};return Object.keys(p).filter(k=>p[
 const pmap=()=>{const m={};for(const p of players())m[p.tok]=p;return m};
 
 /* Türkçe ek: ek(ad,'i') belirtme, ek(ad,'e') yönelme */
-function ek(n,t){n=String(n||'?');const low=n.toLocaleLowerCase('tr');const vs=low.match(/[aeıioöuü]/g);const lv=vs?vs[vs.length-1]:'e';const endV=/[aeıioöuü]$/.test(low);
+function ek(n,t){n=String(n||'?');const DG={0:'sıfır',1:'bir',2:'iki',3:'üç',4:'dört',5:'beş',6:'altı',7:'yedi',8:'sekiz',9:'dokuz'};let low=n.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]+$/,'');if(/[0-9]$/.test(low))low=low+DG[low.slice(-1)];const vs=low.match(/[aeıioöuü]/g);const lv=vs?vs[vs.length-1]:'e';const endV=/[aeıioöuü]$/.test(low);
 if(t==='e')return n+"'"+(endV?'y':'')+('aıou'.includes(lv)?'a':'e');const m={a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'}[lv]||'i';return n+"'"+(endV?'y':'')+m}
 const VNAMES=['Karanlıkdere','Kurtpınar','Sisliova','Kuzgunköy','Ayyıldız Köyü','Çakaltepe','Gölgeli','Yarasalı','Ölüdere','Karaağaç'];
 const vName=()=>{const n=(room&&room.info&&room.info.name)||'';return n?String(n).slice(0,22):'Köy '+(CODE||'')};
@@ -243,9 +243,10 @@ if(r&&r.host){if(inv)try{if(!LOCAL)history.replaceState(null,'',location.pathnam
 LS.del('vk_room');view=inv?'gone':(OWNER?'home':'gate');render()}
 let view='load';
 const LET='ABCDEFGHJKLMNPRSTUVYZ23456789';
+async function cleanupOld(keep){try{const r=await fetch(FB+'/vk.json?shallow=true');if(!r.ok)return;const list=await r.json()||{};const now=srvNow();for(const c of Object.keys(list)){if(c===keep)continue;const t=await quickGet('/vk/'+c+'/info/t',6000).catch(()=>null);if(typeof t==='number'&&now-t>48*36e5)await fb('DELETE','/vk/'+c).catch(()=>{})}}catch(e){}}
 const createRoom=act(async()=>{const name=ui.name.trim();if(!name)throw E('Önce adını yaz');const k=await keys();let code;for(let i=0;i<6;i++){code=Array.from({length:5},()=>LET[rnd(LET.length)]).join('');const ex=await fb('GET','/vk/'+code+'/info');if(!ex)break}
 await fb('PUT','/vk/'+code,{info:{host:UID,t:{'.sv':'timestamp'},status:'lobby',gid:1,cfg:DEFCFG,name:VNAMES[rnd(VNAMES.length)]},p:{[UID]:{name,sig:ui.sig,ts:{'.sv':'timestamp'},pub:k.pub,on:{'.sv':'timestamp'}}}});
-LS.set('vk_name',name);await enterRoom(code);shareLink()});
+LS.set('vk_name',name);await enterRoom(code);shareLink();setTimeout(()=>cleanupOld(code),5000)});
 const joinRoom=act(async()=>{const name=ui.name.trim();if(!name)throw E('Önce adını yaz');const ps=players();if(ps.some(p=>p.tok!==UID&&p.name.toLocaleLowerCase('tr')===name.toLocaleLowerCase('tr')))throw E('Bu isim odada var, başka bir ad seç');if(ps.length>=16)throw E('Köy dolu (16 kişi)');
 if(Date.now()-(+INFO().t||Date.now())>24*36e5)throw E('Bu davetin süresi dolmuş. Yeni link iste.');const k=await keys();
 await fb('PUT',RP+'/p/'+UID,{name,sig:ui.sig,ts:{'.sv':'timestamp'},pub:k.pub,on:{'.sv':'timestamp'}});LS.set('vk_name',name);LS.set('vk_sig',ui.sig);heartbeat()});
@@ -446,7 +447,7 @@ const seg=(k,opts)=>`<span class="seg">${opts.map(([v,t])=>`<button data-a="cfg"
 return `<div class="scr light">${topBar(`<button data-a="setupBack" aria-label="Geri" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;padding:0">${svg(ICO.back,22)}</button>`,`${n} oyuncu · <b style="color:${tot===n?'inherit':'var(--red)'}">${tot} rol</b>`)}
 <h1 class="disp" style="font-size:44px">Köyü kur</h1><div class="row" style="gap:6px;flex-wrap:wrap">${[['klasik','Klasik'],['hizli','Hızlı'],['kaos','Kaos']].map(([k,t])=>`<button class="chip" data-a="preset" data-v="${k}" style="height:36px;${c.auto&&c.preset===k?'background:var(--ink);color:var(--bone)':''}">${t}</button>`).join('')}</div><div class="small mute" style="margin-top:-4px">${c.auto?({klasik:'Klasik: dengeli, bilinen roller. Kişi arttıkça Avcı ve Muhtar eklenir.',hizli:'Hızlı: sadece temel roller, kısa süreler (gece 20 sn, tartışma 2 dk, oylama 30 sn).',kaos:'Kaos: Cadı, Soytarı, Avcı, Muhtar erken girer; sürprizli oyun.'}[c.preset]||'')+(n<6?' Şablonlar arasındaki fark 6+ kişide belirginleşir.':''):'Elle düzenlendi. Bir şablona basarak geri dönebilirsin.'}</div>
 <div style="border-top:2px solid var(--ink)">${RORDER.map(k=>`<div class="srow"><span class="bar8" style="background:${ROLES[k].c}"></span><span style="flex:1;min-width:0"><span style="font-size:15px;font-weight:600">${ROLES[k].ad}</span> <span class="small mute">${{v:'gece',k:'köy',s:'tarafsız'}[ROLES[k].tk]}</span></span><button class="pm" data-a="pm" data-v="${k}:-1" aria-label="${ROLES[k].ad} azalt">−</button><span class="disp" style="width:26px;text-align:center;font-size:22px">${r[k]||0}</span><button class="pm f" data-a="pm" data-v="${k}:1" aria-label="${ROLES[k].ad} artır">+</button></div>`).join('')}</div>
-${tot!==n?`<div class="banner">Rol sayısı ${tot}, oyuncu ${n}. ${tot>n?(tot-n)+' rol azalt':(n-tot)+' rol ekle'} ya da hazır bir şablon seç.</div>`:''}
+${tot!==n&&(!c.auto||n>=2)?`<div class="banner">Rol sayısı ${tot}, oyuncu ${n}. ${tot>n?(tot-n)+' rol azalt':(n-tot)+' rol ekle'} ya da hazır bir şablon seç.</div>`:''}
 <div style="display:flex;flex-direction:column;gap:6px"><div class="mono row sp" style="font-size:10px;letter-spacing:1px"><span>Vampir lehine</span><span>Dengeli</span><span>Köy lehine</span></div><div class="meter"><span style="left:${pos}%"></span></div><div class="small mute">Denge puanı ${bal>0?'+':''}${bal} · ${Math.abs(bal)<=3?'dengeli':bal>0?'köy avantajlı':'vampir avantajlı'}</div></div>
 <div style="display:flex;flex-direction:column;gap:6px">
 <div class="krow"><span class="small">Ölünün rolü</span>${seg('reveal',[['tam','Tam'],['takim','Takım'],['gizli','Gizli']])}</div>
@@ -476,7 +477,7 @@ ${RORDER.map(k=>`<div class="row" style="align-items:flex-start"><span class="ba
 
 function gameV(s){const ph=s.ph;const me=UID;const dead=!amAlive()&&ph!=='end';const c=CFG();
 const myBtn=(ph!=='roles'&&ph!=='end'&&MY)?`<button class="mybtn" data-hold="1">Rolüm · basılı tut</button>`:'';
-const warn=`<div id="hostWarn" class="banner" style="display:none">Ev sahibinin bağlantısı koptu. Oyun o dönene kadar bekliyor.</div>`;
+const warn=`<div id="hostWarn" class="banner" style="display:none">Ev sahibinin bağlantısı koptu. Oyun o dönene kadar bekliyor. <button data-a="reset" style="border:0;background:transparent;text-decoration:underline;font-weight:700;color:inherit;padding:0 0 0 4px">Çık</button></div>`;
 const H=hostBar();
 if(ph==='roles'){const rd=(room.rd||{})[me]===PK(s);const cnt=Object.values(room.rd||{}).filter(x=>x===PK(s)).length;
 return [`<div class="scr" style="color:#fff">${warn}${topBar('Gizli · sadece sen','<span data-tm></span>')}<div class="rcard hid" data-hold="1" style="touch-action:none">${svg(ICO.finger,64)}<div class="disp" style="font-size:40px">Rolün<br>burada</div><div class="small mute" style="max-width:240px">Aşağıdaki düğmeye basılı tut. Bırakınca kapanır. Kimseye gösterme.</div></div>
