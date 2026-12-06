@@ -138,7 +138,7 @@ function autoRoles(n){const r={vampir:1,kahin:1,doktor:1,avci:0,muhtar:0,cadi:0,
 if(n>=7)r.vampir=2;if(n>=11)r.vampir=3;if(n>=15)r.vampir=4;if(n>=8)r.avci=1;if(n>=11)r.muhtar=1;if(n>=13)r.cadi=1;
 const used=Object.values(r).reduce((a,b)=>a+b,0);r.koylu=Math.max(0,n-used);return r}
 const PRESETS={klasik:n=>autoRoles(n),hizli:n=>{const r=autoRoles(n);r.koylu+=r.muhtar+r.cadi;r.muhtar=0;r.cadi=0;return r},
-kaos:n=>{const r={vampir:n>=9?2:1,kahin:1,doktor:1,avci:n>=6?1:0,muhtar:n>=8?1:0,cadi:n>=7?1:0,soytari:n>=6?1:0,koylu:0};if(n>=12)r.vampir=3;let u=Object.values(r).reduce((a,b)=>a+b,0);while(u>n){for(const k of ['muhtar','cadi','soytari','avci']){if(u>n&&r[k]){r[k]--;u--}}}r.koylu=n-u;return r}};
+kaos:n=>{const r={vampir:n>=9?2:1,kahin:1,doktor:1,avci:n>=6?1:0,muhtar:n>=8?1:0,cadi:n>=7?1:0,soytari:n>=6?1:0,koylu:0};if(n>=12)r.vampir=3;let u=Object.values(r).reduce((a,b)=>a+b,0);for(const k of ['muhtar','cadi','soytari','avci','doktor','kahin']){while(u>n&&r[k]){r[k]--;u--}}r.koylu=n-u;return r}};
 const DEFCFG={preset:'klasik',auto:true,roles:null,reveal:'tam',tie:'kimse',night:30,day:180,vote:40,shrink:true,defense:false,firstKill:true,docSelf:true,mode:'masa',narr:true};
 function rolesFor(cfg,n){if(cfg.auto||!cfg.roles)return (PRESETS[cfg.preset]||autoRoles)(n);return Object.assign({},cfg.roles)}
 function sumR(r){return RORDER.reduce((a,k)=>a+(r[k]||0),0)}
@@ -259,7 +259,7 @@ HS={gid,roles,lastProt:{},heal:{},poison:{},seen:{},hist:[],pend:[],after:null,m
 for(const t in roles){if(roles[t]==='cadi'){HS.heal[t]=true;HS.poison[t]=true}}
 await fb('PATCH',RP,{a:null,v:null,rd:null,x:null,c:null,z:null,s:null,hs:null});
 const s={gid,ph:'roles',n:0,dl:srvNow()+20000/SPEED,alive:ps.map(p=>p.tok),dead:{},ann:null,setup:roleSummary(r)};
-await saveHS();await writePrivs(s,true);await fb('PATCH',RP+'/info',{status:'play',gid});await fb('PUT',RP+'/s',s);
+await saveHS();await writePrivs(s,true);await fb('PUT',RP+'/s',s);await fb('PATCH',RP+'/info',{status:'play',gid});
 room.s=s;room.info.status='play';room.info.gid=gid;speak('Roller dağıtıldı. Kimseye göstermeden rolüne bak.');wake()});
 
 /* ---------- EV SAHİBİ MOTORU ---------- */
@@ -381,7 +381,8 @@ else{const me=room.p&&room.p[UID];const st=INFO().status;
 if(!me){h=st==='lobby'?joinV():lateV()}
 else if(st==='lobby'){if(ui.setup&&isHost()){h=setupV();bc='light'}else h=lobbyV()}
 else if(!inGame())h=lateV(true);
-else{const s=S();if(s){const r=gameV(s);h=r[0];bc=r[1]}}}
+else{const s=S();if(s&&s.ph){const r=gameV(s);h=r[0];bc=r[1]}}}
+if(!h||h==='<div class="scr"></div>')h=stuckV();
 const cls=bc+((CODE&&INGAME()&&S()&&S().ph!=='roles'&&inGame())?' ctl':'');document.documentElement.className=bc;document.body.className=cls;const full=h+(ui.menu&&isHost()?menuV():'')+(ui.rules?rulesV():'');if(full===render.last){tick();showPeek();return}render.last=full;app.innerHTML=full;
 if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(sel,sel)}catch(x){}}}
 const ch=$('.chat');if(ch)ch.scrollTop=ch.scrollHeight;holdBind();tick();showPeek()}
@@ -403,7 +404,7 @@ case 'abstain':ui.sel='_';ui.selK=PK(s);sendVote('_');break;
 case 'verd':sendVote(v);break;
 case 'ready':ready();break;case 'mu':revealMu();break;case 'skip':skipPhase();break;
 case 'chat':sendChat();break;case 'menu':ui.menu=!ui.menu;render();break;case 'kick':kickInGame(v);break;case 'kickl':kickLobby(v);break;case 'endnow':endNow();break;
-case 'rematch':rematch();break;case 'mute':LS.set('vk_mute',LS.get('vk_mute')==='1'?'0':'1');render();break;case 'rules':ui.rules=!ui.rules;render();break;case 'home':view=OWNER?'home':'gate';render();break}});
+case 'rematch':rematch();break;case 'mute':LS.set('vk_mute',LS.get('vk_mute')==='1'?'0':'1');render();break;case 'rules':ui.rules=!ui.rules;render();break;case 'reset':LS.del('vk_room');disconnect();CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();break;case 'home':view=OWNER?'home':'gate';render();break}});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{if(ui.peek){ui.peek=false;showPeek()}}));
 document.addEventListener('input',e=>{if(e.target.id==='nm')ui.name=e.target.value;if(e.target.id==='msg')ui.draft=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='msg'){e.preventDefault();sendChat()}if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();(CODE?joinRoom:createRoom)()}});
@@ -412,6 +413,7 @@ let lastK='';setInterval(()=>{const s=S();const k=PK(s);if(k!==lastK){lastK=k;ui
 
 /* ---------- ekranlar ---------- */
 function sigPicker(){return `<div class="sigs">${SIG.map((p,i)=>`<button data-a="sig" data-v="${i}" class="${ui.sig===i?'on':''}" aria-label="Mühür ${i+1}">${svg(p)}</button>`).join('')}</div>`}
+function stuckV(){const H=CODE&&isHost();return `<div class="scr" style="justify-content:center"><h1 class="disp" style="font-size:44px">Köy hazırlanıyor</h1><p class="small mute">${H?'Oyun düzgün başlatılamamış görünüyor. Lobiye dönüp yeniden başlatabilirsin.':'Ev sahibi oyunu hazırlıyor. Birkaç saniye bekle; uzun sürerse baştan başla.'}</p>${H?'<button class="btn" data-a="rematch">Lobiye dön</button>':''}<button class="btn ghost sm" data-a="reset">Baştan başla</button></div>`}
 function gateV(){return `<div class="scr" style="justify-content:center;overflow:hidden"><div class="moon" style="width:300px;height:300px;background:var(--red);right:-140px;top:60px"></div><h1 class="disp" style="font-size:84px;position:relative">Vampir<br>Köylü<span style="color:var(--red)">.</span></h1><p class="small mute" style="position:relative;max-width:280px">Bu köye yalnızca davet linkiyle girilir. Ev sahibinden link iste.</p></div>`}
 function goneV(inRoom){return `<div class="scr" style="justify-content:center"><h1 class="disp" style="font-size:56px">Kapı<br>kapalı</h1><p class="small mute">Bu davet artık geçerli değil. Oda kapanmış olabilir. Ev sahibinden yeni link iste.</p>${OWNER?'<button class="btn" data-a="home">Yeni köy kur</button>':''}</div>`}
 function homeV(){return `<div class="scr" style="overflow:hidden"><div class="moon" style="width:340px;height:340px;background:var(--red);right:-150px;top:70px"></div>${topBar('Ev sahibi','<button class="chip" data-a="rules" style="height:32px">Kurallar</button>')}
@@ -532,7 +534,7 @@ return `<div class="scr">${topBar('Köy '+esc(CODE)+' · oyun bitti',iWon?'<span
 
 /* test kancası (yalnızca yerel) */
 if(LOCAL)window.__vk={get room(){return room},get MY(){return MY},get HS(){return HS},UID,PK,S,ROLES,autoRoles,rolesFor,DEFCFG};
-window.addEventListener('error',e=>showFatal(e.message));window.addEventListener('unhandledrejection',e=>{const m=e.reason&&e.reason.message;if(m&&!/abort|fetch|Load failed|NetworkError/i.test(m))showFatal(m)});
+window.addEventListener('error',e=>{showFatal(e.message);toast('Hata: '+e.message)});window.addEventListener('unhandledrejection',e=>{const m=e.reason&&e.reason.message;if(m&&!/abort|fetch|Load failed|NetworkError/i.test(m))showFatal(m)});
 function showFatal(m){const app=$('#app');if(app&&app.innerHTML.trim())return;document.body.className='';app.innerHTML=`<div class="scr" style="justify-content:center"><h1 class="disp" style="font-size:44px">Bir sorun oldu</h1><p class="small mute">${esc(m||'')}</p><button class="btn" onclick="localStorage.removeItem('vk_room');location.href=location.pathname">Baştan başla</button></div>`}
 boot();
 </script>
