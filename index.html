@@ -1370,6 +1370,7 @@ html.L #pLobby .lbp>*{white-space:nowrap}
 .cbub.up{transform:translate(calc(-50% + var(--dx,0px)),calc(-100% + var(--dy,0px))) scale(.6)}.cbub.up.on{transform:translate(calc(-50% + var(--dx,0px)),calc(-100% + var(--dy,0px))) scale(1)}
 .cbub:not(.emo)::after{content:'';position:absolute;left:calc(50% - var(--dx,0px));width:12px;height:12px;background:inherit;transform:translateX(-50%) rotate(45deg);box-shadow:inherit;z-index:-1}
 .cbub.dn:not(.emo)::after{top:-5px}.cbub.up:not(.emo)::after{bottom:-5px}
+.cbub::after{display:none!important}
 /* iletişim araçları: tek bir sabit çubuk */
 #comm{padding:4px 6px 12px;border-radius:14px;background:linear-gradient(180deg,rgba(30,18,8,.85),rgba(14,8,3,.85));box-shadow:inset 0 0 0 1px rgba(201,162,74,.35)}
 
@@ -2877,7 +2878,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-152842';
+const BUILD='20261207-153159';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
