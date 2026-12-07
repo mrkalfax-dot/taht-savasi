@@ -1044,7 +1044,7 @@ html.L #hud .mel{order:1}html.L #hud #passBtn{order:2;overflow:hidden}html.L #hu
 #playRow{display:none}
 html.L #playRow{display:block;position:absolute;inset:0;pointer-events:none;z-index:5}
 html.L #playRow .rc{position:absolute;pointer-events:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6));transition:left .3s cubic-bezier(.22,.61,.36,1),top .3s,width .3s}
-html.L #playRow .rc.hid{visibility:hidden}
+html.L #playRow .rc.hid{visibility:hidden}html.L #playRow .rc.done{opacity:.75;filter:grayscale(.35) drop-shadow(0 3px 4px rgba(0,0,0,.6))}
 html.L #playRow .rc.new{filter:drop-shadow(0 0 10px rgba(255,214,120,.65)) drop-shadow(0 6px 8px rgba(0,0,0,.6))}
 html.L #playRow .rxm{position:absolute;right:-6px;top:-8px;font:900 12px Inter,system-ui;color:#2a1806;background:linear-gradient(180deg,#ffe08a,#c99a3a);border-radius:9px;padding:1px 6px;box-shadow:0 2px 4px #000a}
 html.L #table.hasrow #narr{top:4px!important;transform:translate(-50%,0)!important;height:26px!important;padding:2px 14px!important;font-size:13px!important}
@@ -1907,14 +1907,18 @@ document.addEventListener('click',e=>{const o=e.target.closest&&e.target.closest
 document.addEventListener('pointercancel',()=>{dn=null;clr()},true)})();
 /* ===== masadaki oynanan kart sırası ===== */
 function rowEl(){let r=document.getElementById('playRow');const tb=document.getElementById('table');if(!r&&tb){r=document.createElement('div');r.id='playRow';tb.appendChild(r)}return r}
-function rowGeom(n){const tb=document.getElementById('table'),dk=document.getElementById('deck'),ds=document.getElementById('disc');if(!tb||!dk||!ds)return null;
+function rowGeom(n,res=0){const tb=document.getElementById('table'),dk=document.getElementById('deck'),ds=document.getElementById('disc');if(!tb||!dk||!ds)return null;
 const a=tb.getBoundingClientRect(),d1=dk.getBoundingClientRect(),d2=ds.getBoundingClientRect();const bl=tb.clientLeft,bt=tb.clientTop;
-const L=d1.right-a.left-bl+12,Rr=d2.left-a.left-bl-12,T=32,B=tb.clientHeight-3;const W=Math.max(60,Rr-L),Hh=Math.max(50,B-T);const gap=8;
+const L=d1.right-a.left-bl+12,Rr0=d2.left-a.left-bl-12,Rr=Rr0-res,T=32,B=tb.clientHeight-3;const W=Math.max(60,Rr-L),Hh=Math.max(50,B-T);const gap=8;
 let cw=Math.min((LV.PW||62)*1.1,Math.floor((Hh-2)/1.42));const fit=Math.floor((W-(n-1)*gap)/Math.max(1,n));let step=cw+gap;if(fit<cw){step=n>1?(W-cw)/(n-1):0;if(step<cw*.42){cw=Math.max(34,Math.floor(W/(n*.58+.42)));step=n>1?(W-cw)/(n-1):0}}
-const tot=cw+(n-1)*step;return{x0:L+(W-tot)/2,y:T+(Hh-cw*1.42)/2,cw,step}}
+const tot=cw+(n-1)*step;return{x0:L+(W-tot)/2,y:T+(Hh-cw*1.42)/2,cw,step,R0:Rr0,B,T}}
 function renderRow(){const r=rowEl();if(!r)return;const tb=document.getElementById('table');const row=(G&&G.row)||[];if(tb.classList.contains('hasrow')!==row.length>0){tb.classList.toggle('hasrow',row.length>0);requestAnimationFrame(fitNarr)}
-if(!row.length||!isL()){r.innerHTML='';return}const g=rowGeom(row.length);if(!g)return;
-r.innerHTML=row.map((e,i)=>`<div class="rc${i===row.length-1?' new':''}${G.hide.has(e.c.id)?' hid':''}" data-id="${e.c.id}" style="left:${Math.round(g.x0+i*g.step)}px;top:${Math.round(g.y)}px;width:${g.cw}px;z-index:${i+1}">${cardHTML(e.c,{w:g.cw})}${e.m>1?`<b class="rxm">×${e.m}</b>`:''}</div>`).join('');
+if(!row.length||!isL()){r.innerHTML='';return}
+const act=row.filter(e=>!e.done),dn=act.length&&act.length<row.length?row.filter(e=>e.done):[];const show=dn.length?act:row;
+const g0=rowGeom(show.length);if(!g0)return;const sw=dn.length?Math.max(30,Math.round(g0.cw*.5)):0;const g=dn.length?rowGeom(show.length,sw+16):g0;
+const pos=new Map();show.forEach((e,i)=>pos.set(e,{x:g.x0+i*g.step,y:g.y,w:g.cw,z:20+i}));
+dn.forEach((e,k)=>pos.set(e,{x:g.R0-sw-4-Math.min(k,6)*5,y:g.B-sw*1.42-6-Math.min(k,6)*4,w:sw,z:1+k,d:1}));
+r.innerHTML=row.map((e,i)=>{const q=pos.get(e);return `<div class="rc${!q.d&&e===show[show.length-1]?' new':''}${q.d?' done':''}${G.hide.has(e.c.id)?' hid':''}" data-id="${e.c.id}" style="left:${Math.round(q.x)}px;top:${Math.round(q.y)}px;width:${q.w}px;z-index:${q.z}">${cardHTML(e.c,{w:q.w})}${e.m>1&&!q.d?`<b class="rxm">×${e.m}</b>`:''}</div>`}).join('');
 r.querySelectorAll('.rc').forEach(el=>el.onclick=()=>{const e=row.find(x=>x.c.id==el.dataset.id);if(e)zoom(e.c)});
 if(G.rowP&&!document.getElementById('playTag'))playTag(G.rowP);const t=document.getElementById('playTag');if(t&&G.rowP){const h=HOUSES[G.rowP.house%HOUSES.length];t.innerHTML=`${houseShield(G.rowP.house,isMe(G.rowP),G.rowP.name)}<b>${esc(isMe(G.rowP)?'SEN':G.rowP.name)}</b>`;t.style.setProperty('--hc',h.c);t.style.display='';const dk=document.getElementById('deck'),tbr=document.getElementById('table').getBoundingClientRect(),dR=dk?dk.getBoundingClientRect().right-tbr.left-document.getElementById('table').clientLeft:0;if(g.x0-dR>=t.offsetWidth+14){t.classList.add('side');t.classList.remove('topl');t.style.left=Math.round(g.x0-8)+'px';t.style.top=Math.round(g.y+g.cw*.71)+'px'}else{t.classList.remove('side');t.classList.add('topl');t.style.left=Math.round(g.x0+g.cw/2)+'px';t.style.top=Math.round(g.y+g.cw*1.42+2)+'px'}}}
 async function rowMerge(){if(!G.row||!G.row.length)return;const g0=G;const items=G.row.slice();const els=[...document.querySelectorAll('#playRow .rc')];const to=rectOf($('#disc .pc2'));
@@ -2337,6 +2341,7 @@ renderStage(p,c);if(m>1)$('#stageCard').insertAdjacentHTML('beforeend',`<div cla
 await say(isMe(p)?`${c.name} oynadın${m>1?' ×'+m:''}`:`${p.name} → ${c.name}${m>1?' ×'+m:''}`,isMe(p)?550:850,ATK.has(c.name)&&!isMe(p)?'bad':'');if(!isMe(p)&&!inner)await explainStep(p,c,m)}
 if(G.ceasefire&&G.ceasefire!==p&&c.name!=='Ateşkes'){await say('Ateşkes! Bu kartın etkisi geçersiz',900,'good')}
 else try{CURM=m;await EFF[c.name]({p,m,card:c,forced:null})}catch(e){if(!(e&&e.message==='abort'))STATS.errors.push(c.name+': '+(e&&e.stack||e));throw e}
+if(ROW&&G.row){const re=G.row.find(x=>x.c===c);if(re){re.done=true;renderRow()}}
 {
 p.played.push(c);G.disc.push(c);
 if(ROW){renderPiles()}
@@ -2900,7 +2905,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-165228';
+const BUILD='20261207-165721';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
