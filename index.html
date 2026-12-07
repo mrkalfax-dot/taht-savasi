@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Taht Savaşı">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
 
 <title>Taht Savaşı</title>
 <style>
@@ -2767,8 +2768,18 @@ isot:['Acı İsot','🌶️',w(`<path d="M24 18 Q46 14 50 36 Q52 54 34 58 Q42 46
 kalkan:['Kırık Kalkan','💔',w(`<path d="M32 8 L52 15 V32 Q52 48 32 58 Q12 48 12 32 V15 Z" fill="#3b6aa8" ${O}/><path d="M32 8 L29 22 L35 30 L28 40 L32 58" fill="none" stroke="#1a0f06" stroke-width="2.4"/>`,'shk')]}})();
 const STK_IDS=Object.keys(SK);
 const SOZ=['Ula ne yaptın!','Lo bu ne hamle?','Hele hele…','Vay ğardaş vay!','Ağam kart at artık!','Kurban olim bir kart ver','Daha çok bekliyim mi?','Yeter lo!','Ula sabır!','Seni isotla yerim!','Mırra gibi acı oldu','Çiğ köfte gibi yoğurdum seni','Tandıra attım seni','Çayını iç, sıra gelmez sana','Bu el benim ağam','Taht benim, otur aşağı','Kral rüyanda görürsün','Kalen sallanıyor!','Hay aksi!','Elim kaydı!','Asil bir hamle!','Kral gibi oynadın!','Güzel savaştık.','Rövanş?'];
+
+async function toWav(blob){const AC2=window.AudioContext||window.webkitAudioContext;const ac=new AC2();try{const buf=await ac.decodeAudioData(await blob.arrayBuffer());const sr=8000;const n=Math.floor(buf.duration*sr);const off=new OfflineAudioContext(1,n,sr);const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();const out=await off.startRendering();const d=out.getChannelData(0);
+let pk=0;for(let i=0;i<d.length;i++)pk=Math.max(pk,Math.abs(d[i]));const g=pk>0.01?Math.min(4,0.9/pk):1;
+const ab=new ArrayBuffer(44+n*2),v=new DataView(ab);const ws=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};ws(0,'RIFF');v.setUint32(4,36+n*2,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*2,true);
+for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,d[i]*g));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true)}return new Blob([ab],{type:'audio/wav'})}finally{try{ac.close()}catch(e){}}}
+
+(()=>{let armed=false;const arm=()=>{if(!armed){try{history.pushState({ts:1},'')}catch(e){}armed=true}};
+const inG=()=>document.documentElement.classList.contains('ingame');
+setInterval(()=>{if(inG())arm()},1500);
+addEventListener('popstate',()=>{armed=false;if(inG()){arm();try{const m=document.getElementById('mpanel');if(m&&m.classList.contains('open')){m.classList.remove('open');return}const md=document.querySelector('.ov.open');if(md&&md.id!=='result'&&md.id!=='modal'){md.classList.remove('open');return}}catch(e){}toast('Çıkmak için ⚙️ → Oyundan çık')}})})();
 const CHAT={seen:null,unread:0,open:false,list:[],rec:null,
-EMO:['😂','🤣','😏','🙄','🤭','😜','🤪','🥱','😴','😡','😭','🙊','🫵','👋','🤌','👏','🤡','🐢','🐌','🧂','💸','🔥','🍵','☕','🌶️','🥙','🫓','🍉','🐐','🐓','👑','⚔️','🛡️','🌙','💪','🤝'],tab:'k',_sent:[],
+EMO:['😂','🤣','😏','🙄','🤭','😜','🤪','🥱','😴','😡','😭','🙊','👉','👋','🤌','👏','🤡','🐢','🐌','🧂','💸','🔥','🍵','☕','🌶️','🥙','🫓','🍉','🐐','🐓','👑','⚔️','🛡️','🌙','💪','🤝'],tab:'k',_sent:[],
 QUICK:['Sıra sende!','Hadi acele et 😅','Bir dakika…','Düşünüyorum 🤔','Güzel hamle! 👏','Vay be! 😮','Bunu ödeyeceksin 😤','Bekle sen 😏','Şanslısın!','Bu nasıl kart? 😂','Beni neden seçtin? 😤','Bana dokunma 🛡️','Acıdı ama… 😢','Kral benim 👑','Taht benim olacak','Hazine bende 💎','İttifak yapalım mı? 🤝','Hile var 😄','Haha 😂','Ellerinize sağlık','İyi oyun 🤝','Bir el daha?','Ses gelmiyor 🔇','Bağlantım koptu, geldim','Vaa Öyle Mii','İntikamım Alınacağ','Vurun Zalıma','Yuhh','Ohaa','Yapma bunu bee','Bu heç iyi olmadı','Sakin ol Kral','Sen Kaşındın'],
 myName(){const m=G&&G.meIdx>=0&&G.players[G.meIdx];return (m&&m.name)||LS.get('ts_name')||'Oyuncu'},
 async send(o){if(!NET.code)return;if(o.e||o.x||o.z){const now=Date.now();this._sent=this._sent.filter(t=>now-t<8000);if(this._sent.length>=3){toast('Biraz bekle, çok hızlı');return}this._sent.push(now)}const r=(NET.room&&NET.room.round)||0;const k=r+'_ch_'+Date.now().toString(36)+'_'+UID.slice(0,6);
@@ -2827,7 +2838,7 @@ if(!this._held){this._starting=false;btn.classList.remove('arm');if(fresh)toast(
 const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
 const r=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});const ch=[];r.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
 r.onstop=()=>{btn.classList.remove('rec','arm');this.recUI(false);clearInterval(this._iv);const dur=Date.now()-r._t0;if(dur<600){toast('Çok kısa — basılı tutup konuş');return}const bl=new Blob(ch,{type:r.mimeType||mt||'audio/mp4'});if(bl.size>220000){toast('Ses çok uzun');return}
-const fr=new FileReader();fr.onload=()=>{this.send({a:fr.result});sfx('swoosh')};fr.readAsDataURL(bl)};
+const go=b2=>{const fr=new FileReader();fr.onload=()=>{this.send({a:fr.result});sfx('swoosh')};fr.readAsDataURL(b2)};if(/mp4|aac|mpeg/.test(bl.type)){go(bl)}else{toWav(bl).then(w=>go(w&&w.size<230000?w:bl)).catch(()=>go(bl))}};
 r._t0=Date.now();r.start(250);this.rec=r;this._starting=false;btn.classList.remove('arm');btn.classList.add('rec');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
 const upd=()=>{const t=Math.max(0,10-Math.floor((Date.now()-r._t0)/1000));this.recUI(true,`<i></i>Konuş… <b>${t}</b> sn · bırakınca gider`)};upd();this._iv=setInterval(upd,250);
 this._lim=setTimeout(()=>this.recStop(btn),10000)}catch(e){this._starting=false;btn.classList.remove('arm','rec');toast('Mikrofon izni verilmedi — ayarlardan izin ver')}},
@@ -2972,7 +2983,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-180447';
+const BUILD='20261207-183945';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
