@@ -1345,6 +1345,20 @@ html.L .hset .hpl{max-height:150px}html.L .hset #okb{margin-top:6px!important;mi
 #kodBox{width:100%}#kodIn{text-align:center}
 #kodInfo{font-size:12px!important;line-height:1.4;margin-top:-4px}
 #ownBox{width:100%;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(42,30,18,.85),rgba(20,13,8,.85));box-shadow:inset 0 0 0 1px #5a4020;margin-top:2px}
+#ownBox .olab{display:block}
+#ownBox .orow.one{grid-template-columns:1fr}
+#ownTools{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;display:flex;gap:8px;z-index:5}
+#ownTools button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#f3dc8c;background:radial-gradient(circle at 50% 30%,#3a2c1e,#0e0a06);box-shadow:0 0 0 1.5px #8a6a2c,0 4px 10px #0009}
+html:not(.own) #ownTools,#setup:has(#pMain.hidden) #ownTools{display:none!important}
+#otM .mbox{max-width:460px;gap:10px}
+#otM .oit{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px #3a2e20;text-align:left;width:100%;color:#e8dcc0;font:inherit}
+#otM .oit b{display:block;font-size:15px;color:#f3dc8c}#otM .oit small{display:block;font-size:12px;color:#a8977a;margin-top:2px;line-height:1.35}
+#otM .oit.red b{color:#ff9a7a}
+#otM .vl{display:flex;flex-direction:column;gap:7px;overflow-y:auto;max-height:58dvh;-webkit-overflow-scrolling:touch}
+#otM .vr{padding:9px 11px;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px #3a2e20;font-size:12.5px;color:#d8c9a8;line-height:1.45;text-align:left}
+#otM .vr .vh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+#otM .vr .vh b{font-size:15px;color:#f3dc8c}#otM .vr .vh span{font:800 12px Inter,system-ui;color:#ffe08a;white-space:nowrap}
+#otM .vr .vd{color:#bfae88}#otM .vr .vt{color:#8f8068;font-size:11.5px}#otM .vr .vb{color:#ff9a7a;font-weight:700}
 #ownBox .olab{font:800 10.5px Inter,system-ui;letter-spacing:.24em;color:#c9a24a;text-align:center}
 #ownBox #kodInfo{font-size:11.5px!important;margin:0!important;opacity:.8;text-align:center;line-height:1.35}
 #ownBox .orow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1419,13 +1433,13 @@ html.L #zone.tight .zh span{display:none}html.L #zone.tight{padding:5px 10px!imp
 <div id="app">
 <div id="ember"></div><div id="vign"></div>
 <div id="setup">
-<div class="hero"><div class="h1a">TAHT</div><div class="orn"><i></i><b>◆</b><i></i></div><div class="h1b">SAVAŞI</div></div>
+<div id="ownTools"><button id="otVis" aria-label="Giriş kayıtları"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3 3 0 0 1 0 6M18 14c2 .7 3 2.8 3 6"/></svg></button><button id="otSet" aria-label="Yönetim"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button></div><div class="hero"><div class="h1a">TAHT</div><div class="orn"><i></i><b>◆</b><i></i></div><div class="h1b">SAVAŞI</div></div>
 <div class="fan" id="fan"></div>
 <div id="pMain" class="panel">
 <input id="myName" class="inp" maxlength="16" placeholder="Adın" autocomplete="off">
 <button class="btn primary big" id="soloBtn">TEK BAŞINA</button>
 <button class="btn big2" id="onlineBtn">ARKADAŞLARLA</button>
-<div id="ownBox"><div class="olab">ODA KODUN</div><div id="kodBox" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:4px"><input id="kodIn" class="inp" maxlength="16" placeholder="ODA KODUN" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:#ffd866"><button class="btn" id="kodSave" style="padding:10px 14px;width:auto">KAYDET</button></div><div id="kodInfo" class="sub"></div><div class="orow"><button class="btn" id="masaShare">Linki paylaş</button><button class="btn" id="lkReset">Linki sıfırla</button></div></div><button class="btn ghost" id="setupRules">Nasıl oynanır?</button>
+<div id="ownBox"><div class="olab">ODA KODUN</div><div id="kodBox" style="display:flex;gap:6px;align-items:center;justify-content:center;margin-top:4px"><input id="kodIn" class="inp" maxlength="16" placeholder="ODA KODUN" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:#ffd866"><button class="btn" id="kodSave" style="padding:10px 14px;width:auto">KAYDET</button></div><div id="kodInfo" class="sub"></div><div class="orow one"><button class="btn" id="masaShare">Linki paylaş</button></div></div><div style="display:none"><button id="lkReset"></button></div><button class="btn ghost" id="setupRules">Nasıl oynanır?</button>
 </div>
 <div id="pSolo" class="panel hidden">
 <div class="lab">RAKİP SAYISI</div><div class="seg" id="segOpp"></div>
@@ -2552,6 +2566,26 @@ function lkUrl(base){const c=LS.get('ts_lk_own')||'';if(!c)return base;return ba
 if(OWNER)lkCur().then(v=>{if(typeof v==='string')LS.set('ts_lk_own',v)});
 const newId=()=>Array.from({length:12},()=>'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*32)]).join('');
 function E(m,st){const e=new Error(m);e.status=st;return e}
+
+function devLabel(){const ua=navigator.userAgent||'';let d='Bilinmeyen cihaz',m;
+if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))d='iPad';else if(m=ua.match(/iPhone OS (\d+)/))d='iPhone · iOS '+m[1];else if(m=ua.match(/Android ([\d.]+);\s*([^;)]+)/)){const md=m[2].trim();d='Android '+m[1].split('.')[0]+(md&&md!=='K'?' · '+md.replace(/ Build.*/,''):'')}else if(/Windows/.test(ua))d='Windows bilgisayar';else if(/Macintosh/.test(ua))d='Mac';else if(/Linux/.test(ua))d='Linux';
+const br=/SamsungBrowser/.test(ua)?'Samsung İnternet':/CriOS|Chrome/.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'';
+const st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'ana ekran uygulaması':br;
+return d+(st?' · '+st:'')+' · '+screen.width+'×'+screen.height}
+async function logVisit(blocked){try{let d=devLabel();try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);if(h.model)d=d.replace(/^Android (\d+)/,'Android $1 · '+h.model)}}catch(e){}
+const now=Date.now();let v=null;try{v=await fb('GET','/visits/'+UID)}catch(e){}v=v||{};
+const recent=v.l&&now-v.l<5*60000;const h=(Array.isArray(v.h)?v.h:[]);if(!recent)h.push(now);
+const o={n:(LS.get('ts_name')||v.n||''),d,f:v.f||now,l:now,c:(v.c|0)+(recent?0:1),b:(v.b|0)+(blocked?1:0),h:h.slice(-12),o:OWNER?1:0,k:LS.get('ts_kod')||''};
+if(blocked)o.bl=now;else if(v.bl)o.bl=v.bl;await fb('PUT','/visits/'+UID,o)}catch(e){}}
+function otModal(html){let m=document.getElementById('otM');if(!m){m=document.createElement('div');m.id='otM';m.className='ov';m.style.zIndex='96';document.getElementById('app').appendChild(m)}m.innerHTML=`<div class="mbox">${html}<button class="btn" id="otX">KAPAT</button></div>`;m.classList.add('open');m.onclick=e=>{if(e.target===m)m.classList.remove('open')};m.querySelector('#otX').onclick=()=>m.classList.remove('open');return m}
+async function otVisits(){const m=otModal('<h3>GİRİŞ KAYITLARI</h3><div class="vl"><div class="sub">Yükleniyor…</div></div>');let all=null,err=false;try{all=await fb('GET','/visits')}catch(e){err=true}
+const L=m.querySelector('.vl');if(err){L.innerHTML='<div class="sub">Kayıtlar okunamadı. İnternet bağlantını kontrol et.</div>';return}
+const rows=Object.entries(all||{}).map(([u,v])=>Object.assign({u},v)).sort((a,b)=>(b.l||0)-(a.l||0));
+const tf=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
+L.innerHTML=rows.length?rows.map(v=>`<div class="vr"><div class="vh"><b>${esc(v.n||'İsimsiz')}${v.u===UID?' (sen)':''}</b><span>${v.c|0} giriş</span></div><div class="vd">${esc(v.d||'')}</div><div class="vt">Son: ${tf(v.l)} · İlk: ${tf(v.f)}</div>${(v.h&&v.h.length>1)?`<div class="vt">Girişler: ${v.h.slice().reverse().slice(0,8).map(tf).join(', ')}</div>`:''}${v.b?`<div class="vb">Geçersiz linkle ${v.b} deneme${v.bl?' · son '+tf(v.bl):''}</div>`:''}</div>`).join(''):'<div class="sub">Henüz kayıt yok. Bu özellik yeni eklendi; bundan sonra giren her cihaz burada görünür.</div>';
+m.querySelector('h3').textContent=`GİRİŞ KAYITLARI · ${rows.length} CİHAZ`}
+function otSettings(){const m=otModal(`<h3>YÖNETİM</h3><button class="oit" id="otVis2"><div><b>Giriş kayıtları</b><small>Hangi cihaz, hangi isimle, ne zaman ve kaç kez girdi</small></div></button><button class="oit red" id="otLk"><div><b>Linki sıfırla</b><small>Şu ana kadar paylaştığın bütün linkler çalışmaz hale gelir, yeni linki paylaşırsın</small></div></button>`);
+m.querySelector('#otLk').onclick=()=>{m.classList.remove('open');$('#lkReset').click()};m.querySelector('#otVis2').onclick=()=>otVisits()}
 async function fb(method,path,body){let last;for(let t=0;t<3;t++){try{const r=await fetch(FB+path+'.json',{method,headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw E('Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){last=e;if(e.status&&e.status<500)break;await nsleep(400*(t+1))}}throw last&&last.status?last:E('Bağlantı sorunu, internetini kontrol et',503)}
 const MY={round:-1,l:[],chain:Promise.resolve()};
 function sortedP(p){return Object.keys(p||{}).map(k=>({tok:k,name:String(p[k].name||'?').slice(0,14),ts:+p[k].ts||0})).sort((a,b)=>a.ts-b.ts||(a.tok<b.tok?-1:1))}
@@ -2887,11 +2921,13 @@ $('#lbStart').onclick=async()=>{try{$('#lbStart').disabled=true;await api('start
 {const ki=$('#kodIn'),kf=$('#kodInfo');const upd=()=>{const k=LS.get('ts_kod');kf.innerHTML=k?`Arkadaşların uygulamada <b style="color:#ffd866">${esc(k)}</b> yazınca istekleri sana gelir`:'Bir kod belirle; arkadaşların bu kodla sana katılma isteği gönderir';if(k&&!ki.value)ki.value=k};upd();
 $('#kodSave').onclick=async()=>{try{const k=await setKod(ki.value,(LS.get('ts_name')||$('#myName').value||'Kurucu').trim());ki.value=k;upd();toast('Oda kodun: '+k)}catch(e){toast(e.message||'Kaydedilemedi')}}}
 $('#masaShare').onclick=async()=>{try{const url=lkUrl(location.origin+location.pathname);const k=LS.get('ts_kod');const txt='Taht Savaşı! Bu linki bir kez aç ve Paylaş → Ana Ekrana Ekle yap.'+(k?' Oyun açınca uygulamada oda kodu olarak '+k+' yaz:':'');if(navigator.share){try{await navigator.share({title:'Taht Savaşı',text:txt,url});return}catch(e){return}}await navigator.clipboard.writeText(txt+' '+url);toast('Masa linki kopyalandı')}catch(e){toast('Masa linki hazırlanamadı')}};
+$('#otSet').onclick=()=>{sfx('tap');otSettings()};$('#otVis').onclick=()=>{sfx('tap');otVisits()};
 $('#lkReset').onclick=async()=>{if(!confirm('Link sıfırlansın mı?\n\nŞu ana kadar paylaştığın bütün linkler çalışmaz hale gelir. Oynamak isteyenlere yeni linki göndermen gerekir.'))return;const a='abcdefghjkmnpqrstuvwxyz23456789';let k='';const r=crypto.getRandomValues(new Uint8Array(8));for(const x of r)k+=a[x%a.length];try{await fb('PUT','/lk',k);LS.set('ts_lk_own',k);toast('Link sıfırlandı. Eski linkler iptal.');setTimeout(()=>{if(confirm('Yeni linki şimdi paylaşmak ister misin?'))$('#masaShare').click()},400)}catch(e){toast('Sıfırlanamadı, interneti kontrol et')}};
 $('#lbLeave').onclick=()=>{const code=NET.code,host=NET.room&&NET.room.host===UID;try{const tid=LS.get('ts_table');if(host){if(tid)fb('PATCH','/rooms/'+tid+'/info',{cur:''}).catch(()=>{});fb('PATCH','/rooms/'+code+'/info',{status:'closed'}).catch(()=>{})}else if(code)fb('DELETE','/rooms/'+code+'/p/'+UID).catch(()=>{})}catch(e){}leaveRoom();if(OWNER)showPanel('pMain');else gateKod()};
 $('#takeBtn').onclick=async()=>{const p=G&&G.thinking;if(!p)return;const i=idxOf(p);const seat=Object.keys(NET.seatMap||{}).find(k=>NET.seatMap[k]===i);NET.hideTake();try{await api('move',{code:NET.code,token:NET.token,n:p.ni||0,forSeat:+seat,data:{k:'ai'}});await NET.sync()}catch(e){toast(e.message)}};
 (async()=>{if(!OWNER){const g=$('#gateTxt');if(g)g.textContent='';const sb=$('#gateSoloBox');if(sb)sb.style.display='none';showPanel('pGate')}
-if(!OWNER&&!(await lkOK())){lkBlock();return}
+if(!OWNER&&!(await lkOK())){lkBlock();logVisit(true);return}
+logVisit(false);
 setInterval(async()=>{if(OWNER||(typeof G!=='undefined'&&G))return;if(!(await lkOK()))lkBlock()},60000);
 const qs=new URLSearchParams(location.search).get('oda');const qm=new URLSearchParams(location.search).get('masa');if(qm)LS.set('ts_masa',qm);const MASA=qm||LS.get('ts_masa');let sv=null;try{sv=JSON.parse(LS.get('ts_room')||'null')}catch(e){}
 const gate=t=>{if(t)$('#gateTxt').textContent=t;showPanel('pGate');gatePaste()};
@@ -2932,7 +2968,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-172015';
+const BUILD='20261207-172639';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
