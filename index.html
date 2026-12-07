@@ -1484,7 +1484,7 @@ def('Kral','char',100,1,'♚','char','Desteden 5 kart çek. 3 tur dokunulmaz ol.
 def('Kraliçe','char',90,1,'♛','char','Tüm rakipler ellerini sana gösterir. Aralarından istediğin 3 kartı al.',{atk:1});
 def('Vezir','char',70,2,'♜','char','Desteden 2 kart çek. Bir tur dokunulmaz ol.');
 def('Prens','char',80,1,'♝','char','Bir rakibin elindeki kartlara bak ve 2 kartını çal. Çaldığın kartların etkisini ikiye katla ve hemen oyna.',{atk:1});
-def('Prenses','char',80,1,'♕','char','Elindeki 2 kartın etkisini ikiye katla. O kartları hemen oyna. Asker ile 4, Kombo ile 6 kart oynatır.');
+def('Prenses','char',80,1,'♕','char','Elindeki 2 kartın etkisini ikiye katla. O kartları hemen oyna. Asker ile 4 kartı ×4, Kombo ile 6 kartı ×6 oynatır.');
 def('Şövalye','char',60,9,'♞','char','Bir tur boyunca saldırılardan korun. Desteden 1 kart çek.');
 def('Büyücü','char',50,5,'✦','char','Bir rakip seç: onun bütün dokunulmazlıklarını kaldır.');
 def('Kahin','char',50,6,'☽','char','Bir rakip seç ve bir kart adı söyle. Elinde varsa istediğin 2 kartını al.',{atk:1});
@@ -2162,7 +2162,7 @@ await playCard(p,c,multFor(c,nm),true);return true}
 async function chainPlay(p,m,f){if(!await pickPlay(p,m*f,true))return fizzle(p)}
 EFF['Asker']=async({p,m})=>chainPlay(p,m,2);
 EFF['Kombo']=async({p,m})=>chainPlay(p,m,3);
-EFF['Prenses']=async({p,m})=>{const n=2*m;if(!await pickPlay(p,2,false))return fizzle(p);for(let k=1;k<n;k++){if(!await pickPlay(p,2,false))break}};
+EFF['Prenses']=async({p,m})=>{const n=2*m;if(!await pickPlay(p,2*m,false))return fizzle(p);for(let k=1;k<n;k++){if(!await pickPlay(p,2*m,false))break}};
 EFF['Büyü']=async({p,m})=>{const n=2*m;if(!await pickPlay(p,1,false))return fizzle(p);for(let k=1;k<n;k++){if(!await pickPlay(p,1,false))break}};
 EFF['Casus']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'Casus: kimin eline bakacaksın?',{unprot:1,forced,ask:1});if(!v)return fizzle(p,'hedef yok');
 await hit(p,v,true,'Casus',async()=>{const c=await chooseCards(p,v.hand,m,{mode:'high',title:`${v.name} elinden ${m} kart çal`,sub:'Elini gördün, birini seç.'});await takeSay(p,v,c)})};
@@ -2801,7 +2801,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-141637';
+const BUILD='20261207-141804';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
