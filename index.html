@@ -58,7 +58,7 @@ background:radial-gradient(ellipse at 50% 45%,#7a1d18 0%,#43100c 62%,#260806 100
 .back svg{position:absolute;left:50%;top:50%;width:56%;height:56%;transform:translate(-50%,-50%);color:var(--gold)}
 .hid{visibility:hidden}
 #setup{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px;gap:14px;text-align:center;overflow:auto;background:radial-gradient(ellipse at 50% 28%,#55311a,#0c0907 70%)}
-#setup>:first-child{margin-top:auto}#setup>:last-child{margin-bottom:auto}
+#setup>:first-child{margin-top:auto}#setup>#ownTools+.hero{margin-top:auto}#setup>:last-child{margin-bottom:auto}
 #setup .crest{width:118px;height:118px;filter:drop-shadow(0 0 22px rgba(255,160,60,.35));animation:float 4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-6px)}}
 #setup h1{font-size:clamp(38px,10vw,62px);font-weight:800;letter-spacing:.16em;line-height:1;background:linear-gradient(180deg,#fff2c2,#d9b45a 55%,#8f6a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a230c) drop-shadow(0 0 18px rgba(255,150,40,.35))}
@@ -471,7 +471,7 @@ header{position:relative;justify-content:space-between}
 header .t{flex:1}
 #btnMenu{width:42px;height:42px;color:#F3DC8C}
 #mpanel{display:none;position:absolute;right:10px;top:calc(100% + 4px);z-index:70;min-width:230px;padding:8px;border-radius:16px;background:linear-gradient(180deg,#2c2113,#140e08);border:1.5px solid #c9a24a;box-shadow:0 14px 40px rgba(0,0,0,.85);flex-direction:column;gap:4px;animation:chd .18s ease-out}
-#mpanel.open{display:flex}
+#mpanel.open{display:flex}header:has(#mpanel.open){position:relative;z-index:46}
 #mpanel .ib{width:100%;height:46px;border-radius:12px;justify-content:flex-start;gap:12px;padding:0 12px;background:rgba(255,255,255,.03);border:1px solid #4d3b26;box-shadow:none;font:700 15px var(--serif);color:#F3E6C8}
 #mpanel .ib svg,#mpanel .ib .ic{width:20px!important;height:20px!important;flex:none;color:#F3DC8C}
 #mpanel .ib::after{content:attr(aria-label);flex:1;text-align:left}
@@ -1428,6 +1428,8 @@ html.L #zone.tight .zh span{display:none}html.L #zone.tight{padding:5px 10px!imp
 @keyframes cfP{50%{box-shadow:0 0 0 1.5px #8fd0ff,0 0 22px rgba(120,200,255,.75)}}
 
 #cfBadge{bottom:auto!important;transform:translate(-50%,-50%)!important;z-index:12;flex-direction:column;gap:2px!important;padding:6px 8px!important;border-radius:12px!important;text-align:center;line-height:1.1}#cfBadge i{font-size:17px!important}#cfBadge b{font-size:10px;letter-spacing:.1em!important}#cfBadge span{font-size:10.5px;white-space:normal}
+html body #setup:has(#pLobby:not(.hidden)) .hero{transform:scale(.6)!important;transform-origin:50% 0!important;margin:4px 0 -54px!important}
+#result #again{white-space:nowrap;letter-spacing:.06em!important;padding-left:10px!important;padding-right:10px!important}
 </style>
 </head>
 <body>
@@ -2970,7 +2972,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-175729';
+const BUILD='20261207-180447';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
