@@ -1525,7 +1525,7 @@ const COL={char:'#D9A93F',draw:'#5FA36E',prot:'#5E8FC4',atk:'#C8382A',rea:'#B848
 const M={};
 function def(name,type,pts,count,glyph,cat,text,x){M[name]=Object.assign({name,type,pts,count,glyph,cat,text},x||{})}
 def('Kral','char',100,1,'♚','char','Desteden 5 kart çek. 3 tur dokunulmaz ol. Bir rakibin dokunulmazlığını kaldır.');
-def('Kraliçe','char',90,1,'♛','char','Tüm rakipler ellerini sana gösterir. Aralarından istediğin 3 kartı al.',{atk:1});
+def('Kraliçe','char',90,1,'♛','char','Desteden 3 kart çek. 3 tur dokunulmaz ol. Bir rakibin dokunulmazlığını kaldır.');
 def('Vezir','char',70,2,'♜','char','Desteden 2 kart çek. Bir tur dokunulmaz ol.');
 def('Prens','char',80,1,'♝','char','Bir rakibin elindeki kartlara bak ve 2 kartını çal. Çaldığın kartların etkisini ikiye katla ve hemen oyna.',{atk:1});
 def('Prenses','char',80,1,'♕','char','Elindeki 2 kartın etkisini ikiye katla. O kartları hemen oyna. Asker ile 4 kartı ×4, Kombo ile 6 kartı ×6 oynatır.');
@@ -2208,6 +2208,8 @@ const TARG=new Set(['Casus','Hırsız','Kahin','Prens','Köylü','Tüccar','Olta
 const pending=(p,x)=>p.hand.includes(x);
 EFF['Kral']=async({p,m})=>{await draw(p,5*m);p.prot=(p.prot|0)+3*m;render();sfx('good');
 for(let k=0;k<m;k++){const cs=rivals(p).filter(q=>q.prot);if(!cs.length)break;const v=await choosePlayer(p,cs,XT(k,m,'Kral: kimin dokunulmazlığı kalksın?'),{ask:1});if(!v)break;v.prot=0;render();sfx('hit');await say(T(v,'Dokunulmazlığın kaldırıldı',`${v.name} dokunulmazlığını kaybetti`),900,isMe(v)?'bad':'')}};
+EFF['Kraliçe2']=async({p,m})=>{await draw(p,3*m);p.prot=(p.prot|0)+3*m;render();sfx('good');
+for(let k=0;k<m;k++){const cs=rivals(p).filter(q=>q.prot);if(!cs.length)break;const v=await choosePlayer(p,cs,XT(k,m,'Kraliçe: kimin dokunulmazlığı kalksın?'),{ask:1});if(!v)break;v.prot=0;render();sfx('hit');await say(T(v,'Dokunulmazlığın kaldırıldı',`${v.name} dokunulmazlığını kaybetti`),900,isMe(v)?'bad':'')}};
 EFF['Vezir']=async({p,m})=>{await draw(p,2*m);p.prot=(p.prot|0)+m;render()};
 EFF['Şövalye']=async({p,m})=>{p.prot=(p.prot|0)+m;render();sfx('shield');await draw(p,m)};
 EFF['Kalkan']=async({p,m})=>{p.prot=(p.prot|0)+m;render();sfx('shield');await say(T(p,`+${m} tur: toplam ${p.prot} tur korunuyorsun`,`${p.name} +${m} tur: toplam ${p.prot}`),700,'good')};
@@ -2263,6 +2265,7 @@ for(const q of rs)if(isMe(q))await showdown(p,q,'Kraliçe');
 const pool=[];rs.forEach(q=>q.hand.forEach(c=>pool.push(c)));const n=Math.min(3*m,pool.length);
 const got=await chooseCards(p,pool,n,{mode:'high',title:`Kraliçe: ${n} kart al`,sub:'Tüm rakiplerin ellerini gördün.'});
 for(const q of rs){const cs=got.filter(c=>q.hand.includes(c));if(cs.length){if(!isMe(q))hurt(q);await takeSay(p,q,cs)}}};
+EFF['Kraliçe']=EFF['Kraliçe2'];
 EFF['Darbe']=async({p})=>{const rs=rivals(p).filter(q=>!q.prot&&q.hand.length);if(!rs.length)return fizzle(p,'hedef yok');
 if(isLocal(p))await reveal('Darbe: rakiplerin elleri',rs.map(q=>({p:q})));
 let any=false;for(const q of rs){const cs=q.hand.filter(c=>c.name==='Kral'||c.name==='Kraliçe');if(cs.length){any=true;if(isMe(q))await showdown(p,q,'Darbe');else hurt(q);await takeSay(p,q,cs)}}
@@ -2372,7 +2375,7 @@ const mx=Math.max(0,...rv.map(total)),me0=total(p),od=handInfo(p).od?2:1;const l
 const stealAll=k=>{const a=[];tg.forEach(q=>a.push(...srt(q)));a.sort((x,y)=>y-x);return a.slice(0,k).reduce((x,y)=>x+y,0)};
 let g=0,h=0;// g: benim kazancım, h: rakibe verilen zarar
 switch(nm){
-case'Kral':g=5*D+12;break;case'Kraliçe':g=stealAll(3);h=g;break;case'Vezir':g=2*D+5;break;
+case'Kral':g=5*D+12;break;case'Kraliçe':g=3*D+12;break;case'Vezir':g=2*D+5;break;
 case'Prens':g=top(big,2)*1.2;h=top(big,2);break;case'Prenses':g=30;break;case'Şövalye':g=D+(late?10:5);break;
 case'Büyücü':g=rv.some(q=>q.prot)?6:-20;break;case'Kahin':g=top(big,2)*.45;h=g;break;case'Şifacı':g=-3*D*W;break;
 case'Asker':g=own.some(x=>M[x.name].type==='act'&&x.name!=='Hazine')?22:-5;break;
@@ -2905,7 +2908,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-165721';
+const BUILD='20261207-171424';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
