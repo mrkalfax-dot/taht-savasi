@@ -253,7 +253,7 @@ await fb('PUT',RP+'/p/'+UID,{name,sig:ui.sig,ts:{'.sv':'timestamp'},pub:k.pub,on
 async function shareLink(){const url=location.origin+location.pathname+'?oda='+CODE;const txt=(ui.name?ui.name+' seni':'Seni')+' Vampir Köylü gecesine çağırıyor. Linke dokun, adını yaz, köye gir:';
 try{if(navigator.share){await navigator.share({title:'Vampir Köylü',text:txt,url});return}}catch(e){return}try{await navigator.clipboard.writeText(txt+' '+url);toast('Davet linki kopyalandı')}catch(e){prompt('Davet linki',url)}}
 const renameVillage=act(async()=>{const cur=vName();const v=prompt('Köyün yeni adı (en fazla 22 harf):',cur);if(v==null)return;const n=v.trim().replace(/\s+/g,' ').slice(0,22);if(!n)throw E('Köy adı boş olamaz');room.info.name=n;schedule();await fb('PATCH',RP+'/info',{name:n});toast('Köyün adı: '+n)});
-const leaveRoom=act(async()=>{if(!confirm('Köyden ayrılmak istiyor musun?'))return;if(isHost()&&players().length>1&&!confirm('Ev sahibi sensin. Ayrılırsan oda kapanır. Emin misin?'))return;
+const leaveRoom=act(async()=>{if(!confirm('Köyden ayrılmak istiyor musun?'))return;if(isHost()&&players().length>1){const nx=bkTok();if(nx&&confirm('Ev sahibi sensin. Yöneticiliği '+nm(nx)+' devralsın mı? (Hayır dersen oda herkes için kapanır.)')){if(INFO().status==='play'&&HS){const pm=pmap();await fb('PUT',RP+'/ho',{from:UID,to:nx,g:HS.gid,hs:await enc(pm[nx].pub,HS)})}await fb('PATCH',RP+'/info',{host:nx,bk:null});await fb('DELETE',RP+'/p/'+UID);disconnect();CODE=null;RP=null;room=null;LS.del('vk_room');view=OWNER?'home':'gate';render();return}if(!confirm('Oda herkes için kapanacak. Emin misin?'))return}
 if(isHost())await fb('DELETE',RP);else await fb('DELETE',RP+'/p/'+UID);disconnect();CODE=null;RP=null;room=null;LS.del('vk_room');view=OWNER?'home':'gate';render()});
 
 /* ---------- ev sahibi: kurulum & başlatma ---------- */
@@ -273,8 +273,15 @@ room.s=s;room.info.status='play';room.info.gid=gid;speak('Roller dağıtıldı. 
 
 /* ---------- EV SAHİBİ MOTORU ---------- */
 let HS=null,hBusy=false,lastTick=0;const decA={},lastPriv={};
-async function saveHS(){const k=await keys();await fb('PUT',RP+'/hs',await enc(k.pub,HS))}
-async function loadHS(){if(HS&&HS.gid===(S()||{}).gid)return true;const raw=room&&room.hs;if(!raw)return false;const k=await keys();const v=await dec(k.pub,raw);if(v&&v.gid===(S()||{}).gid){HS=v;return true}return false}
+function bkTok(){const ps=players().filter(p=>p.tok!==INFO().host);const b=INFO().bk;if(b&&ps.some(p=>p.tok===b))return b;const s=S();const pool=s&&s.alive?ps.filter(p=>s.alive.includes(p.tok)):ps;return (pool[0]||ps[0]||{}).tok||null}
+async function saveHS(){const k=await keys();await fb('PUT',RP+'/hs',await enc(k.pub,HS));const b=bkTok();const pm=pmap();if(b&&pm[b]&&pm[b].pub){await fb('PUT',RP+'/bk',{from:UID,to:b,g:HS.gid,hs:await enc(pm[b].pub,HS)})}}
+async function adoptHS(){const s=S();for(const key of ['ho','bk']){const o=room&&room[key];if(!o||o.to!==UID||o.g!==(s||{}).gid)continue;const fp=room.p&&room.p[o.from]&&room.p[o.from].pub;if(!fp)continue;const v=await dec(fp,o.hs);if(v&&v.gid===s.gid){HS=v;for(const t in lastPriv)delete lastPriv[t];await saveHS();await fb('DELETE',RP+'/ho').catch(()=>{});await writePrivs(S(),true);lastTick=0;return true}}return false}
+const transferHost=act(async to=>{if(!isHost())return;if(!confirm(nm(to)+' yönetici olsun mu? Oyunu o yönetecek; sen normal oyuncu olarak devam edersin.'))return;const s=S();const pm=pmap();
+if(INFO().status==='play'&&s&&s.alive){if(!HS)throw E('Oyun bilgisi yüklenemedi, birkaç saniye sonra tekrar dene');if(!pm[to]||!pm[to].pub)throw E('Bu oyuncunun bağlantısı hazır değil');await fb('PUT',RP+'/ho',{from:UID,to,g:HS.gid,hs:await enc(pm[to].pub,HS)})}
+await fb('PATCH',RP+'/info',{host:to,bk:UID});HS=null;ui.menu=false;ui.xfer=false;toast(nm(to)+' artık yönetici')});
+const takeOver=act(async()=>{if(!hostOffline())return;if(!confirm('Ev sahibi bağlantıda değil. Yöneticiliği devralmak istiyor musun?'))return;const old=INFO().host;await fb('PATCH',RP+'/info',{host:UID,bk:old});toast('Artık yöneticisin')});
+const setBackup=act(async to=>{await fb('PATCH',RP+'/info',{bk:to});if(HS)await saveHS();toast('Yedek yönetici: '+nm(to))});
+async function loadHS(){if(HS&&HS.gid===(S()||{}).gid)return true;const raw=room&&room.hs;if(raw){const k=await keys();const v=await dec(k.pub,raw);if(v&&v.gid===(S()||{}).gid){HS=v;return true}}return adoptHS()}
 async function decActs(){const s=S();const a=(room&&room.a)||{};const pm=pmap();const out={};for(const t of s.alive){const raw=a[t];if(!raw||!pm[t]||!pm[t].pub)continue;if(!decA[t]||decA[t].raw!==raw)decA[t]={raw,v:await dec(pm[t].pub,raw)};const v=decA[t].v;if(v&&v.k===PK(s))out[t]=v}return out}
 function vampConsensus(s,acts){const cnt={};for(const t of s.alive){if(HS.roles[t]!=='vampir')continue;const a=acts[t];if(a&&a.t&&s.alive.includes(a.t)&&HS.roles[a.t]!=='vampir')cnt[a.t]=(cnt[a.t]||0)+1}
 const mx=Math.max(0,...Object.values(cnt));if(!mx)return {t:null,cnt};const top=Object.keys(cnt).filter(k=>cnt[k]===mx);return {t:top.length===1?top[0]:null,top,cnt}}
@@ -366,8 +373,9 @@ async function backToLobby(){await fb('PATCH',RP,{vo:null,vv:null,a:null,v:null,
 const rematch=act(backToLobby);
 
 /* ---------- çizim ---------- */
-function tick(){const el=document.querySelectorAll('[data-tm]');const l=left();el.forEach(e=>e.textContent=fmt(l));const hb=$('#hostWarn');if(hb){hb.style.display=hostOffline()?'block':'none'}}
-function hostOffline(){const p=room&&room.p&&room.p[INFO().host];if(!p||isHost())return false;return srvNow()-(+p.on||0)>35000}
+function tick(){const el=document.querySelectorAll('[data-tm]');const l=left();el.forEach(e=>e.textContent=fmt(l));const hb=$('#hostWarn');if(hb){hb.style.display=hostOffline()?'block':'none'}const tb=$('#takeBtn');if(tb)tb.style.display=canTake()?'inline-block':'none';const lw=$('#lobbyWarn');if(lw)lw.style.display=hostOffline()?'block':'none'}
+function hostOffline(){const p=room&&room.p&&room.p[INFO().host];if(isHost())return false;if(!p)return !!(room&&room.p&&room.p[UID]);return srvNow()-(+p.on||0)>35000}
+function canTake(){if(!hostOffline())return false;const p=room.p[INFO().host];if(p&&srvNow()-(+p.on||0)<60000)return false;if(INFO().status!=='play')return true;return bkTok()===UID&&room.bk&&room.bk.to===UID&&room.bk.g===(S()||{}).gid}
 const holdBind=()=>{document.querySelectorAll('[data-hold]').forEach(b=>{const on=e=>{e.preventDefault();ui.peek=true;showPeek()};const off=()=>{ui.peek=false;showPeek()};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault())})};
 function roleCardHTML(){if(!MY)return '<div class="mono mute">Rol yükleniyor…</div>';const R=ROLES[MY.role];
 let extra='';if(MY.role==='vampir'&&MY.allies&&MY.allies.length)extra=`<div class="row" style="margin-top:6px">${MY.allies.map(a=>ini(a)).join('')}<span class="small">Kan kardeşin: <b>${esc(nNames(MY.allies))}</b></span></div>`;else if(MY.role==='vampir')extra='<div class="small mute">Bu gece yalnızsın, tek vampir sensin.</div>';
@@ -392,12 +400,12 @@ else if(st==='lobby'){if(ui.setup&&isHost()){h=setupV();bc='light'}else h=lobbyV
 else if(!inGame())h=lateV(true);
 else{const s=S();if(s&&s.ph){const r=gameV(s);h=r[0];bc=r[1]}}}
 if(!h||h==='<div class="scr"></div>')h=stuckV();
-const cls=bc+((CODE&&INGAME()&&S()&&S().ph!=='roles'&&inGame())?' ctl':'');document.documentElement.className=bc;document.body.className=cls;try{VO.update();VO.feed()}catch(e){}const full=h+(ui.menu&&isHost()?menuV():'')+(ui.rules?rulesV():'');if(full===render.last){tick();showPeek();return}render.last=full;app.innerHTML=full;
+const cls=bc+((CODE&&INGAME()&&S()&&S().ph!=='roles'&&inGame())?' ctl':'');document.documentElement.className=bc;document.body.className=cls;try{VO.update();VO.feed()}catch(e){}const full=h+(ui.xfer&&isHost()?xferV():'')+(ui.menu&&isHost()?menuV():'')+(ui.rules?rulesV():'');if(full===render.last){tick();showPeek();return}render.last=full;app.innerHTML=full;
 if(fid){const e=document.getElementById(fid);if(e){e.focus();try{e.setSelectionRange(sel,sel)}catch(x){}}}
 const ch=$('.chat');if(ch)ch.scrollTop=ch.scrollHeight;holdBind();tick();showPeek()}
 /* olay yönlendirme */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;const s=S();
-if((a==='menuBg'||a==='rulesBg')){if(e.target===b){ui.menu=false;ui.rules=false;render()}return}
+if((a==='menuBg'||a==='rulesBg'||a==='xferBg')){if(e.target===b){ui.menu=false;ui.rules=false;ui.xfer=false;render.last=null;render()}return}
 switch(a){case 'sig':ui.sig=+v;LS.set('vk_sig',v);render();break;case 'create':createRoom();break;case 'join':joinRoom();break;case 'share':shareLink();break;case 'leave':leaveRoom();break;
 case 'setup':ui.setup=true;render();break;case 'setupBack':ui.setup=false;render();break;case 'start':startGame();break;
 case 'preset':{const c=CFG();c.preset=v;c.auto=true;c.roles=null;if(v==='hizli'){c.night=20;c.day=120;c.vote=30}else if(c.night===20&&c.day===120&&c.vote===30){c.night=30;c.day=180;c.vote=40}saveCfg(c);break}
@@ -413,11 +421,12 @@ case 'abstain':ui.sel='_';ui.selK=PK(s);sendVote('_');break;
 case 'verd':sendVote(v);break;
 case 'ready':ready();break;case 'mu':revealMu();break;case 'skip':skipPhase();break;
 case 'chat':sendChat();break;case 'menu':ui.menu=!ui.menu;render();break;case 'kick':kickInGame(v);break;case 'kickl':kickLobby(v);break;case 'endnow':endNow();break;
-case 'rematch':rematch();break;case 'mute':LS.set('vk_mute',LS.get('vk_mute')==='1'?'0':'1');render();break;case 'rules':ui.rules=!ui.rules;render();break;case 'rename':renameVillage();break;case 'vmsg':LS.set('vk_vmsg',LS.get('vk_vmsg')==='0'?'1':'0');render.last=null;render();break;case 'ownerlogin':{const c=prompt('Ev sahibi kodu:');if(c&&c.trim().toLocaleLowerCase('tr')==='kapı'){LS.set('vk_owner','1');location.replace(location.pathname+'?sahip=1')}else if(c!=null)toast('Kod yanlış')}break;case 'reset':LS.del('vk_room');disconnect();CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();break;case 'home':view=OWNER?'home':'gate';render();break}});
+case 'rematch':rematch();break;case 'mute':LS.set('vk_mute',LS.get('vk_mute')==='1'?'0':'1');render();break;case 'rules':ui.rules=!ui.rules;render();break;case 'rename':renameVillage();break;case 'take':takeOver();break;case 'xfer':ui.xfer=!ui.xfer;ui.menu=false;render.last=null;render();break;case 'xferTo':transferHost(v);break;case 'bk':setBackup(v);break;case 'vmsg':LS.set('vk_vmsg',LS.get('vk_vmsg')==='0'?'1':'0');render.last=null;render();break;case 'ownerlogin':{const c=prompt('Ev sahibi kodu:');if(c&&c.trim().toLocaleLowerCase('tr')==='kapı'){LS.set('vk_owner','1');location.replace(location.pathname+'?sahip=1')}else if(c!=null)toast('Kod yanlış')}break;case 'reset':LS.del('vk_room');disconnect();CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();break;case 'home':view=OWNER?'home':'gate';render();break}});
 ['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>{if(ui.peek){ui.peek=false;showPeek()}}));
 document.addEventListener('input',e=>{if(e.target.id==='nm')ui.name=e.target.value;if(e.target.id==='msg')ui.draft=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='msg'){e.preventDefault();sendChat()}if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();(CODE?joinRoom:createRoom)()}});
 /* resetler: aşama değişince seçim temizlenir */
+let lastHostSeen=null;setInterval(()=>{const h=INFO().host;if(lastHostSeen&&h&&h!==lastHostSeen){const s=S();if(ui.sent&&s&&ui.sent.k===PK(s)&&(s.ph==='night'||s.ph==='hunter')){const x=ui.sent;ui.sent=null;setTimeout(()=>sendAct(x.t,x.x),1500)}if(h===UID)toast('Artık bu köyün yöneticisisin')}lastHostSeen=h||lastHostSeen},700);
 let lastK='';setInterval(()=>{const s=S();const k=PK(s);if(k!==lastK){lastK=k;ui.sel=null;ui.witchSave=false;ui.witchPoison=null;ui.sent=null;if(s&&s.ph!=='end')schedule()}},300);
 
 /* ---------- ekranlar ---------- */
@@ -441,7 +450,7 @@ return `<div class="scr">${topBar('Lobi · oyuncular geliyor','<span style="colo
 <div class="box"><div class="mono mute">Bu oyunda</div><div style="font-size:15px;line-height:1.5">${ok?roleSummary(r).replace(/^(\d+ )?Vampir/,m=>'<b style="color:var(--red2)">'+m+'</b>'):'<span class="mute">'+(ps.length<2?'En az 2 kişi gerekli ('+ps.length+'/2)':'Rol sayısı oyuncu sayısına uymuyor ('+sumR(r)+'/'+ps.length+')')+'</span>'}</div>
 ${ps.length>=2&&ps.length<4?'<div class="small" style="color:var(--amber)">'+ps.length+' kişi: deneme oyunu. Gerçek oyun için 5–6 kişi önerilir.</div>':''}<div class="small mute">Ölünün rolü: ${{tam:'açıklanır',takim:'sadece takımı',gizli:'gizli'}[c.reveal]} · Eşitlikte: ${{kimse:'kimse ölmez',tur2:'2. tur',muhtar:'muhtar bozar'}[c.tie]} · ${c.mode==='masa'?'Masa modu (aynı oda)':'Uzak mod (sohbetli)'} · Gece ${c.night} sn · Gündüz ${fmt(c.day)}</div></div>
 <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${H?`<button class="btn" data-a="start" ${ok?'':'disabled'}>Geceyi başlat</button><button class="chip" data-a="setup" style="height:46px">Kurulumu düzenle</button>`:`<div class="box" style="align-items:center"><span class="pulse small">Ev sahibinin başlatması bekleniyor…</span></div>`}
-${talkInline()}<div class="row sp"><button class="chip" data-a="rules" style="border:0">Kurallar</button><button class="chip" data-a="vmsg" style="border:0">Sesli mesaj: ${LS.get('vk_vmsg')==='0'?'kapalı':'açık'}</button><button class="chip" data-a="leave" style="border:0;color:var(--mute)">${H?'Odayı kapat':'Ayrıl'}</button></div></div></div>`}
+${!H?`<div id="lobbyWarn" class="banner" style="display:none">Ev sahibi bağlantıda değil. <button id="takeBtn" data-a="take" style="display:none;border:0;background:var(--ink);color:var(--bone);font-weight:700;padding:4px 8px">Yönetici ol</button></div>`:''}${H&&ps.length>1?`<button class="chip" data-a="xfer" style="height:44px">Yöneticiliği devret</button>`:''}${talkInline()}<div class="row sp"><button class="chip" data-a="rules" style="border:0">Kurallar</button><button class="chip" data-a="vmsg" style="border:0">Sesli mesaj: ${LS.get('vk_vmsg')==='0'?'kapalı':'açık'}</button><button class="chip" data-a="leave" style="border:0;color:var(--mute)">${H?'Odayı kapat':'Ayrıl'}</button></div></div></div>`}
 function setupV(){const ps=players();const n=ps.length;const c=CFG();const r=rolesFor(c,n);const tot=sumR(r);const bal=balance(r);const pos=Math.max(4,Math.min(96,50+bal*3));
 const seg=(k,opts)=>`<span class="seg">${opts.map(([v,t])=>`<button data-a="cfg" data-v="${k}:${v}" class="${String(c[k])===String(v)?'on':''}">${t}</button>`).join('')}</span>`;
 return `<div class="scr light">${topBar(`<button data-a="setupBack" aria-label="Geri" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;padding:0">${svg(ICO.back,22)}</button>`,`${n} oyuncu · <b style="color:${tot===n?'inherit':'var(--red)'}">${tot} rol</b>`)}
@@ -462,9 +471,14 @@ ${tot!==n&&(!c.auto||n>=2)?`<div class="banner">Rol sayısı ${tot}, oyuncu ${n}
 <div class="krow"><span class="small">Doktor kendini korur</span>${seg('docSelf',[[true,'Evet'],[false,'Hayır']])}</div>
 <div class="krow"><span class="small">Sesli anlatıcı (masa)</span>${seg('narr',[[true,'Açık'],[false,'Kapalı']])}</div></div>
 <button class="btn ink" data-a="setupBack" style="margin-top:8px">Kaydet</button></div>`}
+function xferV(){const ps=players().filter(p=>p.tok!==UID);const now=srvNow();const bk=bkTok();return `<div class="sheet" data-a="xferBg"><div><div class="row sp"><h2 class="disp" style="font-size:30px">Yöneticiliği devret</h2><button class="chip" data-a="xfer">Kapat</button></div>
+<div class="small mute">Seçtiğin kişi oyunu yönetir: süreleri, gece sonuçlarını ve rövanşı o başlatır. Sen normal oyuncu olarak devam edersin. Oyun ortasında da devredebilirsin, kaldığı yerden sürer.</div>
+${ps.map(p=>{const off=now-p.on>30000;return `<div class="row sp" style="border-bottom:1px solid #C9BFB0;min-height:52px"><span class="row">${ini(p.tok)}<span><b>${esc(p.name)}</b><br><span class="small mute">${off?'bağlantı yok':'çevrimiçi'}${p.tok===bk?' · yedek':''}</span></span></span><button class="chip" data-a="xferTo" data-v="${p.tok}" ${off?'disabled':''} style="height:36px">Yönetici yap</button></div>`}).join('')}
+<div class="mono mute" style="margin-top:8px">Yedek yönetici</div><div class="small mute">Senin bağlantın 1 dakikadan uzun koparsa oyunu yedek devralabilir. Bunun için yedeğin telefonunda oyun bilgisi şifreli olarak saklanır.</div>
+<div class="row" style="flex-wrap:wrap;gap:6px">${ps.map(p=>`<button class="chip" data-a="bk" data-v="${p.tok}" style="height:36px;${p.tok===bk?'background:var(--ink);color:var(--bone)':''}">${esc(p.name)}</button>`).join('')}</div></div></div>`}
 function menuV(){const s=S();return `<div class="sheet" data-a="menuBg"><div><div class="row sp"><h2 class="disp" style="font-size:30px">Ev sahibi</h2><button class="chip" data-a="menu">Kapat</button></div>
 <div class="small mute">Oyunu sen yönetiyorsun: zamanlayıcılar ve gece sonuçları senin telefonunda hesaplanıyor. Uygulamayı kapatma; kapatırsan oyun sen dönene kadar bekler.</div>
-<button class="chip" data-a="mute" style="height:44px">Sesli anlatıcı: ${LS.get('vk_mute')==='1'?'kapalı':'açık'}</button>
+<button class="chip" data-a="xfer" style="height:44px">Yöneticiliği devret / yedek seç</button><button class="chip" data-a="mute" style="height:44px">Sesli anlatıcı: ${LS.get('vk_mute')==='1'?'kapalı':'açık'}</button>
 <div class="mono mute" style="margin-top:6px">Oyundan çıkar (bağlantısı kopan)</div>${s.alive.map(t=>`<div class="row sp" style="border-bottom:1px solid #C9BFB0;min-height:48px"><span class="row">${ini(t)}<b>${esc(nm(t))}</b>${t===UID?' <span class="small mute">(sen)</span>':''}</span>${t!==UID?`<button class="chip" data-a="kick" data-v="${t}" style="height:36px">Çıkar</button>`:''}</div>`).join('')}
 <button class="btn ink sm" data-a="endnow" style="margin-top:8px">Oyunu bitir, lobiye dön</button></div></div>`}
 function rulesV(){return `<div class="sheet" data-a="rulesBg"><div><div class="row sp"><h2 class="disp" style="font-size:30px">Nasıl oynanır?</h2><button class="chip" data-a="rules">Kapat</button></div>
@@ -477,7 +491,7 @@ ${RORDER.map(k=>`<div class="row" style="align-items:flex-start"><span class="ba
 
 function gameV(s){const ph=s.ph;const me=UID;const dead=!amAlive()&&ph!=='end';const c=CFG();
 const myBtn=(ph!=='roles'&&ph!=='end'&&MY)?`<button class="mybtn" data-hold="1">Rolüm · basılı tut</button>`:'';
-const warn=`<div id="hostWarn" class="banner" style="display:none">Ev sahibinin bağlantısı koptu. Oyun o dönene kadar bekliyor. <button data-a="reset" style="border:0;background:transparent;text-decoration:underline;font-weight:700;color:inherit;padding:0 0 0 4px">Çık</button></div>`;
+const warn=`<div id="hostWarn" class="banner" style="display:none">Ev sahibinin bağlantısı koptu. Oyun o dönene kadar bekliyor. <button id="takeBtn" data-a="take" style="display:none;border:0;background:var(--ink);color:var(--bone);font-weight:700;padding:4px 8px;margin-left:4px">Yöneticiliği devral</button> <button data-a="reset" style="border:0;background:transparent;text-decoration:underline;font-weight:700;color:inherit;padding:0 0 0 4px">Çık</button></div>`;
 const H=hostBar();
 if(ph==='roles'){const rd=(room.rd||{})[me]===PK(s);const cnt=Object.values(room.rd||{}).filter(x=>x===PK(s)).length;
 return [`<div class="scr" style="color:#fff">${warn}${topBar('Gizli · sadece sen','<span data-tm></span>')}<div class="rcard hid" data-hold="1" style="touch-action:none">${svg(ICO.finger,64)}<div class="disp" style="font-size:40px">Rolün<br>burada</div><div class="small mute" style="max-width:240px">Aşağıdaki düğmeye basılı tut. Bırakınca kapanır. Kimseye gösterme.</div></div>
