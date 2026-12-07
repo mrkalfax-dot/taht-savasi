@@ -1496,7 +1496,7 @@ def('Tüccar','char',20,9,'◈','char','Elindeki bir kartı seçtiğin rakibe ve
 def('Köylü','char',10,9,'✿','char','Elindeki bir kartı seçtiğin rakibe ver. O rakip sana 1 kart verir.',{atk:1});
 def('Tek Atış','act',0,4,'+1','draw','1 kart çek.');
 def('Çifte Şans','act',0,4,'+2','draw','2 kart çek.');
-def('Üçlü Kombo','act',0,3,'+3','draw','3 kart çek.');
+def('Takviye','act',0,3,'+3','draw','3 kart çek.');
 def('Kalkan','act',0,4,'▣','prot','Bir tur boyunca saldırılardan korun.');
 def('Engel','act',0,4,'⊘','atk','Seçtiğin rakip sırası ona gelene kadar kart çekemez, oynayamaz, diğer kartların avantajından yararlanamaz. Kombo/Asker ile katlanırsa o kadar sıra engelli kalır.',{atk:1});
 def('Harakiri','act',0,4,'➤','spe','Elindeki bir kartı at. Kart geçersiz olur.');
@@ -1554,7 +1554,7 @@ const ICON={
 'Tüccar':`<path d="M21 26 Q10 55 32 55 Q54 55 43 26 Z" ${FO}/><path d="M21 26 Q32 31 43 26"/><path d="M25 20 L21 11 H43 L39 20"/><circle cx="32" cy="42" r="6"/><path d="M32 39 V45"/>`,
 'Tek Atış':`<rect x="19" y="12" width="26" height="38" rx="3" ${FO}/><path d="M32 23 V39 M24 31 H40"/>`,
 'Çifte Şans':`<rect x="12" y="16" width="24" height="35" rx="3" transform="rotate(-10 24 33)"/><rect x="26" y="12" width="24" height="35" rx="3" transform="rotate(8 38 30)" ${FO}/><path d="M38 23 V37 M31 30 H45"/>`,
-'Üçlü Kombo':`<rect x="9" y="18" width="22" height="32" rx="3" transform="rotate(-16 20 34)"/><rect x="21" y="12" width="22" height="32" rx="3"/><rect x="33" y="18" width="22" height="32" rx="3" transform="rotate(16 44 34)" ${FO}/><path d="M32 22 V34 M26 28 H38"/>`,
+'Takviye':`<rect x="9" y="18" width="22" height="32" rx="3" transform="rotate(-16 20 34)"/><rect x="21" y="12" width="22" height="32" rx="3"/><rect x="33" y="18" width="22" height="32" rx="3" transform="rotate(16 44 34)" ${FO}/><path d="M32 22 V34 M26 28 H38"/>`,
 'Kalkan':`<path d="M32 6 L53 14 V31 C53 46 43 54 32 59 C21 54 11 46 11 31 V14 Z" ${FO}/><path d="M32 14 V51 M19 27 H45"/>`,
 'Engel':`<rect x="5" y="24" width="24" height="16" rx="8"/><rect x="35" y="24" width="24" height="16" rx="8"/><rect x="21" y="27" width="22" height="10" rx="5" ${FO}/>`,
 'Fedai':`<path d="M18 7 Q50 32 18 57"/><path d="M18 7 V57" stroke-width="1.6"/><path d="M7 32 H56"/><path d="M48 24 L57 32 L48 40" ${F}/><path d="M7 32 l-3 -5 M7 32 l-3 5 M11 32 l-3 -5 M11 32 l-3 5"/>`,
@@ -2145,7 +2145,7 @@ EFF['Şövalye']=async({p,m})=>{p.prot=(p.prot|0)+m;render();sfx('shield');await
 EFF['Kalkan']=async({p,m})=>{p.prot=(p.prot|0)+m;render();sfx('shield');await say(T(p,`+${m} tur: toplam ${p.prot} tur korunuyorsun`,`${p.name} +${m} tur: toplam ${p.prot}`),700,'good')};
 EFF['Tek Atış']=async({p,m})=>{await draw(p,m)};
 EFF['Çifte Şans']=async({p,m})=>{await draw(p,2*m)};
-EFF['Üçlü Kombo']=async({p,m})=>{await draw(p,3*m)};
+EFF['Takviye']=async({p,m})=>{await draw(p,3*m)};
 EFF['Harakiri']=async({p,m})=>{if(!p.hand.length)return fizzle(p,'atacak kart yok');await discardN(p,m,null,{title:'Harakiri: atacağın kartı seç'})};
 EFF['Hazine']=async()=>{};
 EFF['Fedai']=async({p})=>{await say('Ayna hazır',500)};
@@ -2285,13 +2285,13 @@ const dif=p=>p.diff||CFG.diff;
 function aiScore(p,c){const m=M[c.name];const noise={easy:4.5,normal:1.3,hard:.15}[dif(p)];
 const tg=rivals(p).filter(q=>!q.prot);let s;
 if(m.type==='char'){s=(EVC[c.name]||1)-m.pts*.09;if(c.name==='Büyücü'&&!rivals(p).some(q=>q.prot))s-=4}
-else{s=({'Tek Atış':2.2,'Çifte Şans':3,'Üçlü Kombo':3.6,'Bolluk':3.4,'Ganimet':2.6,'Kalkan':2.2,'Ateşkes':1.4,'İttifak':1.2,'İsyan':1.4,'Salgın':1.4,'Olta':.9,'Şans':3.4,'Zehir':3,'İhanet':4,'Savaş':3.2,'Engel':1.8,'Kana Susamış':3,'Deprem':1.2,'Kıtlık':3.2,'Kaos':1.4,'Büyü':3,'İntikam':1.5,'Harakiri':-.5,'Fedai':-3,'Ödül':2.8,'Kombo':3,'Darbe':1.6,'Arınma':1,'Yardım':-4,'Yer Değiştir':.4,'El Değiştir':0})[c.name]??1;
+else{s=({'Tek Atış':2.2,'Çifte Şans':3,'Takviye':3.6,'Bolluk':3.4,'Ganimet':2.6,'Kalkan':2.2,'Ateşkes':1.4,'İttifak':1.2,'İsyan':1.4,'Salgın':1.4,'Olta':.9,'Şans':3.4,'Zehir':3,'İhanet':4,'Savaş':3.2,'Engel':1.8,'Kana Susamış':3,'Deprem':1.2,'Kıtlık':3.2,'Kaos':1.4,'Büyü':3,'İntikam':1.5,'Harakiri':-.5,'Fedai':-3,'Ödül':2.8,'Kombo':3,'Darbe':1.6,'Arınma':1,'Yardım':-4,'Yer Değiştir':.4,'El Değiştir':0})[c.name]??1;
 if(c.name==='Harakiri'&&p.hand.some(x=>x.blocked))s+=3;
 if(c.name==='Yardım'&&G.players.some(q=>q.noDraw&&q!==p&&!q.out))s+=4;
 if(c.name==='El Değiştir'){const mx=Math.max(0,...tg.map(total));s=Math.max(-2,Math.min(4,(mx-total(p))/25))}
 if(c.name==='Arınma')s+=tg.reduce((a,q)=>a+q.hand.filter(x=>M[x.name].type==='act').length,0)/4}
 if(M[c.name].atk&&!tg.length&&c.name!=='Yer Değiştir')s-=5;
-if(['Tek Atış','Çifte Şans','Üçlü Kombo','Bolluk','Ganimet'].includes(c.name)&&p.hand.length>=12)s-=2;
+if(['Tek Atış','Çifte Şans','Takviye','Bolluk','Ganimet'].includes(c.name)&&p.hand.length>=12)s-=2;
 {const d=dif(p);return evHard(p,c)/10+(d==='easy'&&m.type==='char'?m.pts*.05:0)+R()*({easy:6,normal:2.6,hard:.15}[d])}
 return s+R()*noise}
 
@@ -2310,7 +2310,7 @@ case'Asker':g=own.some(x=>M[x.name].type==='act'&&x.name!=='Hazine')?22:-5;break
 case'Casus':g=top(big,1);h=g;break;case'Hırsız':{const q=tg.slice().sort((a,b)=>avg(b)-avg(a))[0];g=2*avg(q);h=g;break}
 case'Tüccar':{const q=tg.slice().sort((a,b)=>avg(b)-avg(a))[0];g=q?2*avg(q)-worst:0;break}
 case'Köylü':{const q=tg.slice().sort((a,b)=>avg(b)-avg(a))[0];g=q?avg(q)-worst:0;break}
-case'Tek Atış':g=D;break;case'Çifte Şans':g=2*D;break;case'Üçlü Kombo':g=3*D;break;case'Ganimet':g=D+12;break;
+case'Tek Atış':g=D;break;case'Çifte Şans':g=2*D;break;case'Takviye':g=3*D;break;case'Ganimet':g=D+12;break;
 case'Bolluk':g=4*D-2*D*rv.length*W;break;case'Kalkan':g=late?14:8;break;case'Engel':g=tg.length?16:0;break;
 case'Harakiri':g=own.some(x=>x.blocked)?5:-worst;break;case'Olta':g=3;break;case'İttifak':g=12;break;
 case'Kana Susamış':h=tg.reduce((a,q)=>a+2*avg(q),0);break;case'Zehir':h=top(lead,1);break;
@@ -2801,7 +2801,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-141804';
+const BUILD='20261207-142335';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
