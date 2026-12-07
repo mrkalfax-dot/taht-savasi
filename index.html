@@ -1504,7 +1504,7 @@ def('Olta','act',0,2,'⚓','draw','Bir rakip seç, elindeki kartları gör.',{at
 def('İttifak','act',0,2,'⇄','prot','Bir oyuncu seç: iki tur boyunca ikiniz de saldırılardan korunursunuz.');
 def('Hazine','act',0,1,'◆','spe','Oynanmaz. Oyun sonunda elindeyse kazandığın puanlar iki katına çıkar.');
 def('Kana Susamış','act',0,1,'☠','atk','Sen hariç herkes elinden 2 kart atar.',{atk:1});
-def('Büyü','act',0,2,'✧','spe','Elindeki iki kartın etkisini birleştirerek kullan. Asker/Kombo seçersen çarpanları zincirlenir; seçtiklerin başka kartları da oynatabilir.');
+def('Büyü','act',0,2,'✧','spe','Elindeki iki kartın etkisini birleştirerek kullan (Asker ile 4, Kombo ile 6 kart). Asker/Kombo seçersen çarpanları zincirlenir; seçtiklerin başka kartları da oynatabilir.');
 def('İntikam','act',0,1,'↺','rea','Bir rakibin son oynadığı kartın etkisini istediğin oyuncuya karşı oyna. Kendi lehine de kullanabilirsin. Dokunulmazlığı olana uygulanamaz.');
 def('Zehir','act',0,1,'☣','atk','Seçtiğin rakip, elindeki puanlı bir kartını atar. Atılan kart etkisiz olur.',{atk:1});
 def('Deprem','act',0,1,'≋','atk','Sen dahil herkes 2 kartını atar.',{atk:1});
@@ -2163,7 +2163,7 @@ async function chainPlay(p,m,f){if(!await pickPlay(p,m*f,true))return fizzle(p)}
 EFF['Asker']=async({p,m})=>chainPlay(p,m,2);
 EFF['Kombo']=async({p,m})=>chainPlay(p,m,3);
 EFF['Prenses']=async({p,m})=>{if(!await pickPlay(p,2*m,false))return fizzle(p);await pickPlay(p,2*m,false)};
-EFF['Büyü']=async({p,m})=>{if(!await pickPlay(p,m,false))return fizzle(p);await pickPlay(p,m,false)};
+EFF['Büyü']=async({p,m})=>{const n=2*m;if(!await pickPlay(p,1,false))return fizzle(p);for(let k=1;k<n;k++){if(!await pickPlay(p,1,false))break}};
 EFF['Casus']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'Casus: kimin eline bakacaksın?',{unprot:1,forced,ask:1});if(!v)return fizzle(p,'hedef yok');
 await hit(p,v,true,'Casus',async()=>{const c=await chooseCards(p,v.hand,m,{mode:'high',title:`${v.name} elinden ${m} kart çal`,sub:'Elini gördün, birini seç.'});await takeSay(p,v,c)})};
 EFF['Hırsız']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'Hırsız: kimden çalacaksın?',{unprot:1,forced,ask:1,mode:'hand'});if(!v)return fizzle(p,'hedef yok');
@@ -2183,7 +2183,7 @@ await hit(p,v,true,'Prens',async()=>{const c=await chooseCards(p,v.hand,Math.min
 for(const x of c){if(pending(p,x)&&eligibleInner(p,x,true))await playCard(p,x,multFor(x,2*m),true)}})};
 EFF['Büyücü']=async({p,m,forced})=>{for(let k=0;k<(forced?1:m);k++){const cs=rivals(p).filter(q=>q.prot);if(!cs.length){if(!k)return fizzle(p,'dokunulmaz rakip yok');break}const v=await choosePlayer(p,cs,XT(k,m,'Büyücü: kimin dokunulmazlığı kalksın?'),{forced,ask:1});if(!v){if(!k)return fizzle(p);break}
 v.prot=0;render();sfx('hit');await say(T(v,'Dokunulmazlığın kaldırıldı',`${v.name} dokunulmazlığını kaybetti`),900,isMe(v)?'bad':'')}};
-EFF['Şifacı']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'Şifacı: kim 3 kart çeksin?',{forced,ask:1,mode:'low'});if(!v)return fizzle(p,'hedef yok');await say(T(v,'Desteden 3 kart çekiyorsun',`${v.name} desteden 3 kart çekiyor`),600);await draw(v,3*m)};
+EFF['Şifacı']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),`Şifacı: kim ${3*m} kart çeksin?`,{forced,ask:1,mode:'low'});if(!v)return fizzle(p,'hedef yok');await say(T(v,`Desteden ${3*m} kart çekiyorsun`,`${v.name} desteden ${3*m} kart çekiyor`),600);await draw(v,3*m)};
 EFF['Kahin']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'Kahin: kimin elini tahmin edeceksin?',{unprot:1,forced,ask:1});if(!v)return fizzle(p,'hedef yok');
 await hit(p,v,true,'Kahin',async()=>{const name=(await decide(p,()=>pickName('Hangi kart elinde?').then(n=>({k:'n',n})),()=>{const pool=[];for(const n of NAMES)for(let i=0;i<M[n].count;i++)pool.push(n);return{k:'n',n:pool[R()*pool.length|0]}},()=>({k:'n',n:null}),'Kahin: hedefin elindeki kartı tahmin ediyor')).n;
 if(!name){await say(T(p,'Süre doldu — tahmin yapılmadı',`${p.name}: süre doldu, tahmin yok`),900);return}
@@ -2226,11 +2226,11 @@ const gc=d.querySelector('.gcard'),gr=d.querySelector('.gres');gc.classList.add(
 gr.className='gres '+(ok?'yes':'no');gr.textContent=ok?'PUANLI ✓':'GEÇ ✗';sfx(ok?'good':'tap');
 await sleep((ok?1100:650)*Math.max(.6,CFG.speed));d.className='';d.innerHTML='';if(G!==g0)throw new Error('abort')}
 EFF['Ganimet']=async({p,m})=>{for(let k=0;k<m;k++){while(G.deck.length&&!p.noDraw){const c=G.deck[G.deck.length-1];const isC=M[c.name].type==='char';await ganimetShow(p,c,isC);await draw(p,1);if(isC)break}}};
-EFF['Kana Susamış']=async({p,m})=>{for(const q of rivals(p))await hit(p,q,false,'Kana Susamış',()=>discardN(q,2*m,null,{title:'Kana Susamış: 2 kart at'}))};
-EFF['Ödül']=async({p,m})=>{for(const q of rivals(p))await hit(p,q,false,'Ödül',()=>discardN(q,m,null,{title:'Ödül: 1 kart feda et'}));await draw(p,3*m)};
-EFF['Deprem']=async({p,m})=>{await discardN(p,2*m,null,{title:'Deprem: 2 kart at'});for(const q of rivals(p))await hit(p,q,false,'Deprem',()=>discardN(q,2*m,null,{title:'Deprem: 2 kart at'}))};
-EFF['Salgın']=async({p,m})=>{await discardN(p,m,null,{title:'Salgın: 1 kart at'});await draw(p,m);for(const q of rivals(p))await hit(p,q,false,'Salgın',async()=>{await discardN(q,m,null,{title:'Salgın: 1 kart at'});await draw(q,m)})};
-EFF['Kıtlık']=async({p,m})=>{for(const q of rivals(p))await hit(p,q,false,'Kıtlık',()=>discardN(q,3*m,null,{title:'Kıtlık: 3 kart at'}))};
+EFF['Kana Susamış']=async({p,m})=>{for(const q of rivals(p))await hit(p,q,false,'Kana Susamış',()=>discardN(q,2*m,null,{title:`Kana Susamış: ${2*m} kart at`}))};
+EFF['Ödül']=async({p,m})=>{for(const q of rivals(p))await hit(p,q,false,'Ödül',()=>discardN(q,m,null,{title:`Ödül: ${m} kart feda et`}));await draw(p,3*m)};
+EFF['Deprem']=async({p,m})=>{await discardN(p,2*m,null,{title:`Deprem: ${2*m} kart at`});for(const q of rivals(p))await hit(p,q,false,'Deprem',()=>discardN(q,2*m,null,{title:`Deprem: ${2*m} kart at`}))};
+EFF['Salgın']=async({p,m})=>{await discardN(p,m,null,{title:`Salgın: ${m} kart at`});await draw(p,m);for(const q of rivals(p))await hit(p,q,false,'Salgın',async()=>{await discardN(q,m,null,{title:`Salgın: ${m} kart at`});await draw(q,m)})};
+EFF['Kıtlık']=async({p,m})=>{for(const q of rivals(p))await hit(p,q,false,'Kıtlık',()=>discardN(q,3*m,null,{title:`Kıtlık: ${3*m} kart at`}))};
 EFF['Arınma']=async({p})=>{const act=q=>discardCards(q,q.hand.filter(c=>M[c.name].type==='act'));for(const q of rivals(p))await hit(p,q,false,'Arınma',()=>act(q))};
 EFF['Savaş']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'Savaş: kimin elini göreceksin?',{unprot:1,forced,ask:1,mode:'hand'});if(!v)return fizzle(p,'hedef yok');
 await hit(p,v,true,'Savaş',async()=>{const [c]=await chooseCards(p,v.hand,1,{mode:'high',title:`${v.name} elinden bir kart çal`,sub:'O kartı hemen bir rakibe uygularsın.'});if(!c)return;await takeSay(p,v,[c]);
@@ -2801,7 +2801,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-121521';
+const BUILD='20261207-141242';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
