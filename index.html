@@ -271,7 +271,8 @@ background:radial-gradient(ellipse 80% 70% at 50% 50%,#3d2715 0%,#2a1a0d 55%,#17
 .res .crestW{width:96px;height:96px;margin:0 auto;filter:drop-shadow(0 0 20px rgba(255,190,70,.5))}
 .res .win{font-size:30px;font-weight:800;text-align:center;letter-spacing:.06em;background:linear-gradient(180deg,#fff2c2,#d9b45a 60%,#8f6a1f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .res .lose{background:linear-gradient(180deg,#e8d5c0,#9a7d63);-webkit-background-clip:text;background-clip:text}
-#mChip{margin-left:10px;font:800 10.5px Inter,system-ui;letter-spacing:.1em;color:#2a1806;background:linear-gradient(180deg,#f6dd8e,#c9982f);border:1px solid #fff0b3;border-radius:10px;padding:3px 9px;vertical-align:2px;box-shadow:0 0 10px rgba(243,220,140,.35);pointer-events:auto}
+#mChip{margin:0 auto 0 8px;flex:none;font:800 9.5px Inter,system-ui;letter-spacing:.08em;color:#2a1806;background:linear-gradient(180deg,#f6dd8e,#c9982f);border:1px solid #fff0b3;border-radius:8px;padding:2px 7px;line-height:1.3;box-shadow:0 0 8px rgba(243,220,140,.3);pointer-events:auto}
+header:has(#mChip:not(.hidden)) #htitle{flex:0 1 auto!important}
 .mt{display:flex;flex-direction:column;gap:5px;margin:4px 0 8px}
 .mt .mh,.mt .mr{display:flex;align-items:center;gap:3px;padding:8px 8px;border-radius:12px;font-weight:800}
 .mt .mh{font-size:11px;color:var(--mut);letter-spacing:.06em;padding:0 8px;border:1px solid transparent}
@@ -1607,7 +1608,7 @@ const CATN={char:'KARAKTER',draw:'KART ÇEKME',prot:'KORUMA',atk:'SALDIRI',rea:'
 const HOUSES=[{n:'Ejderha',c:'#8E2A22',c2:'#4a120d'},{n:'Dinozor',c:'#2D5A8C',c2:'#142a45'},{n:'Goril',c:'#3E6B3A',c2:'#1c351a'},{n:'Maymun',c:'#6A3A85',c2:'#341b44'},{n:'Kartal',c:'#9A5A1E',c2:'#4d2b0c'},{n:'Aslan',c:'#B08A1E',c2:'#5a440a'},{n:'Kurt',c:'#4E5A66',c2:'#232a31'},{n:'Ayı',c:'#7A4A2A',c2:'#3b2211'},{n:'Şahin',c:'#1F7A78',c2:'#0d3a39'},{n:'Kaplan',c:'#C0601A',c2:'#5e2c08'}];
 const AINAMES=HOUSES.map(h=>h.n);
 let MATCH={total:1,n:1,hist:[]};
-function mChipUpd(){const b=document.getElementById('mChip');if(!b)return;const on=!!(G&&MATCH&&MATCH.total>1);b.classList.toggle('hidden',!on);if(on){const t=`EL ${MATCH.n}/${MATCH.total} · SKOR ▸`;if(b.textContent!==t)b.textContent=t}}
+function mChipUpd(){const b=document.getElementById('mChip');if(!b)return;const on=!!(G&&MATCH&&MATCH.total>1);b.classList.toggle('hidden',!on);if(on){const t=`SKOR ${MATCH.n}/${MATCH.total}`;if(b.textContent!==t)b.textContent=t}}
 function matchBoard(){if(!G||!MATCH||MATCH.total<=1)return;const cols=MATCH.total,cur=MATCH.n-1;
 const rows=G.players.map(p=>{const per=Array.from({length:cols},(_,k)=>{if(k<cur){const h=MATCH.hist[k]||[];const x=h.find(y=>y.n===p.name);return x?x.t:null}if(k===cur){try{return handInfo(p).total}catch(e){return null}}return null});const sum=per.slice(0,cur).reduce((a,b)=>a+(b||0),0);return{p,per,sum}});
 rows.sort((a,b)=>b.sum-a.sum);
@@ -2968,7 +2969,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-172639';
+const BUILD='20261207-172825';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
