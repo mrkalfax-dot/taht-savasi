@@ -1458,7 +1458,7 @@ html.L #zone.tight .zh span{display:none}html.L #zone.tight{padding:5px 10px!imp
 <div class="err" id="onErr"></div>
 <button class="btn ghost back1">← Geri</button>
 </div>
-<div id="pGate" class="panel hidden"><div class="sub2" id="gateTxt" style="font-size:16px;line-height:1.5;max-width:300px;text-align:center">Bu oyuna sadece davet linkiyle girilir.</div><div id="gateSoloBox" style="margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:8px;width:230px"><div style="display:flex;align-items:center;gap:8px;width:100%;opacity:.55;font-size:11px;letter-spacing:.14em"><span style="flex:1;height:1px;background:#8a6a2c"></span>VEYA<span style="flex:1;height:1px;background:#8a6a2c"></span></div><button class="btn" id="gateSolo" style="width:230px;padding:12px">YAPAY ZEKÂYLA OYNA</button></div></div>
+<div id="pGate" class="panel hidden"><div class="sub2" id="gateTxt" style="font-size:16px;line-height:1.5;max-width:300px;text-align:center">Bu oyuna sadece davet linkiyle girilir.</div><div id="gateSoloBox" style="margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(230px,100%)"><div style="display:flex;align-items:center;gap:8px;width:100%;opacity:.55;font-size:11px;letter-spacing:.14em"><span style="flex:1;height:1px;background:#8a6a2c"></span>VEYA<span style="flex:1;height:1px;background:#8a6a2c"></span></div><button class="btn" id="gateSolo" style="width:100%;padding:12px 6px;white-space:nowrap;font-size:15px;letter-spacing:.06em">YAPAY ZEKÂYLA OYNA</button></div></div>
 <div id="pLobby" class="panel hidden">
 <div id="lbLeft">
 <div class="lab">ODA</div>
@@ -2970,7 +2970,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-173125';
+const BUILD='20261207-175729';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
