@@ -2098,14 +2098,14 @@ if(NET.gone&&NET.gone[seat]&&!NET._ungone){NET._ungone=1;api('gone',{code:NET.co
 let wdIv=0;const wd=new Promise(res=>{let miss=0,rl=0;wdIv=setInterval(()=>{if(G!==g0){clearInterval(wdIv);return}const vis=G.pick||G.targeting||G.waitRes||G.chain||G.chainRes||G.humanTurn||document.querySelector('#modal.open,#explain.on,#duel.on');if(vis){miss=0;return}if(++miss>=2&&rl<3){miss=0;rl++;try{console.warn('decide watchdog: UI kayboldu, yeniden açılıyor');localFn().then(res)}catch(e){}}},800)});
 const d=await Promise.race([Date.now()>=until?Promise.resolve({__t:1}):localFn(),wd,NET.wait(seat,n).then(x=>({__q:x})),tp]);clearInterval(wdIv);clearTimeout(tmo);timerHide();if(G!==g0)throw new Error('abort');
 if(d.__q){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(d.__q)}
-if(d.__t){try{await NET.sync()}catch(e){}if(G!==g0)throw new Error('abort');const q3=NET.peek(seat,n);if(q3){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(q3)}
+if(d.__t){try{await Promise.race([NET.sync(),new Promise(r=>setTimeout(r,500))])}catch(e){}if(G!==g0)throw new Error('abort');const q3=NET.peek(seat,n);if(q3){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(q3)}
 closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;G.sel=null;hideTip&&hideTip();
 const a=tdf();toast(a.k==='c'?'Süren doldu, kartlar rastgele seçildi':'Süren doldu, pas geçtin');render();p.ni=n+1;NET.post(seat,n,a);return a}
 const q2=NET.peek(seat,n);if(q2)return take(q2);
 p.ni=n+1;NET.post(seat,n,d);return d}
 G.thinking=p;G.waitSince=Date.now();timerShow(p,until);{const tl=lbl&&/[:?]|kart (at|ver|al|çal|seç)|feda/.test(lbl);if(lbl)lbl=lbl.replace(/vereceğin/g,'vereceği').replace(/atacağın/g,'atacağı').replace(/bakacaksın/g,'bakacak').replace(/çalacaksın/g,'çalacak').replace(/değiştireceksin/g,'değiştirecek').replace(/Doğru bildin!/g,'Doğru bildi!').replace(/ seç$/,' seçiyor').replace(/ at$/,' atıyor').replace(/ ver$/,' veriyor').replace(/ al$/,' alıyor').replace(/ çal$/,' çalıyor').replace(/feda et$/,'feda ediyor').replace(/kartını/g,'kartını');narrHTML(tl?`<b>${esc(p.name)}</b> seçim yapıyor…<small>${lbl}</small>`:`<b>${esc(p.name)}</b> ${lbl||'hamle yapıyor'}…<small>${G.cur===p?'Sıra onda':'Onun kararı bekleniyor'}</small>`)}renderOpps();
 let apT=0;const arm=()=>{if(G.meIdx<0)return;const hs=G.players.filter(x=>!x.ai&&!isMe(x)&&x!==p&&!NET.gone[idxOf(x)]).map(idxOf);const mine=idxOf(me());const rank=hs.filter(i=>i<mine).length;
-const t0=Date.now();let synced=false;NET.miss=NET.miss||{};const due=()=>{if(NET.gone[seat])return t0+600+rank*1500;const lv=NET.lv[seat];if(lv&&lv.n===n&&lv.r===((NET.room&&NET.room.round)||0)){NET.miss[seat]=0;if(!synced){synced=true;if(G.thinking===p)timerShow(p,lv.at+lv.rem)}return lv.at+lv.rem+9000+rank*6000}if((NET.miss[seat]|0)>=2)return t0+4000+rank*1500;return t0+turnMs()+20000+rank*8000};
+const t0=Date.now();let synced=false;NET.miss=NET.miss||{};const due=()=>{if(NET.gone[seat])return t0+600+rank*1500;const lv=NET.lv[seat];if(lv&&lv.n===n&&lv.r===((NET.room&&NET.room.round)||0)){NET.miss[seat]=0;if(!synced){synced=true;if(G.thinking===p)timerShow(p,lv.at+lv.rem)}return lv.at+lv.rem+2500+rank*1500}if((NET.miss[seat]|0)>=2)return t0+4000+rank*1500;return t0+turnMs()+20000+rank*8000};
 const chk=()=>{if(G!==g0||NET.peek(seat,n))return;if(Date.now()<due()){apT=setTimeout(chk,1000);return}fire()};const fire=async()=>{if(G!==g0||NET.peek(seat,n))return;{const lv=NET.lv[seat];if(!(lv&&lv.n===n))NET.miss[seat]=(NET.miss[seat]|0)+1}try{await NET.sync()}catch(e){}if(G!==g0||NET.peek(seat,n))return;try{await api('move',{code:NET.code,token:NET.token,n,forSeat:seat,data:tdf()});NET.sync()}catch(e){}};apT=setTimeout(chk,1000)};arm();
 const d=await NET.wait(seat,n);clearTimeout(apT);if(G!==g0)throw new Error('abort');
 G.thinking=null;G.waitSince=0;timerHide();NET.hideTake();renderOpps();return take(d)}
@@ -2569,9 +2569,9 @@ async function tableSet(code,name){let tid=LS.get('ts_table');
 if(!tid){tid=newId();const r=await fetch(FB+'/keys/'+tid+'.json',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(OWNER)});if(!r.ok)return;LS.set('ts_table',tid);
 await fb('PUT','/rooms/'+tid+'/info',{status:'table',host:UID,hname:name,cur:code,t:TS})}else await fb('PATCH','/rooms/'+tid+'/info',{cur:code,hname:name,host:UID,t:TS})}
 async function setKod(kod,name){kod=normKod(kod);if(kod.length<3)throw E('Kod en az 3 karakter olmalı',400);const tid=kodTid(kod);
-const r=await fetch(FB+'/keys/'+tid+'.json',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(OWNER)});if(!r.ok)throw E('Kod kaydedilemedi',r.status);
+let kok=false;try{const r=await fetch(FB+'/keys/'+tid+'.json',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(OWNER)});kok=r.ok}catch(e){}
 let cur='';try{const old=LS.get('ts_table');if(old){const oi=await fb('GET','/rooms/'+old+'/info');cur=(oi&&oi.cur)||''}}catch(e){}
-await fb('PUT','/rooms/'+tid+'/info',{status:'table',host:UID,hname:name,cur,kod,t:TS});LS.set('ts_table',tid);LS.set('ts_kod',kod);return kod}
+try{await fb('PUT','/rooms/'+tid+'/info',{status:'table',host:UID,hname:name,cur,kod,t:TS})}catch(e){if(kok)throw E('Kod kaydedilemedi, tekrar dene',500);throw E('Bu kod başkasına ait, başka bir kod dene',403)}LS.set('ts_table',tid);LS.set('ts_kod',kod);return kod}
 function gateKod(msg){if(OWNER)return;if(LK_BAD){lkBlock();return}{const sb=$('#gateSoloBox');if(sb)sb.style.display='flex'}const g=$('#gateTxt');if(!g)return;_mf++;const nm=(LS.get('ts_name')||'').trim();
 g.innerHTML=`<div style="font:700 20px var(--serif);color:#f3d27a;margin-bottom:12px;letter-spacing:.04em">Oda Kodunu Giriniz</div>
 <div style="display:flex;flex-direction:column;gap:9px;align-items:center"><input id="gkKod" maxlength="16" placeholder="ODA KODU" autocomplete="off" autocapitalize="characters" value="${esc(LS.get('ts_kod')||'')}" style="width:230px;padding:12px;border-radius:12px;border:1px solid #c9a24a;background:#120a04;color:#ffd866;font:800 20px Inter,system-ui;letter-spacing:.14em;text-align:center;text-transform:uppercase">
@@ -2801,7 +2801,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261206-233742';
+const BUILD='20261207-121521';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
