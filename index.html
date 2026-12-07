@@ -2231,7 +2231,8 @@ if(FXON())await arrow(src,v,v.prot?'#7FA3C9':'#E0442F');
 if(v.prot){sfx('shield');await say(T(v,`Korunuyorsun — ${cname} etkisiz`,`${v.name} korunuyor — ${cname} etkisiz`),900,'good');return true}
 if(isMe(v)){hurt(v);sfx('hit')}
 const mir=single&&!G.ceasefire?v.hand.find(c=>c.name==='Fedai'&&!c.blocked):null;
-if(mir){const d=await decide(v,()=>ask(`${esc(src.name)} sana ${cname} oynadı!`,'Elindeki Fedai (Ayna) saldırıyı saldırana geri yansıtır.',[{label:'Fedai ile yansıt',good:1},{label:'Yansıtma'}]).then(i=>({k:'r',i})),()=>({k:'r',i:R()<({easy:.4,normal:.8,hard:1}[CFG.diff])?0:1}),()=>({k:'r',i:1}),`${esc(src.name)}'in ${cname} saldırısını Fedai ile yansıtıp yansıtmayacağına karar veriyor`);
+if(!mir&&single&&!G.ceasefire&&NET.on&&!v.ai&&!v.gone&&!isMe(v)&&!CFG.fast){G.thinking=v;renderOpps();narrHTML(`<b>${esc(v.name)}</b> saldırıyı karşılıyor…<small>Onun kararı bekleniyor</small>`);await new Promise(r=>setTimeout(r,1300+Math.random()*1700));if(G.thinking===v)G.thinking=null;renderOpps()}
+if(mir){const d=await decide(v,()=>ask(`${esc(src.name)} sana ${cname} oynadı!`,'Elindeki Fedai (Ayna) saldırıyı saldırana geri yansıtır.',[{label:'Fedai ile yansıt',good:1},{label:'Yansıtma'}]).then(i=>({k:'r',i})),()=>({k:'r',i:R()<({easy:.4,normal:.8,hard:1}[CFG.diff])?0:1}),()=>({k:'r',i:1}),'saldırıyı karşılıyor');
 if(d.i===0){await say(T(v,'Ayna! Geri yansıdı',`${v.name} aynayla yansıttı!`),500,'good');sfx('reflect');await discardCards(v,[mir]);await sleep(450);return 'ref'}}
 return false}
 let CURM=1;
@@ -2986,7 +2987,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-211233';
+const BUILD='20261207-213032';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
