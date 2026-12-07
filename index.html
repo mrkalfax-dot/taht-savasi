@@ -1740,7 +1740,7 @@ const lead=q=>total(q)/10+q.hand.length*.8;
 function rm(arr,c){const i=arr.indexOf(c);if(i>=0)arr.splice(i,1)}
 function cardVal(c){const m=M[c.name];if(c.blocked)return .1;if(m.type==='char')return m.pts/10+.5;if(c.name==='Hazine')return 9;if(c.name==='Fedai')return 2.4;return 1.2}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){let old=null;try{old=localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}if(k==='ts_name'&&v&&v!==old){try{window.__vn&&window.__vn(v)}catch(e){}}}};
 let AC=null;
 let MB=null;
 function sfxBus(){if(MB&&MB.ctx===AC)return MB.in;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1900;lp.Q.value=.2;
@@ -2577,11 +2577,12 @@ const br=/SamsungBrowser/.test(ua)?'Samsung İnternet':/CriOS|Chrome/.test(ua)?'
 const st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'ana ekran uygulaması':br;
 return d+(st?' · '+st:'')+' · '+screen.width+'×'+screen.height}
 async function logVisit(blocked){try{let d=devLabel();try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);if(h.model)d=d.replace(/^Android (\d+)/,'Android $1 · '+h.model)}}catch(e){}
-const now=Date.now();let v=null,P=VPATH;try{v=await fb('GET',P+UID)}catch(e){P='/rooms/_visits/';try{v=await fb('GET',P+UID)}catch(e2){}}v=v||{};
+const now=Date.now();let v=null,P=VPATH;try{v=await fb('GET',P+UID)}catch(e){P='/rooms/_visits/';try{v=await fb('GET',P+UID)}catch(e2){}}v=v||{};VP_USED=P;
 const recent=v.l&&now-v.l<5*60000;const h=(Array.isArray(v.h)?v.h:[]);if(!recent)h.push(now);
 const o={n:(LS.get('ts_name')||v.n||''),d,f:v.f||now,l:now,c:(v.c|0)+(recent?0:1),b:(v.b|0)+(blocked?1:0),h:h.slice(-12),o:OWNER?1:0,k:LS.get('ts_kod')||''};
 if(blocked)o.bl=now;else if(v.bl)o.bl=v.bl;try{await fb('PUT',P+UID,o)}catch(e){if(P!=='/rooms/_visits/')await fb('PUT','/rooms/_visits/'+UID,o)}}catch(e){}}
-const VPATH='/visits/';
+const VPATH='/visits/';let VP_USED=null;
+window.__vn=n=>{setTimeout(async()=>{const tries=VP_USED?[VP_USED]:[VPATH,'/rooms/_visits/'];for(const P of tries){try{await fb('PATCH',P+UID,{n:String(n).slice(0,16)});VP_USED=P;return}catch(e){}}},800)};
 function otModal(html){let m=document.getElementById('otM');if(!m){m=document.createElement('div');m.id='otM';m.className='ov';m.style.zIndex='96';document.getElementById('app').appendChild(m)}m.innerHTML=`<div class="mbox">${html}<button class="btn" id="otX">KAPAT</button></div>`;m.classList.add('open');m.onclick=e=>{if(e.target===m)m.classList.remove('open')};m.querySelector('#otX').onclick=()=>m.classList.remove('open');return m}
 async function otVisits(){const m=otModal('<h3>GİRİŞ KAYITLARI</h3><div class="vl"><div class="sub">Yükleniyor…</div></div>');let all={},err='',ok=0;for(const pth of ['/visits','/rooms/_visits']){try{const r=await fetch(FB+pth+'.json?_='+Date.now(),{cache:'no-store'});if(r.ok){ok++;const j=await r.json();if(j)for(const[k,v]of Object.entries(j)){if(!all[k]||(v.l||0)>(all[k].l||0))all[k]=v}}else err=err||('kod '+r.status)}catch(e){err=err||(e&&e.message||'ağ hatası')}}err=ok?'':err;
 const L=m.querySelector('.vl');if(err){L.innerHTML=`<div class="sub">Kayıtlar okunamadı (${esc(err)}).</div>`;return}
@@ -2983,7 +2984,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-183945';
+const BUILD='20261207-192528';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
