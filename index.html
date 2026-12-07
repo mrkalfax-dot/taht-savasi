@@ -543,7 +543,7 @@ background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' 
 #hud #me{display:contents!important}
 #hud .mel{order:1;display:flex;align-items:center;gap:6px;flex:none;min-width:0;max-width:96px}
 #hud #meAv{position:static!important;opacity:1!important;width:30px!important;height:35px!important;flex:none;pointer-events:none}#hud #meAv .crs{width:100%;height:100%}
-#hud .mtx{min-width:0}#hud .mtx b{display:block;font-size:13px;color:#f3e6c8;line-height:1.1}
+#hud .mtx{min-width:0}#hud .mtx b{display:block;font-size:13px;color:#f3e6c8;line-height:1.1}#hud .mtx span.hcn{color:#f3d27a!important;font-size:12px}#hud .mtx span.hcn i{display:inline-block;width:8px;height:11px;border-radius:2px;background:linear-gradient(180deg,#c0392b,#7a1a12);box-shadow:0 0 0 1px #d9b45a;margin-right:2px}
 #hud .mtx span{display:flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;color:#7a7060}#hud .mtx span.on{color:#9cc4ff}#hud .mtx span .ic{width:11px!important;height:11px!important;stroke-width:5}
 #hud .mtx .eng{color:#ff9a8a}
 #hud #narr{order:2;flex:1;min-width:0;width:auto!important;margin:0!important;min-height:34px!important;padding:3px 12px!important;font-size:14px!important;background:linear-gradient(#3a2716,#1a1009);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}
@@ -1530,7 +1530,7 @@ def('Prenses','char',80,1,'♕','char','Elindeki 2 kartın etkisini ikiye katla.
 def('Şövalye','char',60,9,'♞','char','Bir tur boyunca saldırılardan korun. Desteden 1 kart çek.');
 def('Büyücü','char',50,5,'✦','char','Bir rakip seç: onun bütün dokunulmazlıklarını kaldır.');
 def('Kahin','char',50,6,'☽','char','Bir rakip seç ve bir kart adı söyle. Elinde varsa istediğin 2 kartını al.',{atk:1});
-def('Şifacı','char',50,2,'✚','char','Bir rakip seç: o rakip desteden 3 kart çeker.');
+def('Şifacı','char',50,2,'☾','char','Bir rakip seç: o rakip desteden 3 kart çeker.');
 def('Asker','char',40,7,'♟','char','Elindeki bir kartın etkisini ikiye katla ve o kartı hemen oyna. Elinde başka Asker varsa zincirle: ×2 ×2 = ×4.');
 def('Casus','char',30,9,'◉','char','Bir rakibin elini gör ve 1 kartını çal.',{atk:1});
 def('Hırsız','char',30,6,'✂','char','Bir rakipten bakmadan rastgele 2 kart çal.',{atk:1});
@@ -1553,13 +1553,13 @@ def('Deprem','act',0,1,'≋','atk','Sen dahil herkes 2 kartını atar.',{atk:1})
 def('Ödül','act',0,1,'★','atk','Rakiplerin her biri bir kart feda eder. Sen desteden 3 kart çekersin.',{atk:1});
 def('İsyan','act',0,1,'⚑','draw','En az kartı olan oyuncu 3 kart çeker. Eşit olanlar 2’şer kart çeker.');
 def('Salgın','act',0,1,'☣','atk','Tüm oyuncular elinden bir kart atar ve yeni bir kart çeker.',{atk:1});
-def('Kaos','act',0,1,'☯','atk','Rakiplerin elleri toplanıp karıştırılır, herkese eski kart sayısı kadar dağıtılır. Seninkine dokunulmaz.',{atk:1});
+def('Kaos','act',0,1,'❋','atk','Rakiplerin elleri toplanıp karıştırılır, herkese eski kart sayısı kadar dağıtılır. Seninkine dokunulmaz.',{atk:1});
 def('Savaş','act',0,1,'⚔','atk','Bir rakibin elini gör. Bir kartını çal ve o kartı bir rakibe uygula. Kendi lehine de kullanabilirsin.',{atk:1});
-def('Ateşkes','act',0,1,'☮','prot','Bir tur herkes dokunulmaz olur. Bu sürede kimse kart oynayamaz: herkes desteden kartını çeker ve sıra kendiliğinden geçer.');
+def('Ateşkes','act',0,1,'🕊','prot','Bir tur herkes dokunulmaz olur. Bu sürede kimse kart oynayamaz: herkes desteden kartını çeker ve sıra kendiliğinden geçer.');
 def('Kıtlık','act',0,1,'✖','atk','Sen hariç herkes elinden 3 kart feda eder.',{atk:1});
 def('Bolluk','act',0,1,'✺','draw','Tüm oyuncular 2 kart çeker, sen 4 çekersin.');
-def('İhanet','act',0,1,'♠','atk','Seçtiğin rakip elindeki tüm kartları atar.',{atk:1});
-def('Şans','act',0,1,'♣','atk','Rakipler sırayla sana 2’şer kart verir; sonra desteden 1 kart çekerler. Dokunulmazlar vermez, almaz.',{atk:1});
+def('İhanet','act',0,1,'⚠','atk','Seçtiğin rakip elindeki tüm kartları atar.',{atk:1});
+def('Şans','act',0,1,'☆','atk','Rakipler sırayla sana 2’şer kart verir; sonra desteden 1 kart çekerler. Dokunulmazlar vermez, almaz.',{atk:1});
 def('Darbe','act',0,1,'⚡','atk','Rakipler ellerini sana gösterir. İçlerinde Kral veya Kraliçe varsa onları al.',{atk:1});
 def('Ganimet','act',0,1,'❖','draw','Puanlı kart gelene kadar desteden kart çek. Çektiğin kartları herkes görür.');
 def('Kombo','act',0,6,'✶','spe','Elindeki bir kartı oynarken etkisini üçe katla ve hemen oyna. Zincirlenebilir.');
@@ -1644,6 +1644,18 @@ Object.assign(ICON,{
 'Bolluk':`<path d="M9 14 Q54 6 59 42 Q36 58 13 32 Q5 22 9 14 Z" ${FO}/><circle cx="46" cy="46" r="5.5" ${F}/><circle cx="54" cy="54" r="4" ${F}/><path d="M16 22 Q38 22 50 38" stroke-width="1.6"/>`,
 'Arınma':`<path d="M32 6 C44 20 46 30 32 38 C18 30 20 20 32 6 Z" ${FO}/><path d="M13 42 H51 Q49 57 32 57 Q15 57 13 42 Z" ${FO}/>`,
 'Ganimet':`<rect x="9" y="27" width="46" height="26" rx="3" ${FO}/><path d="M9 27 Q9 11 32 11 Q55 11 55 27"/><path d="M9 37 H55"/><rect x="28" y="33" width="8" height="10" rx="1.5" ${F}/>`
+});
+Object.assign(ICON,{
+'Kalkan':`<path d="M32 6 L53 14 V31 C53 46 43 54 32 59 C21 54 11 46 11 31 V14 Z" ${FO}/><circle cx="32" cy="31" r="8.5"/><circle cx="32" cy="31" r="3" ${F}/><circle cx="18" cy="19" r="1.8" ${F}/><circle cx="46" cy="19" r="1.8" ${F}/><circle cx="32" cy="51" r="1.8" ${F}/>`,
+'Şifacı':`<path d="M45 10 A24 24 0 1 0 45 54 A27 27 0 0 1 45 10 Z" ${FO}/>`,
+'Hırsız':`<path d="M18 50 Q34 40 52 8 Q48 34 24 56 Z" ${FO}/><path d="M18 50 L9 59" stroke-width="5"/><circle cx="20" cy="53" r="3.5" ${F}/>`,
+'Savaş':`<path d="M14 58 L44 10"/><path d="M38 6 Q60 8 55 32 Q48 24 41 22 Z" ${FO}/><path d="M40 15 Q31 8 26 15 Q32 19 37 21" ${FO}/><circle cx="14" cy="58" r="2.6" ${F}/>`,
+'Tek Atış':`<rect x="19" y="12" width="26" height="38" rx="3" ${FO}/><text x="32" y="39" font-size="20" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia,serif">1</text>`,
+'Çifte Şans':`<rect x="12" y="16" width="24" height="35" rx="3" transform="rotate(-10 24 33)"/><rect x="26" y="12" width="24" height="35" rx="3" transform="rotate(8 38 30)" ${FO}/><text x="38.5" y="37" font-size="18" font-weight="800" text-anchor="middle" fill="currentColor" stroke="none" font-family="Georgia,serif">2</text>`,
+'Şans':`<path d="M32 6 L39 24 L58 25 L43 37 L48 56 L32 45 L16 56 L21 37 L6 25 L25 24 Z" ${FO}/><circle cx="32" cy="32" r="3" ${F}/>`,
+'İntikam':`<path d="M12 20 H40 A13 13 0 0 1 40 46 H22" stroke-width="4.5"/><path d="M26 37 L15 46 L26 55 Z" ${F}/>`,
+'Prenses':`<path d="M10 46 Q32 34 54 46 L51 54 H13 Z" ${FO}/><path d="M15 42 L19 24 L25 37 L32 16 L39 37 L45 24 L49 42"/><circle cx="32" cy="13" r="3" ${F}/><circle cx="19" cy="22" r="2" ${F}/><circle cx="45" cy="22" r="2" ${F}/>`,
+'Yardım':`<path d="M32 55 C8 38 11 17 23 17 C28 17 31 20 32 24 C33 20 36 17 41 17 C53 17 56 38 32 55 Z" ${FO}/><path d="M32 44 C22 37 23 28 28 28 C30 28 31.5 29.5 32 31 C32.5 29.5 34 28 36 28 C41 28 42 37 32 44 Z" ${F}/>`
 });
 
 const UI={
@@ -1742,13 +1754,13 @@ const pc=$('#disc .pc2');pc.onclick=()=>{if(G.top)zoom(G.top)};
 $('#deck .pc2').style.width=$('#disc .pc2').style.width='';placeStage()}
 function renderMe(){const m=me();const hi=handInfo(m);
 const el=$('#me');el.classList.toggle('turn',G.cur===m);
-el.innerHTML=`<div class="mel"><div id="meAv">${crestSVG(esc((m.name||'S')[0].toLocaleUpperCase('tr')),'#a87a20')}</div><div class="mtx"><b>${esc(m.name)}</b><span class="${m.prot?'on':''}">${UI.shield}${m.prot?m.prot+' tur':'—'}</span>${m.noDraw?`<span class="eng">Engelli${m.noDraw>1?' ×'+m.noDraw:''}</span>`:''}</div></div><div class="sc" id="myScore"><small>PUAN</small><b>${hi.total}</b>${hi.od?'<i>×2 Hazine</i>':''}</div>`;try{passBtn()}catch(e){}
+el.innerHTML=`<div class="mel"><div id="meAv">${crestSVG(esc((m.name||'S')[0].toLocaleUpperCase('tr')),'#a87a20')}</div><div class="mtx"><b>${esc(m.name)}</b><span class="${m.prot?'on':''}">${UI.shield}${m.prot?m.prot+' tur':'—'}</span><span class="hcn"><i></i>${m.hand.length} kart</span>${m.noDraw?`<span class="eng">Engelli${m.noDraw>1?' ×'+m.noDraw:''}</span>`:''}</div></div><div class="sc" id="myScore"><small>PUAN</small><b>${hi.total}</b>${hi.od?'<i>×2 Hazine</i>':''}</div>`;try{passBtn()}catch(e){}
 el.querySelector('#myScore').onclick=()=>zoomScore()}
 function renderOrder(){const el=$('#order');if(!el||!G)return;const ord=G.ord,n=ord.length;let st=G.cur?ord.indexOf(G.cur):ord.indexOf(me());if(st<0)st=0;
 const sz=n>8?15:n>6?17:n>4?19:21;el.style.setProperty('--s',sz+'px');
 el.innerHTML=Array.from({length:n},(_,k)=>ord[(st+k)%n]).map((p,k)=>{const h=isMe(p)?{c:'#C9962F'}:HOUSES[p.house%HOUSES.length];return `<i class="o${k===0&&G.cur?' cur':''}${isMe(p)?' me':''}" style="--c:${h.c}">${esc((p.name||'?')[0].toLocaleUpperCase('tr'))}</i><u${k===n-1?' class="rt"':''}>${k===n-1?'↻':'›'}</u>`}).join('')}
 let _rq=0;function softRender(){if(_rq)return;_rq=requestAnimationFrame(()=>{_rq=0;render()})}
-addEventListener('resize',()=>{try{cfBadge()}catch(e){}});function cfBadge(){const tb=document.getElementById('table');if(!tb)return;let b=document.getElementById('cfBadge');const on=G&&G.ceasefire&&!G.over;if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='cfBadge';tb.appendChild(b)}const n=(G.cfN|0)+1;const h=`<i>☮</i><b>ATEŞKES</b><span>${n} el kaldı</span>`;if(b._h!==h){b._h=h;b.innerHTML=h;b.title=`${G.ceasefire.name} sırası ${n} kez daha gelene kadar ateşkes`}requestAnimationFrame(()=>{const d=document.getElementById('deck');if(!d||!b.isConnected)return;const tr=tb.getBoundingClientRect(),dr=d.getBoundingClientRect();if(!dr.width)return;b.style.left=(dr.left-tr.left+dr.width/2)+'px';const cd=d.querySelector('.cardBack,.back,.stack,div')||d;const cr=cd.getBoundingClientRect();const r0=cr.width&&cr.height<dr.height?cr:{top:dr.top,height:dr.height*.72};b.style.top=(r0.top-tr.top+r0.height/2)+'px';b.style.maxWidth=Math.max(64,dr.width-6)+'px'})}
+addEventListener('resize',()=>{try{cfBadge()}catch(e){}});function cfBadge(){const tb=document.getElementById('table');if(!tb)return;let b=document.getElementById('cfBadge');const on=G&&G.ceasefire&&!G.over;if(!on){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='cfBadge';tb.appendChild(b)}const n=(G.cfN|0)+1;const h=`<i>🕊️</i><b>ATEŞKES</b><span>${n} el kaldı</span>`;if(b._h!==h){b._h=h;b.innerHTML=h;b.title=`${G.ceasefire.name} sırası ${n} kez daha gelene kadar ateşkes`}requestAnimationFrame(()=>{const d=document.getElementById('deck');if(!d||!b.isConnected)return;const tr=tb.getBoundingClientRect(),dr=d.getBoundingClientRect();if(!dr.width)return;b.style.left=(dr.left-tr.left+dr.width/2)+'px';const cd=d.querySelector('.cardBack,.back,.stack,div')||d;const cr=cd.getBoundingClientRect();const r0=cr.width&&cr.height<dr.height?cr:{top:dr.top,height:dr.height*.72};b.style.top=(r0.top-tr.top+r0.height/2)+'px';b.style.maxWidth=Math.max(64,dr.width-6)+'px'})}
 function render(){try{cfBadge()}catch(e){}
 if(!G||!$('#game'))return;if(!LV.W)layL();
 renderOpps();renderOrder();renderPiles();renderMe();renderHand();
@@ -2674,16 +2686,16 @@ kralice:['Alkışlayan Kraliçe','👏',w(face()+tiara+E.happy+Mo.smile,'',`<g c
 vezir:['Düşünen Vezir','🤔',w(face()+turb+E.side+Mo.flat+`<circle cx="40" cy="50" r="4" fill="#f2c79a" ${O}/>`,'tlt',`<text class="q" x="50" y="20" font-size="16" font-weight="900" fill="#f3d27a" stroke="#4a2a0e" stroke-width="1" font-family="Georgia" style="transform-origin:54px 14px">?</text>`)],
 muhafiz:['Esneyen Muhafız','🥱',w(face()+helm+E.shut+Mo.yawn+`<path d="M52 10 v48" stroke="#8a5a2a" stroke-width="3"/><path d="M52 6 l-4 8 h8z" fill="#c0c8d2" ${O}/>`,'tlt',`<text x="6" y="18" font-size="10" font-weight="900" fill="#cfd8e3" font-family="Inter">Zz</text>`)],
 soytari:['Dans Eden Soytarı','🤪',w(face()+jest+E.happy+Mo.laugh,'swy')],
-kadeh:['Kadeh Kaldıran Lord','🥂',w(face()+crown+E.happy+Mo.smile+`<path d="M46 40 h8 l-1 7 q-3 3 -6 0z M50 49 v6 M47 55 h6" fill="#f3d27a" ${O}/>`,'bob')],
-selam:['Selam Veren Şövalye','🫡',w(face()+helm+E.dot+Mo.smile+`<path d="M44 58 L54 14" stroke="#cfd8e3" stroke-width="3.2" stroke-linecap="round"/><path d="M40 54 h9" stroke="#8a5a2a" stroke-width="3" stroke-linecap="round"/>`,'tlt')],
+sancak:['Sancak Sallayan Lord','🚩',w(face()+crown+E.happy+Mo.smile+`<path d="M48 58 V12" stroke="#8a5a2a" stroke-width="3"/><path d="M48 12 Q56 10 62 14 Q56 18 62 24 Q56 22 48 24 Z" fill="#c0392b" ${O}/>`,'bob')],
+selam:['Selam Veren Şövalye','🫡',w(face()+helm+E.dot+Mo.smile+`<path d="M44 58 L54 14" stroke="#cfd8e3" stroke-width="3.2" stroke-linecap="round"/><circle cx="44" cy="58" r="2.6" fill="#8a5a2a"/>`,'tlt')],
 ejder:['Şaşkın Ejderha','😲',w(`<path d="M14 44 Q14 22 32 22 Q50 22 50 44 Q50 54 32 54 Q14 54 14 44Z" fill="#4caf6a" ${O}/><path d="M20 24 l-4 -10 l9 6 M44 24 l4 -10 l-9 6" fill="#3a8a52" ${O}/>`+E.big+Mo.o,'pls',`<circle class="stm" cx="26" cy="52" r="3" fill="#bbb"/><circle class="stm" style="animation-delay:.4s" cx="38" cy="52" r="3" fill="#bbb"/>`)],
 tac:['Tahta Layıksın','👑',w(face()+E.happy+Mo.smile+`<path d="M40 50 q8 -2 12 -8" stroke="#f2c79a" stroke-width="5" stroke-linecap="round" fill="none"/>`,'',`<g class="stk-a bob" style="animation:sBob .6s ease-in-out infinite"><path d="M42 30 L43 20 L47 25 L51 18 L55 25 L59 20 L60 30 Z" fill="#f3d27a" ${O}/></g>`)],
 kalkan:['Kırık Kalkan','💔',w(`<path d="M32 8 L52 15 V32 Q52 48 32 58 Q12 48 12 32 V15 Z" fill="#3b6aa8" ${O}/><path d="M32 8 L29 22 L35 30 L28 40 L32 58" fill="none" stroke="#1a0f06" stroke-width="2.4"/>`,'shk')]}})();
 const STK_IDS=Object.keys(SK);
 const SOZ=['Selam olsun, soylu rakip!','Bol şans, hükümdar!','Kılıçlar çekilsin!','Asil bir hamle!','Kral gibi oynadın!','Şapka çıkarıyorum!','Taç sana yakışır!','Bu da ne?!','Eyvah!','Şansına bak!','Bunu beklemiyordum!','Hay aksi!','Elim kaydı!','Benim hatam.','Son kozum!','Hadi bakalım!','Taht benim!','Kalen sallanıyor!','Bu kadar mı?','Kalkanını sağlam tut!','Zafer yakın!','Güzel savaştık.','Rövanş?','Tahta layıksın!'];
 const CHAT={seen:null,unread:0,open:false,list:[],rec:null,
-EMO:['👍','😂','😮','😡','👏','🔥','😢','🤝','😎','🙏','👑','⚔️','🛡️','💎','🏰','🐉','💀','🤣','😏','😈','🥶','🤯','🫣','😴','🤐','💪','🎉','🍀','⏳','❤️'],tab:'k',_sent:[],
-QUICK:['Sıra sende!','Hadi acele et 😅','Bir dakika…','Düşünüyorum 🤔','Güzel hamle! 👏','Vay be! 😮','Bunu ödeyeceksin 😈','Bekle sen 😏','Şanslısın!','Bu nasıl kart? 😂','Beni neden seçtin? 😤','Bana dokunma 🛡️','Acıdı ama… 😢','Kral benim 👑','Taht benim olacak','Hazine bende 💎','İttifak yapalım mı? 🤝','Hile var 😄','Haha 😂','Ellerinize sağlık','İyi oyun 🤝','Bir el daha?','Ses gelmiyor 🔇','Bağlantım koptu, geldim','Vaa Öyle Mii','İntikamım Alınacağ','Vurun Zalıma','Yuhh','Ohaa','Yapma bunu bee','Bu heç iyi olmadı','Sakin ol Kral','Sen Kaşındın'],
+EMO:['👍','😂','😮','😡','👏','🔥','😢','🤝','😎','🙏','👑','⚔️','🛡️','💎','🏰','🐉','💀','🤣','😏','🌙','🥶','🤯','🫣','😴','🤐','💪','🎉','⭐','⏳','❤️'],tab:'k',_sent:[],
+QUICK:['Sıra sende!','Hadi acele et 😅','Bir dakika…','Düşünüyorum 🤔','Güzel hamle! 👏','Vay be! 😮','Bunu ödeyeceksin 😤','Bekle sen 😏','Şanslısın!','Bu nasıl kart? 😂','Beni neden seçtin? 😤','Bana dokunma 🛡️','Acıdı ama… 😢','Kral benim 👑','Taht benim olacak','Hazine bende 💎','İttifak yapalım mı? 🤝','Hile var 😄','Haha 😂','Ellerinize sağlık','İyi oyun 🤝','Bir el daha?','Ses gelmiyor 🔇','Bağlantım koptu, geldim','Vaa Öyle Mii','İntikamım Alınacağ','Vurun Zalıma','Yuhh','Ohaa','Yapma bunu bee','Bu heç iyi olmadı','Sakin ol Kral','Sen Kaşındın'],
 myName(){const m=G&&G.meIdx>=0&&G.players[G.meIdx];return (m&&m.name)||LS.get('ts_name')||'Oyuncu'},
 async send(o){if(!NET.code)return;if(o.e||o.x||o.z){const now=Date.now();this._sent=this._sent.filter(t=>now-t<8000);if(this._sent.length>=3){toast('Biraz bekle, çok hızlı');return}this._sent.push(now)}const r=(NET.room&&NET.room.round)||0;const k=r+'_ch_'+Date.now().toString(36)+'_'+UID.slice(0,6);
 const d=Object.assign({r,ch:1,s:NET.seat,n:this.myName()},o);this.show(Object.assign({k},d),true);
@@ -2878,7 +2890,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-153159';
+const BUILD='20261207-163338';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
