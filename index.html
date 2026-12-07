@@ -2818,16 +2818,16 @@ if(on===false||(on==null&&was)){this.open=false;return}this.open=kind;document.g
 const app=document.getElementById('app');
 if(kind==='emo'){const P=document.createElement('div');P.id='emoP';app.appendChild(P);
 const paint=()=>{const t=this.tab,mu=LS.get('ts_emomute')==='1';
-const g=t==='k'?STK_IDS.map(id=>`<button data-x="${id}">${SK[id][2]}<span>${esc(SK[id][0])}</span></button>`).join(''):t==='s'?SOZ.map((x,i)=>`<button data-s="${i}">${esc(x)}</button>`).join(''):this.EMO.map(e=>`<button data-e="${e}">${e}</button>`).join('');
+const SZ=[...new Set(SOZ.concat(this.QUICK))];const g=t==='k'?STK_IDS.map(id=>`<button data-x="${id}">${SK[id][2]}<span>${esc(SK[id][0])}</span></button>`).join(''):t==='s'?SZ.map((x,i)=>`<button data-s="${i}">${esc(x)}</button>`).join(''):this.EMO.map(e=>`<button data-e="${e}">${e}</button>`).join('');
 P.innerHTML=`<div class="et"><button data-t="k" class="${t==='k'?'on':''}">İFADE</button><button data-t="s" class="${t==='s'?'on':''}">SÖZ</button><button data-t="e" class="${t==='e'?'on':''}">EMOJİ</button></div><div class="eg ${t}">${g}</div><div class="em"><span>${mu?'Rakip sembolleri gizli':'Rakip sembolleri açık'}</span><button data-m="1">${mu?'Göster':'Gizle'}</button></div>`;
 P.querySelectorAll('.et button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();this.tab=b.dataset.t;paint()});
 P.querySelector('.em button').onclick=ev=>{ev.stopPropagation();LS.set('ts_emomute',mu?'0':'1');paint()};
-P.querySelectorAll('.eg button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const ds=b.dataset;if(ds.x)this.send({e:SK[ds.x][1],x:ds.x});else if(ds.s!=null)this.send({t:SOZ[+ds.s],z:1});else this.send({e:ds.e});this.toggle(false)});
+P.querySelectorAll('.eg button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const ds=b.dataset;if(ds.x)this.send({e:SK[ds.x][1],x:ds.x});else if(ds.s!=null)this.send({t:SZ[+ds.s],z:1});else this.send({e:ds.e});this.toggle(false)});
 this.place(P,'btnEmo')};paint();return}
 this.unread=0;this.badge();const P=document.createElement('div');P.id='chatP';
-P.innerHTML=`<div class="ch"><b>Mesajlar</b><button class="cx" aria-label="Kapat">✕</button></div><div class="cq">${this.QUICK.map(t=>`<button>${esc(t)}</button>`).join('')}</div><div class="cl"></div><div class="ci"><input maxlength="80" placeholder="Mesaj yaz…" enterkeyhint="send" autocomplete="off"><button class="cs">GÖNDER</button></div>`;
+P.innerHTML=`<div class="ch"><b>Mesajlar</b><button class="cx" aria-label="Kapat">✕</button></div><div class="cl"></div><div class="ci"><input maxlength="80" placeholder="Mesaj yaz…" enterkeyhint="send" autocomplete="off"><button class="cs">GÖNDER</button></div>`;
 app.appendChild(P);this.renderList();P.querySelector('.cx').onclick=()=>this.toggle(false);
-P.querySelectorAll('.cq button').forEach(b=>b.onclick=()=>{this.send({t:b.textContent});this.toggle(false)});
+
 const inp=P.querySelector('input');const go=()=>{const t=inp.value.trim();if(!t)return;inp.value='';inp.blur();this.send({t:t.slice(0,80)})};P.querySelector('.cs').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}},
 place(P,bid){const b=document.getElementById(bid),a=document.getElementById('app');if(!b)return;const r=b.getBoundingClientRect(),q=a.getBoundingClientRect();P.style.top=(r.bottom-q.top+16)+'px';P.style.right=Math.max(6,q.right-r.right-8)+'px'},
 recUI(on,txt){let el=document.getElementById('recTag');if(!on){if(el)el.remove();return}if(!el){el=document.createElement('div');el.id='recTag';document.getElementById('app').appendChild(el)}el.innerHTML=txt;this.place(el,'btnTalk')},
@@ -2984,7 +2984,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-192528';
+const BUILD='20261207-194734';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
