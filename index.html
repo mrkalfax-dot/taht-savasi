@@ -2581,23 +2581,15 @@ const br=/SamsungBrowser/.test(ua)?'Samsung İnternet':/CriOS|Chrome/.test(ua)?'
 const st=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'ana ekran uygulaması':br;
 return d+(st?' · '+st:'')+' · '+screen.width+'×'+screen.height}
 async function logVisit(blocked){try{let d=devLabel();try{if(navigator.userAgentData&&navigator.userAgentData.getHighEntropyValues){const h=await navigator.userAgentData.getHighEntropyValues(['model','platformVersion']);if(h.model)d=d.replace(/^Android (\d+)/,'Android $1 · '+h.model)}}catch(e){}
-const now=Date.now();let v=null;for(const P of ['/visits/'+UID,VROOM+'/m/v_'+UID]){try{const x=await fb('GET',P);if(x){v=x;break}}catch(e){}}v=v||{};
+const now=Date.now();let v=null;for(const P of [VROOM+'/'+UID,'/visits/'+UID]){try{const x=await fb('GET',P);if(x){v=x;break}}catch(e){}}v=v||{};
 const recent=v.l&&now-v.l<5*60000;const h=(Array.isArray(v.h)?v.h:[]);if(!recent)h.push(now);
-const o={n:(LS.get('ts_name')||v.n||''),d,f:v.f||now,l:now,c:(v.c|0)+(recent?0:1),b:(v.b|0)+(blocked?1:0),h:h.slice(-12),o:OWNER?1:0,k:LS.get('ts_kod')||'',r:0,s:0,t:now};
+const o={n:(LS.get('ts_name')||v.n||''),d,f:v.f||now,l:now,c:(v.c|0)+(recent?0:1),b:(v.b|0)+(blocked?1:0),h:h.slice(-12),o:OWNER?1:0,k:LS.get('ts_kod')||'',t:now};
 if(blocked)o.bl=now;else if(v.bl)o.bl=v.bl;await vPut(o)}catch(e){}}
-const VROOM='/rooms/vlogtahtsav1';let VP_USED=LS.get('ts_vp2')||null;
-const vSt=async(m,path,body)=>{try{const r=await fetch(FB+path+'.json',{method:m,headers:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});return r.status}catch(e){return 'ağ'}};
-async function vPut(o,patch){const dg=[];
-if(VP_USED!=='room'){const st=await vSt(patch?'PATCH':'PUT','/visits/'+UID,o);dg.push('visits:'+st);if(st===200){VP_USED='visits';LS.set('ts_vp2','visits');LS.set('ts_vdiag',dg.join(' '));return true}}
-let info=null;try{const r=await fetch(FB+VROOM+'/info.json?_='+Date.now(),{cache:'no-store'});if(r.ok)info=await r.json();dg.push('oku:'+r.status)}catch(e){dg.push('oku:ağ')}
-if(!info){dg.push('oda:'+await vSt('PUT',VROOM+'/info',{status:'lobby',ai:0,diff:'normal',total:1,mr:0,seed:0,round:0,host:UID,t:TS}))}
-if(!LS.get('ts_vpj')){const st=await vSt('PUT',VROOM+'/p/'+UID,{name:String(o.n||LS.get('ts_name')||'Oyuncu').slice(0,16),ts:TS});dg.push('üye:'+st);if(st===200)LS.set('ts_vpj','1')}
-const st=await vSt(patch?'PATCH':'PUT',VROOM+'/m/v_'+UID,Object.assign({r:0},o));dg.push('kayıt:'+st);LS.set('ts_vdiag',dg.join(' '));
-if(st===200){VP_USED='room';LS.set('ts_vp2','room');return true}return false}
-const VCANDS=['/visits/'];
+const VROOM='/vk/tahtgiris';const VPATHS=[VROOM+'/','/visits/'];
+async function vPut(o,patch){const dg=[];for(const P of VPATHS){try{const r=await fetch(FB+P+UID+'.json',{method:patch?'PATCH':'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(o)});dg.push((P===VROOM+'/'?'kayıt':'visits')+':'+r.status);if(r.ok){LS.set('ts_vdiag',dg.join(' '));return true}}catch(e){dg.push('ağ')}}LS.set('ts_vdiag',dg.join(' '));return false}
 window.__vn=n=>{setTimeout(()=>{vPut({n:String(n).slice(0,16)},true)},800)};
 function otModal(html){let m=document.getElementById('otM');if(!m){m=document.createElement('div');m.id='otM';m.className='ov';m.style.zIndex='96';document.getElementById('app').appendChild(m)}m.innerHTML=`<div class="mbox">${html}<button class="btn" id="otX">KAPAT</button></div>`;m.classList.add('open');m.onclick=e=>{if(e.target===m)m.classList.remove('open')};m.querySelector('#otX').onclick=()=>m.classList.remove('open');return m}
-async function otVisits(){const m=otModal('<h3>GİRİŞ KAYITLARI</h3><div class="vl"><div class="sub">Yükleniyor…</div></div>');let all={},err='',ok=0;for(const pth of ['/visits',VROOM+'/m']){try{const r=await fetch(FB+pth+'.json?_='+Date.now(),{cache:'no-store'});if(r.ok){ok++;const j=await r.json();if(j)for(let[k,v]of Object.entries(j)){if(pth!=='/visits'){if(!k.startsWith('v_'))continue;k=k.slice(2)}if(!all[k]||(v.l||0)>(all[k].l||0))all[k]=v}}else err=err||('kod '+r.status)}catch(e){err=err||(e&&e.message||'ağ hatası')}}err=ok?'':err;
+async function otVisits(){const m=otModal('<h3>GİRİŞ KAYITLARI</h3><div class="vl"><div class="sub">Yükleniyor…</div></div>');let all={},err='',ok=0;for(const pth of [VROOM,'/visits']){try{const r=await fetch(FB+pth+'.json?_='+Date.now(),{cache:'no-store'});if(r.ok){ok++;const j=await r.json();if(j)for(let[k,v]of Object.entries(j)){if(!all[k]||(v.l||0)>(all[k].l||0))all[k]=v}}else err=err||('kod '+r.status)}catch(e){err=err||(e&&e.message||'ağ hatası')}}err=ok?'':err;
 const L=m.querySelector('.vl');if(err){L.innerHTML=`<div class="sub">Kayıtlar okunamadı (${esc(err)}).</div>`;return}
 const rows=Object.entries(all||{}).map(([u,v])=>Object.assign({u},v)).sort((a,b)=>(b.l||0)-(a.l||0));
 const tf=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
