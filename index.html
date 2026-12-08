@@ -1432,6 +1432,7 @@ html.L #zone.tight .zh span{display:none}html.L #zone.tight{padding:5px 10px!imp
 html body #setup:has(#pLobby:not(.hidden)) .hero{transform:scale(.6)!important;transform-origin:50% 0!important;margin:4px 0 -54px!important}
 #result #again{white-space:nowrap;letter-spacing:.06em!important;padding-left:10px!important;padding-right:10px!important}
 html #hand .card.nw{box-shadow:0 0 0 3px #7fe3a0,0 0 20px rgba(127,227,160,.7),0 .5em 1.2em rgba(0,0,0,.6)!important;overflow:visible!important}#hand .card .nwb{position:absolute;left:50%;top:-8px;transform:translateX(-50%);z-index:30;font:900 9px/1 Inter,system-ui;font-style:normal;letter-spacing:.08em;color:#0c2a14;background:linear-gradient(180deg,#b8f5c9,#5fcf83);border:1px solid #e6fff0;border-radius:7px;padding:2px 6px;box-shadow:0 2px 6px #0008;pointer-events:none}
+.cbub.stk img.ani{width:96px;height:96px;display:block}.cbub.stk .anf{display:block;line-height:1}#emoP .eg.k button img.ani{width:44px;height:44px}#emoP .eg.k button .anf{line-height:1}
 </style>
 </head>
 <body>
@@ -2771,6 +2772,10 @@ mirra:['Mırra','☕',w(`<path d="M18 30 h28 l-3 18 q-11 6 -22 0z" fill="#fff6e0
 isot:['Acı İsot','🌶️',w(`<path d="M24 18 Q46 14 50 36 Q52 54 34 58 Q42 46 36 34 Q30 24 24 18Z" fill="#d7261e" ${O}/><path d="M24 18 q-4 -6 2 -10 q2 4 6 4" fill="#2e8b57" ${O}/>`,'shk',`<path class="stm" d="M14 40 q-4 -6 2 -12 q-1 6 4 8z" fill="#ff8a2a"/><path class="stm" style="animation-delay:.3s" d="M10 50 q-4 -6 2 -12 q-1 6 4 8z" fill="#ffb02a"/>`)],
 kalkan:['Kırık Kalkan','💔',w(`<path d="M32 8 L52 15 V32 Q52 48 32 58 Q12 48 12 32 V15 Z" fill="#3b6aa8" ${O}/><path d="M32 8 L29 22 L35 30 L28 40 L32 58" fill="none" stroke="#1a0f06" stroke-width="2.4"/>`,'shk')]}})();
 const STK_IDS=Object.keys(SK);
+const ANI=[['1f602','😂','Gülmekten öldüm'],['1f923','🤣','Yerlere yattım'],['1f60f','😏','Sinsi'],['1f644','🙄','Pöh'],['1f621','😡','Sinirli'],['1f62d','😭','Ağlıyorum'],['1f971','🥱','Sıkıldım'],['1f634','😴','Uyudum'],['1f921','🤡','Palyaço'],['1f44f','👏','Alkış'],['1f525','🔥','Yanıyor'],['1f631','😱','Şok'],['1f92f','🤯','Kafam yandı'],['1f60e','😎','Havalı'],['1fae1','🫡','Emredersin'],['1f44b','👋','Güle güle'],['1f914','🤔','Düşünüyorum'],['1f648','🙈','Görmedim'],['1f4aa','💪','Güçlüyüm'],['1f975','🥵','Terledim'],['1f911','🤑','Zengin'],['1f62c','😬','Eyvah'],['1f422','🐢','Yavaş'],['1f480','💀','Bittim']];
+const aniUrl=c=>`https://fonts.gstatic.com/s/e/notoemoji/latest/${c}/512.webp`;
+const aniImg=(c,e,sz)=>`<img class="ani" src="${aniUrl(c)}" width="${sz}" height="${sz}" alt="${e}" loading="lazy" onerror="this.outerHTML='<i class=&quot;anf&quot; style=&quot;font-size:${Math.round(sz*.8)}px;font-style:normal&quot;>${e}</i>'">`;
+
 const SOZ=['Ula ne yaptın!','Lo bu ne hamle?','Hele hele…','Vay ğardaş vay!','Ağam kart at artık!','Kurban olim bir kart ver','Daha çok bekliyim mi?','Yeter lo!','Ula sabır!','Seni isotla yerim!','Mırra gibi acı oldu','Çiğ köfte gibi yoğurdum seni','Tandıra attım seni','Çayını iç, sıra gelmez sana','Bu el benim ağam','Taht benim, otur aşağı','Kral rüyanda görürsün','Kalen sallanıyor!','Hay aksi!','Elim kaydı!','Asil bir hamle!','Kral gibi oynadın!','Güzel savaştık.','Rövanş?'];
 
 async function toWav(blob){const AC2=window.AudioContext||window.webkitAudioContext;const ac=new AC2();try{const buf=await ac.decodeAudioData(await blob.arrayBuffer());const sr=8000;const n=Math.floor(buf.duration*sr);const off=new OfflineAudioContext(1,n,sr);const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();const out=await off.startRendering();const d=out.getChannelData(0);
@@ -2797,8 +2802,8 @@ if(!mine&&(d.e||d.x||d.z)&&LS.get('ts_emomute')==='1'){this.renderList();return}
 const txt=d.e||d.t||(d.a?'🔊 Sesli mesaj':'');this.bubble(d,txt);
 if(!mine){if(this.open!=='msg'&&d.t){this.unread++;this.badge()}if(!d.a&&!d.e)sfx('tap');if(d.a)this.play(d.a)}
 this.renderList()},
-bubble(d,txt){if(d.e&&!d.t&&!(d.x&&SK[d.x]))return this.flo(d);const i=this.who(d);let host=null;if(G&&i>=0){host=i===G.meIdx?document.getElementById('hud'):document.querySelector(`#opps .opp[data-p="${i}"]`)}
-const app=document.getElementById('app');const a=app.getBoundingClientRect();const b=document.createElement('div');const sk=d.x&&SK[d.x];b.className='cbub'+(sk?' stk':(d.e&&!d.t?' emo':''))+(d.z&&d.t?' prc':'')+(d.a?' aud':'');
+bubble(d,txt){const isA=d.x&&/^a[0-9a-f]+$/.test(d.x);if(d.e&&!d.t&&!(d.x&&SK[d.x])&&!isA)return this.flo(d);const i=this.who(d);let host=null;if(G&&i>=0){host=i===G.meIdx?document.getElementById('hud'):document.querySelector(`#opps .opp[data-p="${i}"]`)}
+const app=document.getElementById('app');const a=app.getBoundingClientRect();const b=document.createElement('div');const sk=d.x&&(SK[d.x]||(/^a[0-9a-f]+$/.test(d.x)?['',d.e,aniImg(d.x.slice(1),esc(d.e||''),96)]:null));b.className='cbub'+(sk?' stk':(d.e&&!d.t?' emo':''))+(d.z&&d.t?' prc':'')+(d.a?' aud':'');
 b.innerHTML=sk?`${sk[2]}<span>${esc(d.n||'')}</span>`:(d.e&&!d.t)?esc(d.e):`<b>${esc(d.n||'')}</b> ${esc(txt).slice(0,90)}`;app.appendChild(b);
 let x=a.width/2,y=60,dn=true;if(host){const r=host.getBoundingClientRect();x=r.left-a.left+r.width/2;const mid=r.top-a.top+r.height/2;dn=mid<a.height*.45;y=dn?(r.bottom-a.top+10):(r.top-a.top-10)}
 b.classList.add(dn?'dn':'up');b.style.left=x+'px';b.style.top=y+'px';requestAnimationFrame(()=>{const q=b.getBoundingClientRect();let dx=0;if(q.left<a.left+6)dx=a.left+6-q.left;if(q.right>a.right-6)dx=a.right-6-q.right;let dy=0;if(q.top<a.top+4)dy=a.top+4-q.top;if(q.bottom>a.bottom-4)dy=a.bottom-4-q.bottom;b.style.setProperty('--dx',dx+'px');b.style.setProperty('--dy',dy+'px');b.classList.add('on')});
@@ -2821,11 +2826,11 @@ if(on===false||(on==null&&was)){this.open=false;return}this.open=kind;document.g
 const app=document.getElementById('app');
 if(kind==='emo'){const P=document.createElement('div');P.id='emoP';app.appendChild(P);
 const paint=()=>{const t=this.tab,mu=LS.get('ts_emomute')==='1';
-const SZ=[...new Set(SOZ.concat(this.QUICK))];const g=t==='k'?STK_IDS.map(id=>`<button data-x="${id}">${SK[id][2]}<span>${esc(SK[id][0])}</span></button>`).join(''):t==='s'?SZ.map((x,i)=>`<button data-s="${i}">${esc(x)}</button>`).join(''):this.EMO.map(e=>`<button data-e="${e}">${e}</button>`).join('');
+const SZ=[...new Set(SOZ.concat(this.QUICK))];const g=t==='k'?ANI.map(([c,e,l])=>`<button data-a="${c}" data-ae="${e}">${aniImg(c,e,44)}<span>${esc(l)}</span></button>`).join(''):t==='s'?SZ.map((x,i)=>`<button data-s="${i}">${esc(x)}</button>`).join(''):this.EMO.map(e=>`<button data-e="${e}">${e}</button>`).join('');
 P.innerHTML=`<div class="et"><button data-t="k" class="${t==='k'?'on':''}">İFADE</button><button data-t="s" class="${t==='s'?'on':''}">SÖZ</button><button data-t="e" class="${t==='e'?'on':''}">EMOJİ</button></div><div class="eg ${t}">${g}</div><div class="em"><span>${mu?'Rakip sembolleri gizli':'Rakip sembolleri açık'}</span><button data-m="1">${mu?'Göster':'Gizle'}</button></div>`;
 P.querySelectorAll('.et button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();this.tab=b.dataset.t;paint()});
 P.querySelector('.em button').onclick=ev=>{ev.stopPropagation();LS.set('ts_emomute',mu?'0':'1');paint()};
-P.querySelectorAll('.eg button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const ds=b.dataset;if(ds.x)this.send({e:SK[ds.x][1],x:ds.x});else if(ds.s!=null)this.send({t:SZ[+ds.s],z:1});else this.send({e:ds.e});this.toggle(false)});
+P.querySelectorAll('.eg button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const ds=b.dataset;if(ds.a)this.send({e:ds.ae,x:'a'+ds.a});else if(ds.x)this.send({e:SK[ds.x][1],x:ds.x});else if(ds.s!=null)this.send({t:SZ[+ds.s],z:1});else this.send({e:ds.e});this.toggle(false)});
 this.place(P,'btnEmo')};paint();return}
 this.unread=0;this.badge();const P=document.createElement('div');P.id='chatP';
 P.innerHTML=`<div class="ch"><b>Mesajlar</b><button class="cx" aria-label="Kapat">✕</button></div><div class="cl"></div><div class="ci"><input maxlength="80" placeholder="Mesaj yaz…" enterkeyhint="send" autocomplete="off"><button class="cs">GÖNDER</button></div>`;
@@ -2987,7 +2992,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261207-213032';
+const BUILD='20261208-213651';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
