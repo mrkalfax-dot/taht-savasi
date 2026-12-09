@@ -2388,7 +2388,7 @@ e.querySelector('.go').onclick=()=>{sfx('tap');done()};
 e.querySelector('.au').onclick=()=>{LS.set('ts_step','0');done()};
 G.expl=done})}
 async function playCard(p,c,m=1,inner=false){
-const src=anchorOf(p,c);
+const src=anchorOf(p,c);const _last0=p.last;
 rm(p.hand,c);c.blocked=false;c.dbl=false;STATS.played[c.name]=(STATS.played[c.name]||0)+1;
 const mt=M[c.name];
 if(FXON())render();
@@ -2410,7 +2410,7 @@ if(ROW){renderPiles()}
 else if(FXON()){const sr=rectOf($('#stageCard'));renderStage(null,null);const to=rectOf($('#disc .pc2'));G.hide.add(c.id);G.top=c;render();
 await fly(c,true,sr,to,{dur:480,rot:8});G.hide.delete(c.id);render()}
 else G.top=c}
-p.last=c;render();await sleep(250)}
+const _WRAP=['Asker','Kombo','Büyü','Prenses'];if(!(_WRAP.includes(c.name)&&p.last!==_last0))p.last=c;render();await sleep(250)}
 const EVC={Kral:7,Vezir:4,Kraliçe:6,Prens:6,Prenses:4,Şövalye:1.4,Büyücü:1,Kahin:3,Şifacı:.2,Casus:3.5,Hırsız:3.4,Asker:2.2,Köylü:2.2,Tüccar:1.8};
 const dif=p=>p.diff||CFG.diff;
 function aiScore(p,c){const m=M[c.name];const noise={easy:4.5,normal:1.3,hard:.15}[dif(p)];
@@ -3034,7 +3034,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261209-130520';
+const BUILD='20261209-133726';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
