@@ -1377,6 +1377,25 @@ html:not(.own) #ownTools,#setup:has(#pMain.hidden) #ownTools{display:none!import
 #otM .vr .vh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 #otM .vr .vh b{font-size:15px;color:#f3dc8c}#otM .vr .vh span{font:800 12px Inter,system-ui;color:#ffe08a;white-space:nowrap}
 #otM .vr .vd{color:#bfae88}#otM .vr .vt{color:#8f8068;font-size:11.5px}#otM .vr .vb{color:#ff9a7a;font-weight:700}
+/* ==== giriş kayıtları: yenilenmiş tasarım ==== */
+#otM .vl{gap:9px}
+#otM .vr{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border-radius:15px;background:linear-gradient(180deg,rgba(40,30,17,.55),rgba(16,11,6,.5));box-shadow:inset 0 0 0 1px #40321f,0 3px 10px rgba(0,0,0,.28);text-align:left;font:inherit;color:#d8c9a8;cursor:pointer;transition:transform .09s ease,box-shadow .16s ease}
+#otM .vr:active{transform:scale(.985);box-shadow:inset 0 0 0 1px #7a5f28,0 3px 12px rgba(0,0,0,.34)}
+#otM .vav{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 19px Cinzel,serif;color:#1a1206;background:linear-gradient(145deg,#f6e09a,#c9a24a);box-shadow:0 2px 7px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+#otM .vav.and{background:linear-gradient(145deg,#aee6a0,#4e9b58);color:#06220c}
+#otM .vav.web{background:linear-gradient(145deg,#c6b48c,#7c6a48);color:#1a1206}
+#otM .vmain{flex:1;min-width:0}
+#otM .vr .vh{display:flex;justify-content:space-between;gap:9px;align-items:center}
+#otM .vr .vh b{font-size:15.5px;color:#f3dc8c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#otM .vpill{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:3px;font:800 13px Inter,system-ui;line-height:1.1;color:#231704;background:linear-gradient(180deg,#ffe493,#e0b74a);padding:3px 10px 4px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+#otM .vpill small{font-size:9px;font-weight:800;opacity:.72;letter-spacing:.02em}
+#otM .vr .vd{font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#otM .vr .vt{font-size:11.5px;margin-top:2px}
+#otM .vr .vt em{font-style:normal;color:#e0b74a;font-weight:700}
+#otM .vr .vb{font-size:11.5px;margin-top:4px}
+#otM .vchev{flex:0 0 auto;font-style:normal;font-weight:800;color:#c9a24a;opacity:.55;font-size:21px}
+#otM .vempty{text-align:center;color:#a8977a;font-size:13.5px;padding:26px 10px 8px}
+#otM .btn.ghost{background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px #4a3a22;color:#e0cfa2}
 #ownBox .olab{font:800 10.5px Inter,system-ui;letter-spacing:.24em;color:#c9a24a;text-align:center}
 #ownBox #kodInfo{font-size:11.5px!important;margin:0!important;opacity:.8;text-align:center;line-height:1.35}
 #ownBox .orow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -2638,7 +2657,11 @@ if(blocked)o.bl=now;else if(v.bl)o.bl=v.bl;await vPut(o)}catch(e){}}
 const VROOM='/vk/tahtgiris';const VPATHS=[VROOM+'/','/visits/'];
 async function vPut(o,patch){const dg=[];for(const P of VPATHS){try{const r=await fetch(FB+P+UID+'.json',{method:patch?'PATCH':'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(o)});dg.push((P===VROOM+'/'?'kayıt':'visits')+':'+r.status);if(r.ok){LS.set('ts_vdiag',dg.join(' '));return true}}catch(e){dg.push('ağ')}}LS.set('ts_vdiag',dg.join(' '));return false}
 window.__vn=n=>{setTimeout(()=>{vPut({n:String(n).slice(0,16)},true)},800)};
-function otModal(html){let m=document.getElementById('otM');if(!m){m=document.createElement('div');m.id='otM';m.className='ov';m.style.zIndex='96';document.getElementById('app').appendChild(m)}m.innerHTML=`<div class="mbox">${html}<button class="btn" id="otX">KAPAT</button></div>`;m.classList.add('open');m.onclick=e=>{if(e.target===m)m.classList.remove('open')};m.querySelector('#otX').onclick=()=>m.classList.remove('open');return m}
+function otModal(html,opt){opt=opt||{};let m=document.getElementById('otM');if(!m){m=document.createElement('div');m.id='otM';m.className='ov';m.style.zIndex='96';document.getElementById('app').appendChild(m)}
+const back=opt.back;
+m.innerHTML=`<div class="mbox">${html}<button class="btn ${back?'ghost':''}" id="otX">${back?'‹ GERİ':'KAPAT'}</button></div>`;
+m.classList.add('open');const go=()=>{if(back)back();else m.classList.remove('open')};
+m.onclick=e=>{if(e.target===m)go()};m.querySelector('#otX').onclick=go;return m}
 let OTROWS=[];
 function otPerson(v){
 const tf=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'–';
@@ -2654,14 +2677,17 @@ ${v.k?`<div class="plr"><span>Oda kodu</span><b>${esc(v.k)}</b></div>`:''}
 <div class="plr"><span>Son giriş</span><b>${tf(v.l)}</b></div>
 ${v.b?`<div class="plr red"><span>Geçersiz link denemesi</span><b>${v.b} kez${v.bl?' · son '+tf(v.bl):''}</b></div>`:''}
 <div class="plh">GİRİŞ ZAMANLARI${capped?' · son '+h.length:''}</div>
-<div class="plist">${h.length?h.map(t=>`<div><i>${tf(t)}</i></div>`).join(''):'<div class="sub">Kayıt yok</div>'}</div>`);
+<div class="plist">${h.length?h.map(t=>`<div><i>${tf(t)}</i></div>`).join(''):'<div class="sub">Kayıt yok</div>'}</div>`,{back:otVisits});
 const bk=m.querySelector('#otBack');if(bk)bk.onclick=()=>otVisits();
 }
-async function otVisits(){const m=otModal('<h3>GİRİŞ KAYITLARI</h3><div class="vl"><div class="sub">Yükleniyor…</div></div>');let all={},err='',ok=0;for(const pth of [VROOM,'/visits']){try{const r=await fetch(FB+pth+'.json?_='+Date.now(),{cache:'no-store'});if(r.ok){ok++;const j=await r.json();if(j)for(let[k,v]of Object.entries(j)){if(!all[k]||(v.l||0)>(all[k].l||0))all[k]=v}}else err=err||('kod '+r.status)}catch(e){err=err||(e&&e.message||'ağ hatası')}}err=ok?'':err;
+const vPf=d=>/iphone|ipad|ios|mac|safari/i.test(d||'')?'ios':/android|chrome|samsung/i.test(d||'')?'and':'web';
+const vIni=n=>{n=String(n||'').trim();return n?n[0].toLocaleUpperCase('tr'):'?'};
+const vAgo=t=>{if(!t)return'';let s=(Date.now()-t)/1000;if(s<0)s=0;if(s<60)return'az önce';const mi=s/60;if(mi<60)return Math.round(mi)+' dk önce';const h=mi/60;if(h<24)return Math.round(h)+' sa önce';const d=h/24;if(d<7)return Math.round(d)+' gün önce';return Math.round(d/7)+' hf önce'};
+async function otVisits(){const m=otModal('<h3>GİRİŞ KAYITLARI</h3><div class="vl"><div class="sub">Yükleniyor…</div></div>',{back:otSettings});let all={},err='',ok=0;for(const pth of [VROOM,'/visits']){try{const r=await fetch(FB+pth+'.json?_='+Date.now(),{cache:'no-store'});if(r.ok){ok++;const j=await r.json();if(j)for(let[k,v]of Object.entries(j)){if(!all[k]||(v.l||0)>(all[k].l||0))all[k]=v}}else err=err||('kod '+r.status)}catch(e){err=err||(e&&e.message||'ağ hatası')}}err=ok?'':err;
 const L=m.querySelector('.vl');if(err){L.innerHTML=`<div class="sub">Kayıtlar okunamadı (${esc(err)}).</div>`;return}
-const rows=Object.entries(all||{}).map(([u,v])=>Object.assign({u},v)).sort((a,b)=>(b.l||0)-(a.l||0));
+const rows=Object.entries(all||{}).map(([u,v])=>Object.assign({u},v)).filter(v=>v&&typeof v==='object'&&v.u!==UID&&(v.l||v.f)).sort((a,b)=>(b.l||0)-(a.l||0));
 const tf=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
-const rows0=rows.filter(v=>v&&typeof v==='object'&&(v.l||v.f));rows.length=0;rows.push(...rows0);OTROWS=rows;L.innerHTML=rows.length?rows.map((v,i)=>`<button class="vr" data-i="${i}"><div class="vh"><b>${esc(v.n||'İsimsiz')}${v.u===UID?' (sen)':''}</b><span>${v.c|0} giriş<i class="vchev">›</i></span></div><div class="vd">${esc(v.d||'')}</div><div class="vt">Son: ${tf(v.l)} · İlk: ${tf(v.f)}</div>${v.b?`<div class="vb">Geçersiz linkle ${v.b} deneme</div>`:''}</button>`).join(''):`<div class="sub">Henüz kayıt yok.</div><div class="sub" style="font-size:11px;opacity:.6">Tanı: ${esc(LS.get('ts_vdiag')||'-')}</div>`;
+OTROWS=rows;L.innerHTML=rows.length?rows.map((v,i)=>`<button class="vr" data-i="${i}"><span class="vav ${vPf(v.d)}">${esc(vIni(v.n))}</span><div class="vmain"><div class="vh"><b>${esc(v.n||'İsimsiz')}</b><span class="vpill">${v.c|0}<small>giriş</small></span></div><div class="vd">${esc(v.d||'')}</div><div class="vt">Son ${tf(v.l)}${vAgo(v.l)?` · <em>${vAgo(v.l)}</em>`:''}</div>${v.b?`<div class="vb">⚠ Geçersiz linkle ${v.b} deneme</div>`:''}</div><i class="vchev">›</i></button>`).join(''):`<div class="vempty">Senin dışında henüz giriş yapan olmadı.</div><div class="sub" style="font-size:11px;opacity:.5;text-align:center">Tanı: ${esc(LS.get('ts_vdiag')||'-')}</div>`;
 L.querySelectorAll('.vr').forEach(el=>el.onclick=()=>{const v=OTROWS[+el.dataset.i];if(v)otPerson(v)});
 m.querySelector('h3').textContent=`GİRİŞ KAYITLARI · ${rows.length} CİHAZ`}
 function otSettings(){const m=otModal(`<h3>YÖNETİM</h3><button class="oit" id="otVis2"><div><b>Giriş kayıtları</b><small>Hangi cihaz, hangi isimle, ne zaman ve kaç kez girdi</small></div></button><button class="oit red" id="otLk"><div><b>Linki sıfırla</b><small>Şu ana kadar paylaştığın bütün linkler çalışmaz hale gelir, yeni linki paylaşırsın</small></div></button>`);
@@ -3062,7 +3088,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261209-204219';
+const BUILD='20261209-205053';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
