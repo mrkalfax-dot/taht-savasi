@@ -2350,7 +2350,7 @@ EFF['Darbe']=async({p})=>{const rs=rivals(p).filter(q=>!q.prot&&q.hand.length);i
 if(isLocal(p))await reveal('Darbe: rakiplerin elleri',rs.map(q=>({p:q})));
 let any=false;for(const q of rs){const cs=q.hand.filter(c=>c.name==='Kral'||c.name==='Kraliçe');if(cs.length){any=true;if(isMe(q))await showdown(p,q,'Darbe');else hurt(q);await takeSay(p,q,cs)}}
 if(!any)await say('Kral ya da Kraliçe çıkmadı',800)};
-EFF['Engel']=async({p,m,forced})=>{const n=forced?1:Math.max(1,m|0);const cs=rivals(p);const v=cs.length?await choosePlayer(p,cs,n>1?`Engel ×${n}: kim ${n} sıra engellensin?`:'Engel: kim engellensin?',{unprot:1,forced,ask:1}):null;if(!v)return fizzle(p,'hedef yok');
+EFF['Engel']=async({p,m,forced})=>{const n=Math.max(1,m|0);const cs=rivals(p);const v=cs.length?await choosePlayer(p,cs,n>1?`Engel ×${n}: kim ${n} sıra engellensin?`:'Engel: kim engellensin?',{unprot:1,forced,ask:1}):null;if(!v)return fizzle(p,'hedef yok');
 await hit(p,v,true,'Engel',async()=>{v.noDraw=(v.noDraw|0)+n;render();sfx('block');await say(n>1?T(v,`${v.noDraw} sıra boyunca engellisin`,`${v.name} ${v.noDraw} sıra boyunca çekemez, oynayamaz`):T(v,'Sırası gelene dek çekemez',`${v.name} sırası gelene kadar çekemez, oynayamaz`),1100,isMe(v)?'bad':'')})};
 EFF['Yardım']=async({p,m})=>{for(let k=0;k<m;k++){const cs=G.players.filter(q=>q.noDraw&&q!==p&&!q.out);if(!cs.length){if(!k)return fizzle(p,'engelli oyuncu yok');break}const v=await choosePlayer(p,cs,XT(k,m,'Yardım: kimin engeli kalksın?'),{ask:1});if(!v){if(!k)return fizzle(p);break}
 v.noDraw=0;render();sfx('good');await say(T(v,'Engelin kalktı',`${v.name} engeli kalktı`),800,'good')}};
@@ -3092,7 +3092,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261209-205708';
+const BUILD='20261209-212216';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
