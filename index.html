@@ -2188,6 +2188,12 @@ if(h){const a=document.getElementById('app').getBoundingClientRect(),r=h.getBoun
 el.querySelector('i').style.transform=`scaleX(${Math.min(1,left/turnMs()).toFixed(4)})`;el.querySelector('b').textContent=sec;el.classList.toggle('low',sec<=10);
 if(isMe(p)&&sec!==last&&sec<=5&&sec>0){try{sfx('tap')}catch(e){}}last=sec;if(left>0)_tmr=requestAnimationFrame(tick)};tick()}
 function timerHide(){cancelAnimationFrame(_tmr);const el=document.getElementById('turnTimer');if(el)el.style.display='none'}
+function uiAlive(){
+if(document.querySelector('#modal.open,#explain.on,#duel.on'))return true;
+if(G.targeting){try{renderOpps()}catch(e){}return true}
+if(G.pick){const z=document.getElementById('zone');return !!(z&&z.classList.contains('on')&&z.innerHTML&&z.innerHTML.length>8&&z.offsetParent!==null)}
+if(G.humanTurn||G.waitRes||G.chain||G.chainRes)return true;
+return false}
 async function decide(p,localFn,aiFn,tdef,lbl){
 if(p.ai)return aiFn();
 if(!NET.on)return localFn();
@@ -2199,7 +2205,7 @@ const q=NET.peek(seat,n);if(q)return take(q);
 NET.live();
 if(isMe(p)){try{const rr=(NET.room&&NET.room.round)||0;fb('PUT','/rooms/'+NET.code+'/m/'+rr+'_'+NET.seat+'_live',{r:rr,s:NET.seat,lv:n,rem:Math.max(0,until-Date.now())}).catch(()=>{})}catch(e){}
 if(NET.gone&&NET.gone[seat]&&!NET._ungone){NET._ungone=1;api('gone',{code:NET.code,token:NET.token,on:0}).catch(()=>{})}NET.mine=n;let tmo;const tp=new Promise(r=>{tmo=setTimeout(()=>r({__t:1}),Math.max(0,until-Date.now()))});timerShow(p,until);
-let wdIv=0;const wd=new Promise(res=>{let miss=0,rl=0;wdIv=setInterval(()=>{if(G!==g0){clearInterval(wdIv);return}const vis=G.pick||G.targeting||G.waitRes||G.chain||G.chainRes||G.humanTurn||document.querySelector('#modal.open,#explain.on,#duel.on');if(vis){miss=0;return}if(++miss>=2&&rl<3){miss=0;rl++;try{console.warn('decide watchdog: UI kayboldu, yeniden açılıyor');localFn().then(res)}catch(e){}}},800)});
+let wdIv=0;const wd=new Promise(res=>{let miss=0,rl=0;wdIv=setInterval(()=>{if(G!==g0){clearInterval(wdIv);return}let vis;try{vis=uiAlive()}catch(e){vis=true}if(vis){miss=0;return}if(++miss>=2&&rl<3){miss=0;rl++;try{console.warn('decide watchdog: UI kayboldu, yeniden açılıyor');try{NET.sync()}catch(e){}localFn().then(res)}catch(e){}}},800)});
 const d=await Promise.race([Date.now()>=until?Promise.resolve({__t:1}):localFn(),wd,NET.wait(seat,n).then(x=>({__q:x})),tp]);clearInterval(wdIv);clearTimeout(tmo);timerHide();if(G!==g0)throw new Error('abort');
 if(d.__q){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(d.__q)}
 if(d.__t){try{await Promise.race([NET.sync(),new Promise(r=>setTimeout(r,500))])}catch(e){}if(G!==g0)throw new Error('abort');const q3=NET.peek(seat,n);if(q3){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(q3)}
@@ -2993,7 +2999,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261209-013347';
+const BUILD='20261209-122937';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
