@@ -2377,7 +2377,7 @@ shuffle(pool);for(const [q,n] of ps){q.hand=pool.splice(0,n);q.hand.forEach(c=>{
 EFF['İntikam']=async({p,m,forced})=>{const bad=['Hazine','İntikam','Büyü','Asker','Kombo','Prenses','Fedai'];
 for(let k=0;k<m;k++){if(G.over)break;const cands=rivals(p).filter(q=>q.last&&!bad.includes(q.last.name));const v=cands.length?await choosePlayer(p,cands,XT(k,m,'İntikam: kimin son kartı?'),{forced:k?null:forced,ask:1}):null;if(!v){if(!k)return fizzle(p);break}
 const n=v.last.name;let t=null;if(TARG.has(n)){const ru=rivals(p),uf=ru.filter(q=>n==='Engel'?!q.noDraw:n==='İttifak'||n==='Şifacı'?true:q.hand.length>0);t=await choosePlayer(p,uf.length?uf:ru,XT(k,m,`İntikam: ${n} kime uygulansın?`),{unprot:1,ask:1});if(!t){if(!k)return fizzle(p,'hedef yok');break}}
-await say(T(p,`${m>1?`${k+1}. İntikam: `:''}${gen(v)} son kartını (${n}) kullanıyorsun`,`${p.name}, ${gen(v)} son kartını (${n}) kullanıyor${m>1?` (${k+1}/${m})`:''}`),1100);await EFF[n]({p,m:1,forced:t})}};
+const im=Math.max(1,v.lastM|0);await say(T(p,`${m>1?`${k+1}. İntikam: `:''}${gen(v)} son kartını (${n}${im>1?` ×${im}`:''}) kullanıyorsun`,`${p.name}, ${gen(v)} son kartını (${n}${im>1?` ×${im}`:''}) kullanıyor${m>1?` (${k+1}/${m})`:''}`),1100);await EFF[n]({p,m:im,forced:t})}};
 function explainStep(p,c,m){
 if(true)return Promise.resolve();
 const mt=M[c.name],e=$('#explain');
@@ -2410,7 +2410,7 @@ if(ROW){renderPiles()}
 else if(FXON()){const sr=rectOf($('#stageCard'));renderStage(null,null);const to=rectOf($('#disc .pc2'));G.hide.add(c.id);G.top=c;render();
 await fly(c,true,sr,to,{dur:480,rot:8});G.hide.delete(c.id);render()}
 else G.top=c}
-const _WRAP=['Asker','Kombo','Büyü','Prenses'];if(!(_WRAP.includes(c.name)&&p.last!==_last0))p.last=c;render();await sleep(250)}
+const _WRAP=['Asker','Kombo','Büyü','Prenses'];if(!(_WRAP.includes(c.name)&&p.last!==_last0)){p.last=c;p.lastM=m}render();await sleep(250)}
 const EVC={Kral:7,Vezir:4,Kraliçe:6,Prens:6,Prenses:4,Şövalye:1.4,Büyücü:1,Kahin:3,Şifacı:.2,Casus:3.5,Hırsız:3.4,Asker:2.2,Köylü:2.2,Tüccar:1.8};
 const dif=p=>p.diff||CFG.diff;
 function aiScore(p,c){const m=M[c.name];const noise={easy:4.5,normal:1.3,hard:.15}[dif(p)];
@@ -3034,7 +3034,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261209-133726';
+const BUILD='20261209-142306';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
