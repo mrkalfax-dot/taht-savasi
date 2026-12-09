@@ -1611,7 +1611,7 @@ const NODOUBLE=new Set(['Hazine','Kaos','Darbe','Fedai']);
 const CHAIN={Asker:2,Kombo:3};
 const CATN={char:'KARAKTER',draw:'KART ÇEKME',prot:'KORUMA',atk:'SALDIRI',rea:'TEPKİ',spe:'ÖZEL'};
 const HOUSES=[{n:'Ejderha',c:'#8E2A22',c2:'#4a120d'},{n:'Dinozor',c:'#2D5A8C',c2:'#142a45'},{n:'Goril',c:'#3E6B3A',c2:'#1c351a'},{n:'Maymun',c:'#6A3A85',c2:'#341b44'},{n:'Kartal',c:'#9A5A1E',c2:'#4d2b0c'},{n:'Aslan',c:'#B08A1E',c2:'#5a440a'},{n:'Kurt',c:'#4E5A66',c2:'#232a31'},{n:'Ayı',c:'#7A4A2A',c2:'#3b2211'},{n:'Şahin',c:'#1F7A78',c2:'#0d3a39'},{n:'Kaplan',c:'#C0601A',c2:'#5e2c08'}];
-const AINAMES=HOUSES.map(h=>h.n);
+const AINAMES=['Zuko','Luko','Cuko','Muko','Huko','Vuko','Buko','Puko','Ruko'];
 let MATCH={total:1,n:1,hist:[]};
 function mChipUpd(){const b=document.getElementById('mChip');if(!b)return;const on=!!(G&&MATCH&&MATCH.total>1);b.classList.toggle('hidden',!on);if(on){const t=`SKOR ${MATCH.n}/${MATCH.total}`;if(b.textContent!==t)b.textContent=t}}
 function matchBoard(){if(!G||!MATCH||MATCH.total<=1)return;const cols=MATCH.total,cur=MATCH.n-1;
@@ -2999,7 +2999,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261209-122937';
+const BUILD='20261209-123403';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
