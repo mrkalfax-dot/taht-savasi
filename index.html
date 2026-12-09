@@ -2363,8 +2363,8 @@ EFF['Salgın']=async({p,m})=>{await discardN(p,m,null,{title:`Salgın: ${m} kart
 EFF['Kıtlık']=async({p,m})=>{for(const q of rivals(p))await hit(p,q,false,'Kıtlık',()=>discardN(q,3*m,null,{title:`Kıtlık: ${3*m} kart at`}))};
 EFF['Arınma']=async({p})=>{const act=q=>discardCards(q,q.hand.filter(c=>M[c.name].type==='act'));for(const q of rivals(p))await hit(p,q,false,'Arınma',()=>act(q))};
 EFF['Savaş']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'Savaş: kimin elini göreceksin?',{unprot:1,forced,ask:1,mode:'hand'});if(!v)return fizzle(p,'hedef yok');
-await hit(p,v,true,'Savaş',async()=>{const [c]=await chooseCards(p,v.hand,1,{mode:'high',title:`${v.name} elinden bir kart çal`,sub:'O kartı hemen bir rakibe uygularsın.'});if(!c)return;await takeSay(p,v,[c]);
-if(pending(p,c)&&eligibleInner(p,c,true))await playCard(p,c,multFor(c,m),true)})};
+await hit(p,v,true,'Savaş',async()=>{const kn=Math.min(Math.max(1,m|0),v.hand.length);const cs=await chooseCards(p,v.hand,kn,{mode:'high',title:`${v.name} elinden ${kn} kart çal`,sub:'O kartları hemen uygularsın.'});if(!cs.length)return;await takeSay(p,v,cs);
+for(const c of cs){if(pending(p,c)&&eligibleInner(p,c,true))await playCard(p,c,1,true)}})};
 EFF['El Değiştir']=async({p,m,forced})=>{const done=new Set();for(let k=0;k<(forced?1:m);k++){const cs=rivals(p).filter(q=>!done.has(q));const v=cs.length?await choosePlayer(p,cs,XT(k,m,'El Değiştir: kiminle değiştireceksin?'),{unprot:1,forced,ask:1,mode:'hand'}):null;if(!v){if(!k)return fizzle(p,'hedef yok');break}done.add(v);
 await hit(p,v,true,'El Değiştir',async()=>{const a=p.hand,b=v.hand;p.hand=b;v.hand=a;[...a,...b].forEach(c=>{c.blocked=false;c.dbl=false});render();sfx('good');await say(T(p,`Elleriniz değişti: ${a.length} ↔ ${b.length}`,`${p.name} ve ${nm(v)} ellerini değiştirdi`),1200)})}};
 EFF['Yer Değiştir']=async({p,m})=>{for(let k=0;k<m;k++){const c1=rivals(p).filter(q=>!q.prot);if(!c1.length){if(!k)return fizzle(p,'hedef yok');break}
@@ -3034,7 +3034,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261209-145515';
+const BUILD='20261209-145806';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
