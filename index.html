@@ -1350,8 +1350,10 @@ html.L .hset .hpl{max-height:150px}html.L .hset #okb{margin-top:6px!important;mi
 #ownBox .olab{display:block}
 #ownBox .orow.one{grid-template-columns:1fr}
 #ownTools{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;display:flex;gap:8px;z-index:5}
-#ownTools button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#f3dc8c;background:radial-gradient(circle at 50% 30%,#3a2c1e,#0e0a06);box-shadow:0 0 0 1.5px #8a6a2c,0 4px 10px #0009}
-html:not(.own) #ownTools,#setup:has(#pMain.hidden) #ownTools{display:none!important}
+#ownToolsL{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;display:flex;gap:8px;z-index:5}
+#ownTools button,#ownToolsL button{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#f3dc8c;background:radial-gradient(circle at 50% 30%,#3a2c1e,#0e0a06);box-shadow:0 0 0 1.5px #8a6a2c,0 4px 10px #0009}
+#otLink{color:#eab28e;box-shadow:0 0 0 1.5px #9c5a3a,0 4px 10px #0009}
+html:not(.own) #ownTools,#setup:has(#pMain.hidden) #ownTools,html:not(.own) #ownToolsL,#setup:has(#pMain.hidden) #ownToolsL{display:none!important}
 #otM .mbox{max-width:460px;gap:9px;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
 #otM .oit{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px #3a2e20;text-align:left;width:100%;color:#e8dcc0;font:inherit}
 #otM .oit b{display:block;font-size:15px;color:#f3dc8c}#otM .oit small{display:block;font-size:12px;color:#a8977a;margin-top:2px;line-height:1.35}
@@ -1387,8 +1389,8 @@ html:not(.own) #ownTools,#setup:has(#pMain.hidden) #ownTools{display:none!import
 #otM .vmain{flex:1;min-width:0}
 #otM .vr .vh{display:flex;justify-content:space-between;gap:9px;align-items:center}
 #otM .vr .vh b{font-size:15.5px;color:#f3dc8c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#otM .vpill{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:3px;font:800 13px Inter,system-ui;line-height:1.1;color:#231704;background:linear-gradient(180deg,#ffe493,#e0b74a);padding:3px 10px 4px;border-radius:999px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-#otM .vpill small{font-size:9px;font-weight:800;opacity:.72;letter-spacing:.02em}
+#otM .vpill{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:4px;font:800 14px Inter,system-ui;line-height:1;color:#ffd86b;background:rgba(0,0,0,.34);box-shadow:inset 0 0 0 1px #6b5424;padding:5px 11px;border-radius:999px}
+#otM .vpill small{font-size:10px;font-weight:700;color:#bfa468;letter-spacing:.02em}
 #otM .vr .vd{font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #otM .vr .vt{font-size:11.5px;margin-top:2px}
 #otM .vr .vt em{font-style:normal;color:#e0b74a;font-weight:700}
@@ -1474,7 +1476,7 @@ html #hand .card.nw{box-shadow:0 0 0 3px #7fe3a0,0 0 20px rgba(127,227,160,.7),0
 <div id="app">
 <div id="ember"></div><div id="vign"></div>
 <div id="setup">
-<div id="ownTools"><button id="otSet" aria-label="Yönetim"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button></div><div class="hero"><div class="h1a">TAHT</div><div class="orn"><i></i><b>◆</b><i></i></div><div class="h1b">SAVAŞI</div></div>
+<div id="ownToolsL"><button id="otLink" aria-label="Linki sıfırla"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M19 3v4h-4"/></svg></button></div><div id="ownTools"><button id="otSet" aria-label="Yönetim"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button></div><div class="hero"><div class="h1a">TAHT</div><div class="orn"><i></i><b>◆</b><i></i></div><div class="h1b">SAVAŞI</div></div>
 <div class="fan" id="fan"></div>
 <div id="pMain" class="panel">
 <input id="myName" class="inp" maxlength="16" placeholder="Adın" autocomplete="off">
@@ -2690,8 +2692,9 @@ const tf=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',ho
 OTROWS=rows;L.innerHTML=rows.length?rows.map((v,i)=>`<button class="vr" data-i="${i}"><span class="vav ${vPf(v.d)}">${esc(vIni(v.n))}</span><div class="vmain"><div class="vh"><b>${esc(v.n||'İsimsiz')}</b><span class="vpill">${v.c|0}<small>giriş</small></span></div><div class="vd">${esc(v.d||'')}</div><div class="vt">Son ${tf(v.l)}${vAgo(v.l)?` · <em>${vAgo(v.l)}</em>`:''}</div>${v.b?`<div class="vb">⚠ Geçersiz linkle ${v.b} deneme</div>`:''}</div><i class="vchev">›</i></button>`).join(''):`<div class="vempty">Senin dışında henüz giriş yapan olmadı.</div><div class="sub" style="font-size:11px;opacity:.5;text-align:center">Tanı: ${esc(LS.get('ts_vdiag')||'-')}</div>`;
 L.querySelectorAll('.vr').forEach(el=>el.onclick=()=>{const v=OTROWS[+el.dataset.i];if(v)otPerson(v)});
 m.querySelector('h3').textContent=`GİRİŞ KAYITLARI · ${rows.length} CİHAZ`}
-function otSettings(){const m=otModal(`<h3>YÖNETİM</h3><button class="oit" id="otVis2"><div><b>Giriş kayıtları</b><small>Hangi cihaz, hangi isimle, ne zaman ve kaç kez girdi</small></div></button><button class="oit red" id="otLk"><div><b>Linki sıfırla</b><small>Şu ana kadar paylaştığın bütün linkler çalışmaz hale gelir, yeni linki paylaşırsın</small></div></button>`);
-m.querySelector('#otLk').onclick=()=>{m.classList.remove('open');$('#lkReset').click()};m.querySelector('#otVis2').onclick=()=>otVisits()}
+function otSettings(){const m=otModal(`<h3>YÖNETİM</h3><button class="oit" id="otVis2"><div><b>Giriş kayıtları</b><small>Hangi cihaz, hangi isimle, ne zaman ve kaç kez girdi</small></div></button>`);
+m.querySelector('#otVis2').onclick=()=>otVisits()}
+function otLinkPanel(){const m=otModal(`<h3>LİNK</h3><button class="oit red" id="otLk"><div><b>Linki sıfırla</b><small>Şu ana kadar paylaştığın bütün linkler çalışmaz hale gelir, yeni linki paylaşırsın. Basınca onay istenir.</small></div></button>`);m.querySelector('#otLk').onclick=()=>{m.classList.remove('open');$('#lkReset').click()}}
 async function fb(method,path,body){let last;for(let t=0;t<3;t++){try{const r=await fetch(FB+path+'.json',{method,headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw E('Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){last=e;if(e.status&&e.status<500)break;await nsleep(400*(t+1))}}throw last&&last.status?last:E('Bağlantı sorunu, internetini kontrol et',503)}
 const MY={round:-1,l:[],chain:Promise.resolve()};
 function sortedP(p){return Object.keys(p||{}).map(k=>({tok:k,name:String(p[k].name||'?').slice(0,14),ts:+p[k].ts||0})).sort((a,b)=>a.ts-b.ts||(a.tok<b.tok?-1:1))}
@@ -3042,6 +3045,7 @@ $('#lbStart').onclick=async()=>{try{$('#lbStart').disabled=true;await api('start
 $('#kodSave').onclick=async()=>{try{const k=await setKod(ki.value,(LS.get('ts_name')||$('#myName').value||'Kurucu').trim());ki.value=k;upd();toast('Oda kodun: '+k)}catch(e){toast(e.message||'Kaydedilemedi')}}}
 $('#masaShare').onclick=async()=>{try{const url=lkUrl(location.origin+location.pathname);const k=LS.get('ts_kod');const txt='Taht Savaşı! Bu linki bir kez aç ve Paylaş → Ana Ekrana Ekle yap.'+(k?' Oyun açınca uygulamada oda kodu olarak '+k+' yaz:':'');if(navigator.share){try{await navigator.share({title:'Taht Savaşı',text:txt,url});return}catch(e){return}}await navigator.clipboard.writeText(txt+' '+url);toast('Masa linki kopyalandı')}catch(e){toast('Masa linki hazırlanamadı')}};
 $('#otSet').onclick=()=>{sfx('tap');otSettings()};
+$('#otLink').onclick=()=>{sfx('tap');otLinkPanel()};
 $('#lkReset').onclick=async()=>{if(!confirm('Link sıfırlansın mı?\n\nŞu ana kadar paylaştığın bütün linkler çalışmaz hale gelir. Oynamak isteyenlere yeni linki göndermen gerekir.'))return;const a='abcdefghjkmnpqrstuvwxyz23456789';let k='';const r=crypto.getRandomValues(new Uint8Array(8));for(const x of r)k+=a[x%a.length];try{await fb('PUT','/lk',k);LS.set('ts_lk_own',k);toast('Link sıfırlandı. Eski linkler iptal.');setTimeout(()=>{if(confirm('Yeni linki şimdi paylaşmak ister misin?'))$('#masaShare').click()},400)}catch(e){toast('Sıfırlanamadı, interneti kontrol et')}};
 $('#lbLeave').onclick=()=>{const code=NET.code,host=NET.room&&NET.room.host===UID;try{const tid=LS.get('ts_table');if(host){if(tid)fb('PATCH','/rooms/'+tid+'/info',{cur:''}).catch(()=>{});fb('PATCH','/rooms/'+code+'/info',{status:'closed'}).catch(()=>{})}else if(code)fb('DELETE','/rooms/'+code+'/p/'+UID).catch(()=>{})}catch(e){}leaveRoom();if(OWNER)showPanel('pMain');else gateKod()};
 $('#takeBtn').onclick=async()=>{const p=G&&G.thinking;if(!p)return;const i=idxOf(p);const seat=Object.keys(NET.seatMap||{}).find(k=>NET.seatMap[k]===i);NET.hideTake();try{await api('move',{code:NET.code,token:NET.token,n:p.ni||0,forSeat:+seat,data:{k:'ai'}});await NET.sync()}catch(e){toast(e.message)}};
@@ -3088,7 +3092,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261209-205334';
+const BUILD='20261209-205708';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
