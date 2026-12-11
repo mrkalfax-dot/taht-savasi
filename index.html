@@ -1778,8 +1778,9 @@ const T=(p,a,b)=>isMe(p)?a:b;
 const lead=q=>total(q)/10+q.hand.length*.8;
 function rm(arr,c){const i=arr.indexOf(c);if(i>=0)arr.splice(i,1)}
 function cardVal(c){const m=M[c.name];if(c.blocked)return .1;if(m.type==='char')return m.pts/10+.5;if(c.name==='Hazine')return 9;if(c.name==='Fedai')return 2.4;return 1.2}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){let old=null;try{old=localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}if(k==='ts_name'&&v&&v!==old){try{window.__vn&&window.__vn(v)}catch(e){}}}};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function cleanName(s){return String(s==null?'':s).replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().slice(0,16)}
+const LS={get(k){try{const r=localStorage.getItem(k);return k==='ts_name'&&r!=null?cleanName(r):r}catch(e){return null}},set(k,v){if(k==='ts_name')v=cleanName(v);let old=null;try{old=localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}if(k==='ts_name'&&v&&v!==old){try{window.__vn&&window.__vn(v)}catch(e){}}}};
 let AC=null;
 let MB=null;
 function sfxBus(){if(MB&&MB.ctx===AC)return MB.in;const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1900;lp.Q.value=.2;
@@ -2019,15 +2020,13 @@ function zoomScore(){const m=me();const hi=handInfo(m);const z=$('#zoom');
 z.innerHTML=`<div class="zw"><div class="zt"><i style="color:var(--gold)">PUANIN</i><b>${hi.total} puan</b>Elindeki karakterler: ${hi.sum}${hi.od?'<br>Hazine elinde: puanın ×2':''}<br><br><span style="color:var(--mut);font-size:13px">Oyun sonunda elinde kalan karakterlerin puanı toplanır. Rakiplerin elleri gizlidir; oyun sonunda açılır.</span></div><div class="zh">Kapatmak için dokun</div></div>`;
 z.classList.add('open');z.onclick=()=>z.classList.remove('open')}
 function burst(x,y,col,n=16){if(!FXON())return;const f=$('#fx');for(let i=0;i<n;i++){const d=document.createElement('div');d.className='bp';d.style.cssText=`left:${x-3}px;top:${y-3}px;background:${col};color:${col}`;f.appendChild(d);const a=Math.PI*2*i/n+Math.random()*.4,r=40+Math.random()*60;d.animate([{transform:'translate(0,0) scale(1.2)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(.2)`,opacity:0}],{duration:(560+Math.random()*300)*CFG.speed,easing:'cubic-bezier(.2,.7,.3,1)'}).finished.then(()=>d.remove())}}
-function floatText(x,y,t,col){if(!FXON())return;const d=document.createElement('div');d.className='pt-fly';d.textContent=t;d.style.cssText=`left:${x-35}px;top:${y-14}px;color:${col||'#F3DC8C'}`;$('#fx').appendChild(d);d.animate([{transform:'translateY(0) scale(.6)',opacity:0},{transform:'translateY(-16px) scale(1.25)',opacity:1,offset:.25},{transform:'translateY(-64px) scale(1)',opacity:0}],{duration:1200*CFG.speed,easing:'ease-out'}).finished.then(()=>d.remove())}
+
 function rectOf(el){const r=el.getBoundingClientRect(),a=$('#app').getBoundingClientRect();return{x:r.left-a.left+r.width/2,y:r.top-a.top+r.height/2,w:r.width,h:r.height}}
 function avatarOf(p){const el=isMe(p)?$('#meAv'):document.querySelector(`.opp[data-p="${idxOf(p)}"] .med, .opp[data-p="${idxOf(p)}"] .avw`);return el?rectOf(el):{x:200,y:100,w:40,h:40}}
 function anchorOf(p,c){
 if(isMe(p)){const el=c&&document.querySelector(`#hand [data-id="${c.id}"]`);if(el){const r=rectOf(el);return{x:r.x,y:r.y,w:handGeom(me().hand.length).w}}const r=rectOf($('#hand'));return{x:r.x,y:r.y,w:90}}
 const r=avatarOf(p);return{x:r.x,y:r.y,w:26}}
-function sarayAnchor(p,c){
-if(isMe(p)){const r=rectOf($('#mySaray'));return{x:r.x,y:r.y,w:42}}
-const r=avatarOf(p);return{x:r.x,y:r.y,w:22}}
+
 function mkGhost(c,face,w,x,y){const g=document.createElement('div');g.className='gh';const h=w*1.42;g.style.cssText=`width:${w}px;height:${h}px;left:${x-w/2}px;top:${y-h/2}px`;g.innerHTML=face&&c?cardHTML(c,{w}):backHTML(w);$('#fx').appendChild(g);return g}
 const SOFT='cubic-bezier(.42,0,.28,1)';
 async function fly(c,face,from,to,o={}){
@@ -2043,11 +2042,7 @@ const kf=[
 const a=gh.animate(kf,{duration:dur,delay:(o.delay||0)*CFG.speed,fill:'both',easing:SOFT});
 let fa=null;if(o.flip){const gi=gh.querySelector('.gin');fa=gi.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(180deg)',offset:.25},{transform:'rotateY(0deg)'}],{duration:dur,delay:(o.delay||0)*CFG.speed,fill:'both',easing:SOFT})}
 await a.finished;gh.remove();if(G!==g0)throw new Error('abort')}
-async function flipAt(c,rect){
-if(!FXON())return;const g0=G;const gh=mkGhost(c,false,rect.w,rect.x,rect.y);
-await gh.animate([{transform:'perspective(600px) rotateY(0)'},{transform:'perspective(600px) rotateY(90deg)'}],{duration:260*CFG.speed,fill:'forwards',easing:'cubic-bezier(.45,0,.55,1)'}).finished;
-gh.innerHTML=cardHTML(c,{w:rect.w});
-await gh.animate([{transform:'perspective(600px) rotateY(-90deg)'},{transform:'perspective(600px) rotateY(0)'}],{duration:260*CFG.speed,fill:'forwards',easing:'cubic-bezier(.45,0,.55,1)'}).finished;gh.remove();if(G!==g0)throw new Error('abort')}
+
 async function arrow(src,v,col){if(!FXON())return;const a=avatarOf(src),b=avatarOf(v);const NS='http://www.w3.org/2000/svg';
 const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','arr');
 const mx=(a.x+b.x)/2,my=Math.min(a.y,b.y)-(Math.abs(a.x-b.x)<40?0:30)+(Math.abs(a.x-b.x)<40?(a.x<200?60:-60):0);
@@ -2110,7 +2105,7 @@ try{burst(b.x,b.y,col,18)}catch(e){}
 G.log.push({msg:`${src.name} → ${v.name}: ${cname}`,tone:vm?'bad':''});
 await sleep(Math.round((vm?700:480)*sp));sv.classList.add('out');tok.classList.add('out');setTimeout(()=>{sv.remove();tok.remove();ring.remove();if(se)se.classList.remove('atkCharge');if(ve)ve.classList.remove('struck','me')},420);if(G!==g0)throw new Error('abort')}
 function dWg(){return isL()&&LV.TB?Math.round(Math.max(56,Math.min(118,(LV.TB-LV.TT-38)/1.41))):132}
-function dW(){return isL()&&LV.TB?Math.round(Math.min(132,(LV.TB-LV.TT-16)/1.41)):132}
+
 async function guessReveal(p,v,name,ok){
 if(!FXON()||CFG.fast)return;const g0=G;const d=$('#duel');const vm=isMe(v),pm=isMe(p);
 d.className='on guess'+(vm?' me':'');const gw=dWg();
@@ -2146,11 +2141,7 @@ if(!FXON()){G.top=cards[cards.length-1];return}
 render();const to=rectOf($('#disc .pc2'));
 await Promise.all(cards.map((c,i)=>fly(c,true,srcs[i],to,{delay:i*120,dur:520,rot:(i%2?1:-1)*10}).then(()=>{G.top=c;G.hide.delete(c.id);renderPiles()})));
 cards.forEach(c=>G.hide.delete(c.id));render();sfx('hit')}
-async function shuffleIn(v,cards){
-const srcs=cards.map(c=>anchorOf(v,c));
-for(const c of cards){rm(v.hand,c);c.blocked=false;c.dbl=false;G.deck.push(c)}shuffle(G.deck);
-if(!FXON())return;render();const to=rectOf($('#deck .pc2'));
-await Promise.all(cards.map((c,i)=>fly(c,false,srcs[i],to,{delay:i*120,dur:520})));render()}
+
 async function discardN(p,n,filter,o={}){
 const pool=p.hand.filter(filter||(()=>true));if(!pool.length)return;
 if(o.random){for(let i=0;i<n;i++){const pl=p.hand.filter(filter||(()=>true));if(!pl.length)break;await discardCards(p,[pl[R()*pl.length|0]])}return}
@@ -2191,7 +2182,7 @@ function reveal(title,groups){if(CFG.fast)return Promise.resolve();const lim=vie
 const until=Date.now()+lim;const me0=me();timerShow(me0,until);const tid=_tmrId;
 const rp=reveal0(title,groups);const myPick=G.pick;const myModal=document.querySelector('#modal.open')?document.querySelector('#modal').innerHTML:null;let to;
 return Promise.race([rp,new Promise(r=>{to=setTimeout(r,lim)})]).then(()=>{clearTimeout(to);if(tid===_tmrId)timerHide();if(G===g0&&myPick&&G.pick===myPick){endPick()}if(G===g0&&myModal!=null&&document.querySelector('#modal.open')&&document.querySelector('#modal').innerHTML===myModal)closeModal()})}
-function reveal0(title,groups){if(isL())return revealL(title,groups);return new Promise(res=>{const m=modalEl();m.innerHTML=`<div class="mbox"><h3>${title}</h3>${groups.map(g=>`<div class="div"></div><div class="sub"><b style="color:var(--gold2)">${g.p.name}</b> · ${g.p.hand.length} kart</div><div class="grid">${g.p.hand.map(c=>cardHTML(c,{w:62})).join('')||'<span class="sub">(boş)</span>'}</div>`).join('')}<button class="btn primary" id="okb">Tamam</button></div>`;m.classList.add('open');m.querySelector('#okb').onclick=()=>{closeModal();res()}})}
+function reveal0(title,groups){if(isL())return revealL(title,groups);return new Promise(res=>{const m=modalEl();m.innerHTML=`<div class="mbox"><h3>${title}</h3>${groups.map(g=>`<div class="div"></div><div class="sub"><b style="color:var(--gold2)">${esc(g.p.name)}</b> · ${g.p.hand.length} kart</div><div class="grid">${g.p.hand.map(c=>cardHTML(c,{w:62})).join('')||'<span class="sub">(boş)</span>'}</div>`).join('')}<button class="btn primary" id="okb">Tamam</button></div>`;m.classList.add('open');m.querySelector('#okb').onclick=()=>{closeModal();res()}})}
 function pickName(title){if(isL())return pickNameL(title);return new Promise(res=>{const m=modalEl();m.innerHTML=`<div class="mbox"><h3>${title}</h3><div class="names">${NAMES.map(n=>`<button data-n="${n}">${cardHTML({id:'n',name:n},{w:50})}${n}</button>`).join('')}</div></div>`;m.classList.add('open');m.querySelectorAll('.names button').forEach(b=>b.onclick=()=>{sfx('tap');closeModal();res(b.dataset.n)})})}
 /* kurucu araçları: oyun içi ayar ve oyuncu atma */
 const isHost=()=>NET.on&&NET.room&&NET.room.host===UID;
@@ -2212,7 +2203,7 @@ m.querySelectorAll('.hpl button').forEach(b=>b.onclick=()=>confirmKick(G.players
 function confirmKick(p){const m=modalEl();m.innerHTML=`<div class="mbox"><h3>${esc(p.name)} oyundan atılsın mı?</h3><div class="sub">Oyundan çıkar, bu odaya bir daha giremez. Elindeki kartlar oyunda kalır, sırası gelince pas geçilir.</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="kNo" style="flex:1">Vazgeç</button><button class="btn primary" id="kYes" style="flex:1;background:linear-gradient(180deg,#ff8a6a,#c0391b);color:#fff">AT</button></div></div>`;
 m.classList.add('open');m.querySelector('#kNo').onclick=closeModal;m.querySelector('#kYes').onclick=async()=>{closeModal();await kickPlayer(p)}}
 function showOpp(p){const m=modalEl();const played=p.played.slice(-6).reverse();const i=p.house;
-m.innerHTML=`<div class="mbox"><div style="display:flex;align-items:center;gap:12px;justify-content:center"><div style="width:46px;height:54px">${isMe(p)?crestSVG(esc((p.name||'S')[0].toLocaleUpperCase('tr')),'#a87a20'):crestSVG(esc((p.name||'?')[0].toLocaleUpperCase('tr')),OPPC[i%OPPC.length])}</div><div style="text-align:left"><h3 style="text-align:left">${p.name}</h3><div class="sub" style="text-align:left">Elinde ${p.hand.length} kart${p.prot?` · 🛡 ${p.prot} tur korunuyor`:''}${p.noDraw?' · engelli':''}</div></div></div><div class="div"></div><div class="lab" style="text-align:center">SON OYNADIKLARI</div><div class="grid">${played.map(c=>cardHTML(c,{w:58})).join('')||'<span class="sub">Henüz yok</span>'}</div>${isHost()&&!p.ai&&!isMe(p)&&!(NET.kicked&&NET.kicked[idxOf(p)])?'<button class="btn" id="kickb" style="margin-bottom:6px;border-color:#ff8a6a;color:#ffb0a0">Oyundan at</button>':''}<button class="btn primary" id="okb">Kapat</button></div>`;
+m.innerHTML=`<div class="mbox"><div style="display:flex;align-items:center;gap:12px;justify-content:center"><div style="width:46px;height:54px">${isMe(p)?crestSVG(esc((p.name||'S')[0].toLocaleUpperCase('tr')),'#a87a20'):crestSVG(esc((p.name||'?')[0].toLocaleUpperCase('tr')),OPPC[i%OPPC.length])}</div><div style="text-align:left"><h3 style="text-align:left">${esc(p.name)}</h3><div class="sub" style="text-align:left">Elinde ${p.hand.length} kart${p.prot?` · 🛡 ${p.prot} tur korunuyor`:''}${p.noDraw?' · engelli':''}</div></div></div><div class="div"></div><div class="lab" style="text-align:center">SON OYNADIKLARI</div><div class="grid">${played.map(c=>cardHTML(c,{w:58})).join('')||'<span class="sub">Henüz yok</span>'}</div>${isHost()&&!p.ai&&!isMe(p)&&!(NET.kicked&&NET.kicked[idxOf(p)])?'<button class="btn" id="kickb" style="margin-bottom:6px;border-color:#ff8a6a;color:#ffb0a0">Oyundan at</button>':''}<button class="btn primary" id="okb">Kapat</button></div>`;
 m.classList.add('open');m.querySelector('#okb').onclick=closeModal;const kb=m.querySelector('#kickb');if(kb)kb.onclick=()=>confirmKick(p)}
 const TSECS=[10,15,20,30,40,60];
 function turnMs(){return window.__tms||((NET.on&&NET.room&&TSECS.includes(NET.room.tsec|0)?NET.room.tsec:40)*1000)}
@@ -2339,12 +2330,6 @@ await hit(p,v,true,'Kahin',async()=>{const name=(await decide(p,()=>pickName('Ha
 if(!name){await say(T(p,'Süre doldu — tahmin yapılmadı',`${p.name}: süre doldu, tahmin yok`),900);return}
 const has=v.hand.some(c=>c.name===name);await guessReveal(p,v,name,has);
 if(has){const kn=Math.min(2*m,v.hand.length);const c=await chooseCards(p,v.hand,kn,{mode:'high',title:`Doğru bildin! ${v.name} elinden ${kn} kart al`});await takeSay(p,v,c)}else if(!FXON())await say(T(v,`Elinde ${name} yok!`,`${p.name} bilemedi`),0)})};
-EFF['Kraliçe']=async({p,m})=>{const rs=rivals(p).filter(q=>!q.prot&&q.hand.length);if(!rs.length)return fizzle(p,'hedef yok');
-if(isLocal(p))await reveal('Kraliçe: rakiplerin elleri',rs.map(q=>({p:q})));
-for(const q of rs)if(isMe(q))await showdown(p,q,'Kraliçe');
-const pool=[];rs.forEach(q=>q.hand.forEach(c=>pool.push(c)));const n=Math.min(3*m,pool.length);
-const got=await chooseCards(p,pool,n,{mode:'high',title:`Kraliçe: ${n} kart al`,sub:'Tüm rakiplerin ellerini gördün.'});
-for(const q of rs){const cs=got.filter(c=>q.hand.includes(c));if(cs.length){if(!isMe(q))hurt(q);await takeSay(p,q,cs)}}};
 EFF['Kraliçe']=EFF['Kraliçe2'];
 EFF['Darbe']=async({p})=>{const rs=rivals(p).filter(q=>!q.prot&&q.hand.length);if(!rs.length)return fizzle(p,'hedef yok');
 if(isLocal(p))await reveal('Darbe: rakiplerin elleri',rs.map(q=>({p:q})));
@@ -2432,21 +2417,8 @@ else if(FXON()){const sr=rectOf($('#stageCard'));renderStage(null,null);const to
 await fly(c,true,sr,to,{dur:480,rot:8});G.hide.delete(c.id);render()}
 else G.top=c}
 const _WRAP=['Asker','Kombo','Büyü','Prenses'];if(!(_WRAP.includes(c.name)&&p.last!==_last0)){p.last=c;p.lastM=m}render();await sleep(250)}
-const EVC={Kral:7,Vezir:4,Kraliçe:6,Prens:6,Prenses:4,Şövalye:1.4,Büyücü:1,Kahin:3,Şifacı:.2,Casus:3.5,Hırsız:3.4,Asker:2.2,Köylü:2.2,Tüccar:1.8};
 const dif=p=>p.diff||CFG.diff;
-function aiScore(p,c){const m=M[c.name];const noise={easy:4.5,normal:1.3,hard:.15}[dif(p)];
-const tg=rivals(p).filter(q=>!q.prot);let s;
-if(m.type==='char'){s=(EVC[c.name]||1)-m.pts*.09;if(c.name==='Büyücü'&&!rivals(p).some(q=>q.prot))s-=4}
-else{s=({'Tek Atış':2.2,'Çifte Şans':3,'Takviye':3.6,'Bolluk':3.4,'Ganimet':2.6,'Kalkan':2.2,'Ateşkes':1.4,'İttifak':1.2,'İsyan':1.4,'Salgın':1.4,'Olta':.9,'Şans':3.4,'Zehir':3,'İhanet':4,'Savaş':3.2,'Engel':1.8,'Kana Susamış':3,'Deprem':1.2,'Kıtlık':3.2,'Kaos':1.4,'Büyü':3,'İntikam':1.5,'Harakiri':-.5,'Fedai':-3,'Ödül':2.8,'Kombo':3,'Darbe':1.6,'Arınma':1,'Yardım':-4,'Yer Değiştir':.4,'El Değiştir':0})[c.name]??1;
-if(c.name==='Harakiri'&&p.hand.some(x=>x.blocked))s+=3;
-if(c.name==='Yardım'&&G.players.some(q=>q.noDraw&&q!==p&&!q.out))s+=4;
-if(c.name==='El Değiştir'){const mx=Math.max(0,...tg.map(total));s=Math.max(-2,Math.min(4,(mx-total(p))/25))}
-if(c.name==='Arınma')s+=tg.reduce((a,q)=>a+q.hand.filter(x=>M[x.name].type==='act').length,0)/4}
-if(M[c.name].atk&&!tg.length&&c.name!=='Yer Değiştir')s-=5;
-if(['Tek Atış','Çifte Şans','Takviye','Bolluk','Ganimet'].includes(c.name)&&p.hand.length>=12)s-=2;
-{const d=dif(p);let v=evHard(p,c)/10+(d==='easy'&&m.type==='char'?m.pts*.05:0)+R()*({easy:6,normal:2.6,hard:.08}[d]);if(d==='hard')v+=hardBias(p,c);return v}
-return s+R()*noise}
-
+function aiScore(p,c){const m=M[c.name];const d=dif(p);let v=evHard(p,c)/10+(d==='easy'&&m.type==='char'?m.pts*.05:0)+R()*({easy:6,normal:2.6,hard:.08}[d]);if(d==='hard')v+=hardBias(p,c);return v}
 function evHard(p,c){const D=21,W=.5,rv=rivals(p),tg=rv.filter(q=>!q.prot);const nm=c.name,m=M[nm];
 const pv=x=>x.blocked?0:pts(x),srt=q=>q.hand.map(pv).sort((a,b)=>b-a),top=(q,k)=>q?srt(q).slice(0,k).reduce((a,b)=>a+b,0):0;
 const avg=q=>q&&q.hand.length?handInfo(q).sum/q.hand.length:0;const lead=tg.slice().sort((a,b)=>total(b)-total(a))[0];
@@ -2578,7 +2550,7 @@ if(G.resolve)G.resolve({rows:rows.map(r=>({n:r.p.name,s:r.s,h:r.h,t:r.t})),log:G
 function newGame(spec){
 RNG=spec&&spec.seed!=null?mulberry(spec.seed):Math.random;
 const deck=[];let id=0;for(const n of NAMES)for(let i=0;i<M[n].count;i++)deck.push({id:id++,name:n});shuffle(deck);
-const players=spec?spec.players.map(x=>({name:x.name,ai:!!x.ai,house:x.house})):[{name:(LS.get('ts_name')||'Sen'),ai:false,house:0},...AINAMES.slice(0,CFG.opps).map((n,i)=>({name:n,ai:true,house:i}))];
+const players=spec?spec.players.map(x=>({name:cleanName(x.name)||'Oyuncu',ai:!!x.ai,house:x.house})):[{name:(LS.get('ts_name')||'Sen'),ai:false,house:0},...AINAMES.slice(0,CFG.opps).map((n,i)=>({name:n,ai:true,house:i}))];
 if(CFG.autoHuman&&!spec)players[0].ai=true;if(CFG.d0&&!spec)players[0].diff=CFG.d0;
 players.forEach(p=>{Object.assign(p,{hand:[],saray:[],played:[],prot:0,noDraw:false,last:null,ni:0})});
 {const e=document.getElementById('explain');if(e)e.classList.remove('on');const z=document.getElementById('zone');if(z){z.className='';z.innerHTML=''}const g=document.getElementById('game');if(g)g.classList.remove('zfull','zmine')}
@@ -2638,7 +2610,7 @@ const TS={'.sv':'timestamp'};
 const OWNER=LS.get('ts_owner')||'';
 try{const k0=new URLSearchParams(location.search).get('k');if(k0)LS.set('ts_lk',k0)}catch(e){}
 let LK_BAD=false;
-async function lkCur(){try{const r=await fetch(FB+'/lk.json?_='+Date.now(),{cache:'no-store'});if(!r.ok)return undefined;return await r.json()}catch(e){return undefined}}
+async function lkCur(){try{const ac=typeof AbortController!=='undefined'?new AbortController():null;if(ac)setTimeout(()=>{try{ac.abort()}catch(e){}},6000);const r=await fetch(FB+'/lk.json?_='+Date.now(),{cache:'no-store',signal:ac?ac.signal:undefined});if(!r.ok)return undefined;return await r.json()}catch(e){return undefined}}
 async function lkOK(){if(OWNER)return true;const c=await lkCur();if(c===undefined)return !LK_BAD;LK_BAD=!!c&&LS.get('ts_lk')!==c;return !LK_BAD}
 function lkBlock(){LK_BAD=true;try{if(typeof NET!=='undefined'&&NET.code&&!(typeof G!=='undefined'&&G))leaveRoom()}catch(e){}const g=$('#gateTxt');if(g)g.innerHTML='<div style="font:700 20px var(--serif);color:#f3d27a;margin-bottom:10px">Bu link artık geçerli değil</div><div style="font-size:14px;opacity:.85">Oyunu kuran kişiden yeni linki iste.</div>';const sb=$('#gateSoloBox');if(sb)sb.style.display='none';showPanel('pGate')}
 function lkUrl(base){const c=LS.get('ts_lk_own')||'';if(!c)return base;return base+(base.includes('?')?'&':'?')+'k='+c}
@@ -2695,7 +2667,7 @@ m.querySelector('h3').textContent=`GİRİŞ KAYITLARI · ${rows.length} CİHAZ`}
 function otSettings(){const m=otModal(`<h3>YÖNETİM</h3><button class="oit" id="otVis2"><div><b>Giriş kayıtları</b><small>Hangi cihaz, hangi isimle, ne zaman ve kaç kez girdi</small></div></button>`);
 m.querySelector('#otVis2').onclick=()=>otVisits()}
 function otLinkPanel(){const m=otModal(`<h3>LİNK</h3><button class="oit red" id="otLk"><div><b>Linki sıfırla</b><small>Şu ana kadar paylaştığın bütün linkler çalışmaz hale gelir, yeni linki paylaşırsın. Basınca onay istenir.</small></div></button>`);m.querySelector('#otLk').onclick=()=>{m.classList.remove('open');$('#lkReset').click()}}
-async function fb(method,path,body){let last;for(let t=0;t<3;t++){try{const r=await fetch(FB+path+'.json',{method,headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw E('Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){last=e;if(e.status&&e.status<500)break;await nsleep(400*(t+1))}}throw last&&last.status?last:E('Bağlantı sorunu, internetini kontrol et',503)}
+async function fb(method,path,body){let last;for(let t=0;t<3;t++){const ac=typeof AbortController!=='undefined'?new AbortController():null;const to=ac?setTimeout(()=>{try{ac.abort()}catch(e){}},12000):0;try{const r=await fetch(FB+path+'.json',{method,signal:ac?ac.signal:undefined,headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw E('Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){last=e;if(e.status&&e.status<500)break;await nsleep(400*(t+1))}finally{clearTimeout(to)}}throw last&&last.status?last:E('Bağlantı sorunu, internetini kontrol et',503)}
 const MY={round:-1,l:[],chain:Promise.resolve()};
 function sortedP(p){return Object.keys(p||{}).map(k=>({tok:k,name:String(p[k].name||'?').slice(0,14),ts:+p[k].ts||0})).sort((a,b)=>a.ts-b.ts||(a.tok<b.tok?-1:1))}
 function parseL(x){try{return JSON.parse(x)}catch(e){return[]}}
@@ -2712,7 +2684,7 @@ for(const s in ls){let l=ls[s];if(ais[s]!=null)l=l.slice(0,ais[s]);l.forEach((da
 for(const s in hs)for(const k in hs[s]){const l=ls[s]||[];if(l[+k]==null&&!(ais[s]!=null&&+k>=ais[s])){try{moves.push({seat:+s,n:+k,data:JSON.parse(hs[s][k])})}catch(e){}}}
 for(const s in ais){moves.push({seat:+s,n:ais[s],data:{k:'ai'}});if(+s===NET.seat&&MY.round===r&&MY.l.length>ais[s]){setTimeout(()=>location.reload(),300)}}
 if(NET.seat>=0&&ls[NET.seat]&&MY.round!==r){MY.round=r;MY.l=ls[NET.seat].slice()}
-return{room:{status:info.status||'lobby',ai:info.ai||0,diff:info.diff||'normal',seed:info.seed||0,round:r,total:info.total||1,mr:info.mr||1,hist:info.hist||'',tsec:info.tsec||40,host:info.host,v:info.v||''},players:pl.map((p,i)=>({seat:i,name:p.name,tok:p.tok})),moves,joins,kicks,ban:(()=>{try{return JSON.parse(info.ban||'[]')}catch(e){return[]}})(),reqs:reqsOf(c),chats:Object.entries(c.m||{}).filter(([k,d])=>d&&d.ch&&d.r===r).map(([k,d])=>Object.assign({k},d)).sort((a,b)=>a.k<b.k?-1:1)}}
+return{room:{status:info.status||'lobby',ai:info.ai||0,diff:info.diff||'normal',seed:info.seed||0,round:r,total:info.total||1,mr:info.mr||1,hist:info.hist||'',tsec:info.tsec||40,host:info.host,v:info.v||''},players:pl.map((p,i)=>({seat:i,name:cleanName(p.name)||'Oyuncu',tok:p.tok})),moves,joins,kicks,ban:(()=>{try{return JSON.parse(info.ban||'[]')}catch(e){return[]}})(),reqs:reqsOf(c),chats:Object.entries(c.m||{}).filter(([k,d])=>d&&d.ch&&d.r===r).map(([k,d])=>Object.assign({k},d)).sort((a,b)=>a.k<b.k?-1:1)}}
 const API={
 async create(b){if(!OWNER)throw E('Oda sadece oyunun sahibi tarafından kurulabilir',403);const c=newId();
 const r=await fetch(FB+'/keys/'+c+'.json',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(OWNER)});
@@ -2822,7 +2794,7 @@ $('#gpBtn').onclick=()=>{const v=($('#gpIn').value||'').trim();const mm=v.match(
 if(!mm&&!mo){$('#gpErr').textContent='Bu bir Taht Savaşı linki değil';return}
 if(mm){LS.set('ts_masa',mm[1]);try{history.replaceState(null,'',location.pathname+'?masa='+mm[1])}catch(e){}}
 location.replace(location.pathname+'?'+(mo?'oda='+mo[1]+'&':'')+(mm?'masa='+mm[1]:''))}}
-function masaLink(){const tid=LS.get('ts_table');return location.origin+location.pathname+(tid?'?masa='+tid:'')}
+
 let _mf=0;
 async function masaFlow(tid,auto){const my=++_mf;const g=$('#gateTxt');LS.set('ts_masa',tid);auto=auto!==false;
 const show=(h)=>{if(my!==_mf)return;g.innerHTML=h+'<div style="margin-top:14px"><button class="btn ghost" id="mfChg" style="font-size:12px;padding:6px 12px">Kodu değiştir</button></div>';showPanel('pGate');const c=$('#mfChg');if(c)c.onclick=()=>{LS.set('ts_masa','');gateKod()}};
@@ -3011,7 +2983,7 @@ if(!rq){const rr=info.round||0;rp='/rooms/'+code+'/m/'+rr+'_req_'+tok;try{const 
 
 /* düşen oyuncu: aynı linkle kaldığı yerden devam (başka tarayıcı/telefon olsa da adını seçerek) */
 async function onlineToks(code,pl){try{const info=await fb('GET','/rooms/'+code+'/info');const r=(info&&info.round)||0;const pk='/rooms/'+code+'/m/'+r+'_probe_'+UID.slice(0,8);await fb('PUT',pk,{r,pb:1,t:TS});const pr=await fb('GET',pk);const now=pr&&pr.t||0;fb('DELETE',pk).catch(()=>{});const m=await fb('GET','/rooms/'+code+'/m')||{};const on=new Set();for(const d of Object.values(m)){if(d&&d.pg&&d.r===r&&now-(d.t||0)<50000){const x=pl.find(y=>y.seat===d.s);if(x)on.add(x.tok)}}return on}catch(e){return new Set()}}
-function reclaimSeat(code,pl,joins,req,ban){const g=$('#gateTxt');pl=pl.map((x,i)=>x.seat==null?Object.assign({},x,{seat:i}):x).concat((joins||[]).map(j=>({tok:j.tok,name:j.name,seat:j.seat})));if(req&&(req.st==='wait'||req.st==='next')){joinRequest(code,req.name||LS.get('ts_name')||'Oyuncu');return}
+function reclaimSeat(code,pl,joins,req,ban){const g=$('#gateTxt');pl=pl.map((x,i)=>x.seat==null?Object.assign({},x,{seat:i}):x).concat((joins||[]).map(j=>({tok:j.tok,name:cleanName(j.name)||'Oyuncu',seat:j.seat})));if(req&&(req.st==='wait'||req.st==='next')){joinRequest(code,req.name||LS.get('ts_name')||'Oyuncu');return}
 g.innerHTML=`<div style="font:700 18px var(--serif);color:#f3d27a;margin-bottom:6px">Oyun devam ediyor</div><div style="font-size:14px;opacity:.85;margin-bottom:12px">Kaldığın yerden devam etmek için <b>kendi adına</b> dokun</div><div class="rcl" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${pl.map((x,i)=>`<button class="btn" data-i="${i}" style="min-width:110px;padding:10px 14px">${esc(x.name)}</button>`).join('')}</div><div style="margin:16px 0 6px;font-size:13px;opacity:.75">Oyunda değil misin? Katılmak için iste:</div><div style="display:flex;gap:8px;justify-content:center"><input id="rjName" maxlength="14" placeholder="Adın" value="${esc(LS.get('ts_name')||'')}" style="width:130px;padding:9px 10px;border-radius:10px;border:1px solid #8a6a2c;background:#120a04;color:#f3e6c8;font:inherit"><button class="btn primary" id="rjBtn" style="padding:9px 14px">KATILMAK İSTİYORUM</button></div><div id="rclErr" style="color:#ff8a7a;font-size:13px;margin-top:8px"></div>`;
 $('#rjBtn').onclick=()=>{const n=($('#rjName').value||'').trim();if(n.length<2){$('#rclErr').textContent='Adını yaz';return}joinRequest(code,n.slice(0,14))};
 showPanel('pGate');
@@ -3092,7 +3064,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261209-212216';
+const BUILD='20261211-143551';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
