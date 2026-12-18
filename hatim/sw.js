@@ -1,6 +1,6 @@
 /* Hatim Hesaplayıcı — internetsiz çalışma.
    Önce telefondaki kopya gösterilir, arkada yenisi alınır; bir sonraki açılışta güncel olur. */
-var SURUM = 'hatim-v1';
+var SURUM = 'hatim-v2';
 var DOSYALAR = ['./', './index.html', './hesap.js', './manifest.webmanifest', './icon.svg',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
