@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-4ywU1Dzp5xKPMjMK4As10he5lO1qRPamCc05h+Mpu4M='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app http://localhost:8787; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-UJzESsuIFcqdt5hHpAfbeRE9md8n3uBWz29Tjd7OZLU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app http://localhost:8787; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -290,9 +290,10 @@ const transferHost=act(async to=>{if(!isHost())return;if(!confirm(nm(to)+' yöne
 async function doXfer(to,extra){const s=S();const pm=pmap();
 if(INFO().status==='play'&&s&&s.alive){if(!HS)throw E('Oyun bilgisi yüklenemedi, birkaç saniye sonra tekrar dene');if(!pm[to]||!pm[to].pub)throw E('Bu oyuncunun bağlantısı hazır değil');await fb('PUT',RP+'/ho',{from:UID,to,g:HS.gid,hs:await enc(pm[to].pub,HS)})}
 await fb('PATCH',RP+'/info',Object.assign({host:to,bk:UID},extra||{}));HS=null;ui.menu=false;ui.xfer=false;toast(nm(to)+' artık yönetici')}
-const reclaim=act(async()=>{const I=INFO();if(isHost()||I.own!==UID)return;if(hostOffline()){const old=I.host;await fb('PATCH',RP+'/info',{host:UID,bk:old,rq:null});toast('Yöneticilik sende');return}await fb('PATCH',RP+'/info',{rq:UID});toast('İstek gönderildi, birkaç saniye içinde yönetici olursun')});
-let rcBusy=false;async function checkReclaim(){const I=INFO();if(rcBusy||!isHost()||!I.rq)return;rcBusy=true;try{if(I.rq!==I.own||I.own===UID||!(room.p||{})[I.own]){await fb('PATCH',RP+'/info',{rq:null});return}if(I.status==='play'&&!(await loadHS()))return;await doXfer(I.own,{rq:null})}catch(e){}finally{rcBusy=false}}
-function reclaimB(){const I=INFO();if(!room||isHost()||!I.own||I.own!==UID)return '';const w=I.rq===UID;return `<button class="chip" data-a="reclaim" ${w?'disabled':''} style="display:block;width:100%;margin:10px 0;height:40px">${w?'Yöneticilik geri alınıyor…':'Kurucusun · yöneticiliği geri al'}</button>`}
+function isFounder(){const I=INFO();return I.own?I.own===UID:!!OWNER}
+const reclaim=act(async()=>{const I=INFO();if(isHost()||!isFounder())return;if(hostOffline()){const old=I.host;await fb('PATCH',RP+'/info',{host:UID,bk:old,rq:null});toast('Yöneticilik sende');return}await fb('PATCH',RP+'/info',{rq:UID});toast('İstek gönderildi, birkaç saniye içinde yönetici olursun')});
+let rcBusy=false;async function checkReclaim(){const I=INFO();if(rcBusy||!isHost()||!I.rq)return;rcBusy=true;try{if((I.own&&I.rq!==I.own)||I.rq===UID||!(room.p||{})[I.rq]){await fb('PATCH',RP+'/info',{rq:null});return}if(I.status==='play'&&!(await loadHS()))return;await doXfer(I.rq,{rq:null,own:I.own||I.rq})}catch(e){}finally{rcBusy=false}}
+function reclaimB(){const I=INFO();if(!room||isHost()||!isFounder())return '';const w=I.rq===UID;return `<button class="chip" data-a="reclaim" ${w?'disabled':''} style="display:block;width:100%;margin:10px 0;height:40px">${w?'Yöneticilik geri alınıyor…':'Kurucusun · yöneticiliği geri al'}</button>`}
 const takeOver=act(async()=>{if(!hostOffline())return;if(!confirm('Ev sahibi bağlantıda değil. Yöneticiliği devralmak istiyor musun?'))return;const old=INFO().host;await fb('PATCH',RP+'/info',{host:UID,bk:old});toast('Artık yöneticisin')});
 const setBackup=act(async to=>{await fb('PATCH',RP+'/info',{bk:to});if(HS)await saveHS();toast('Yedek yönetici: '+nm(to))});
 async function loadHS(){if(HS&&HS.gid===(S()||{}).gid)return true;const raw=room&&room.hs;if(raw){const k=await keys();const v=await dec(k.pub,raw);if(v&&v.gid===(S()||{}).gid){HS=v;return true}}return adoptHS()}
