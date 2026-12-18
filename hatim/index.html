@@ -64,9 +64,13 @@ main{max-width:560px;margin:0 auto;padding:8px calc(env(safe-area-inset-right) +
 .step button{transition:transform .08s ease,background-color .08s ease}
 .step button:active,.step button.basili{background:#ddd0d3;transform:scale(.94)}
 .step button:disabled{opacity:.35;cursor:default}
-.step input{min-height:64px;width:100%;text-align:center;font:800 2rem/1 system-ui,-apple-system,sans-serif;border:3px solid var(--line);border-radius:16px;color:var(--ink);background:#fff;padding:4px 6px;-webkit-appearance:none;appearance:none}
-.step input::placeholder{color:#b3a8ab;font-weight:700}
-.step input:focus{border-color:var(--teal);outline:none}
+.step output{display:flex;align-items:center;justify-content:center;min-height:64px;min-width:0;font:800 2.3rem/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;border:3px solid var(--line);border-radius:16px;color:var(--ink);background:#fff;padding:4px 6px}
+.on{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.on button{min-height:54px;border-radius:16px;border:0;background:#efe7e9;color:var(--ink);font:800 1.3rem/1 system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .08s ease,background-color .08s ease}
+.on button:active,.on button.basili{background:#ddd0d3;transform:scale(.96)}
+.on button:disabled{opacity:.35;cursor:default}
+.on.ince{gap:6px;margin-top:6px}
+.on.ince button{min-height:42px;border-radius:12px;font-size:1.05rem}
 button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .hint{font-size:1rem;font-weight:600;color:#3f3437;margin-top:8px}
 .res{margin-top:10px;display:grid;gap:10px}
@@ -124,8 +128,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
 .step.ince{grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}
 .step.ince button{min-height:56px;min-width:48px;padding:0;font-size:1.7rem;border-radius:14px}
-.step.ince input{min-height:56px;font-size:1.65rem;border-radius:14px;padding:2px}
-.step input::placeholder{font-size:1.15rem;font-weight:600;color:#9b8f92}
+.step.ince output{min-height:56px;font-size:1.75rem;border-radius:14px;padding:2px}
 .sbas{font-size:1.18rem;font-weight:800;margin:22px 0 0;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.adim{animation:none}}
 </style>
@@ -147,8 +150,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <button type="button" class="geri"><span aria-hidden="true">‹</span>Geri</button>
 <div><span class="etiket" id="eKisi"></span></div>
 <h2 class="soru" tabindex="-1"><label for="gKisi">Kaç kişi var?</label></h2>
-<div class="step"><button type="button" id="gkEksi" aria-label="Kişi sayısını bir azalt">−</button><input id="gKisi" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" maxlength="4" placeholder="Sayı yazın"><button type="button" id="gkArti" aria-label="Kişi sayısını bir artır">+</button></div>
-<div class="msg uyar" id="kUyari" role="alert" hidden>Önce kişi sayısını yazın.</div>
+<div class="step"><button type="button" id="gkEksi" aria-label="Kişi sayısını bir azalt">−</button><output id="gKisi">10</output><button type="button" id="gkArti" aria-label="Kişi sayısını bir artır">+</button></div>
+<div class="on"><button type="button" id="gkEksi10" aria-label="Kişi sayısını on azalt">−10</button><button type="button" id="gkArti10" aria-label="Kişi sayısını on artır">+10</button></div>
 <button type="button" class="ileri" id="kIleri">Devam</button>
 </section>
 
@@ -156,7 +159,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <button type="button" class="geri"><span aria-hidden="true">‹</span>Geri</button>
 <div><span class="etiket" id="eBil"></span></div>
 <h2 class="soru" tabindex="-1"><label for="gBil">İnşirah’ı bilmeyen kaç kişi?</label></h2>
-<div class="step"><button type="button" id="gbEksi" aria-label="Bilmeyen sayısını bir azalt">−</button><input id="gBil" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" placeholder="0"><button type="button" id="gbArti" aria-label="Bilmeyen sayısını bir artır">+</button></div>
+<div class="step"><button type="button" id="gbEksi" aria-label="Bilmeyen sayısını bir azalt">−</button><output id="gBil">0</output><button type="button" id="gbArti" aria-label="Bilmeyen sayısını bir artır">+</button></div>
 <div class="hint">Hepsi biliyorsa 0 bırakın.</div>
 <button type="button" class="ileri" id="bIleri">Hesapla</button>
 </section>
@@ -175,9 +178,10 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 </div>
 <div class="sayilar">
 <div><label class="lbl" for="kisi">Kaç kişi var?</label>
-<div class="step ince"><button type="button" id="kEksi" aria-label="Kişi sayısını bir azalt">−</button><input id="kisi" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" placeholder="Sayı"><button type="button" id="kArti" aria-label="Kişi sayısını bir artır">+</button></div></div>
+<div class="step ince"><button type="button" id="kEksi" aria-label="Kişi sayısını bir azalt">−</button><output id="kisi">10</output><button type="button" id="kArti" aria-label="Kişi sayısını bir artır">+</button></div>
+<div class="on ince"><button type="button" id="kEksi10" aria-label="Kişi sayısını on azalt">−10</button><button type="button" id="kArti10" aria-label="Kişi sayısını on artır">+10</button></div></div>
 <div id="bKutu"><label class="lbl" for="bilmeyen">İnşirah’ı bilmeyen</label>
-<div class="step ince"><button type="button" id="bEksi" aria-label="Bilmeyen sayısını bir azalt">−</button><input id="bilmeyen" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" placeholder="0"><button type="button" id="bArti" aria-label="Bilmeyen sayısını bir artır">+</button></div></div>
+<div class="step ince"><button type="button" id="bEksi" aria-label="Bilmeyen sayısını bir azalt">−</button><output id="bilmeyen">0</output><button type="button" id="bArti" aria-label="Bilmeyen sayısını bir artır">+</button></div></div>
 </div>
 <div class="hint" id="bIpucu">Hepsi biliyorsa İnşirah’ı bilmeyen 0 kalsın.</div>
 </div>
@@ -208,7 +212,7 @@ var SINIR={
 };
 
 function dugmeleriAyarla(){
-  [['kEksi','kArti',kisiEl],['bEksi','bArti',bilEl],['gkEksi','gkArti',gKisi],['gbEksi','gbArti',gBil]].forEach(function(x){
+  [['kEksi','kArti',kisiEl],['bEksi','bArti',bilEl],['gkEksi','gkArti',gKisi],['gbEksi','gbArti',gBil],['kEksi10','kArti10',kisiEl],['gkEksi10','gkArti10',gKisi]].forEach(function(x){
     var s=SINIR[x[2].id](),v=sayi(x[2]);
     $(x[0]).disabled=v<=s[0];$(x[1]).disabled=v>=s[1];
   });
@@ -221,7 +225,7 @@ function ciz(){
   var n=sayi(kisiEl),b=sayi(bilEl);
   var s=H.hesapla(tur,n,tur==='kebir'?b:0),html;
   $('sBas').hidden=!!s.bos;
-  if(s.bos){html='<div class="msg">Kaç kişi olduğunuzu yazın.</div>'}
+  if(s.bos){html='<div class="msg">Kişi sayısını − ve + ile ayarlayın.</div>'}
   else{
     html=s.kartlar.map(function(k){
       var z=RENK[k.ad]||'',bas='<h2>'+esc(k.ad)+'</h2>',sat=[];
@@ -241,14 +245,13 @@ function ciz(){
 }
 
 // Bilmeyen, kişi sayısını geçemez.
-function bilmeyeniSinirla(kEl,bEl){var n=sayi(kEl);if(sayi(bEl)>n)bEl.value=n?String(n):'';}
+function bilmeyeniSinirla(kEl,bEl){var n=sayi(kEl);if(sayi(bEl)>n)bEl.value=String(n);}
 
 function ayarla(el,d){
   var s=SINIR[el.id](),v=Math.max(s[0],Math.min(s[1],sayi(el)+d));
   el.value=String(v);
   if(el===kisiEl)bilmeyeniSinirla(kisiEl,bilEl);
   if(el===gKisi)bilmeyeniSinirla(gKisi,gBil);
-  if(el===gKisi)$('kUyari').hidden=true;
   ciz();
 }
 
@@ -256,14 +259,20 @@ function aktifKutuyuBirak(){var a=document.activeElement;if(a&&a.tagName==='INPU
 
 // − ve + : dokununca bir, basılı tutunca hızlı akar. Ekran okuyucu ve klavye için tıklama da çalışır.
 function dugme(btn,el,d){
-  var t1=null,t2=null,dokunma=false;
-  function dur(){clearTimeout(t1);clearInterval(t2);t1=t2=null;btn.classList.remove('basili')}
+  var t1=null,t2=null,dokunma=false,kez=0,on=Math.abs(d)>=10;
+  function dur(){clearTimeout(t1);clearTimeout(t2);t1=t2=null;btn.classList.remove('basili')}
+  // Basılı tuttukça hızlanır: önce yavaş, sonra gittikçe daha hızlı.
+  function tekrar(){
+    if(btn.disabled){dur();return}
+    ayarla(el,d);kez++;
+    t2=setTimeout(tekrar,on?Math.max(110,260-kez*15):Math.max(30,140-kez*7));
+  }
   btn.addEventListener('pointerdown',function(e){
     if(e.button>0||btn.disabled)return;
     e.preventDefault();dokunma=true;btn.classList.add('basili');
     aktifKutuyuBirak();
     ayarla(el,d);
-    t1=setTimeout(function(){t2=setInterval(function(){if(btn.disabled){dur();return}ayarla(el,d)},90)},450);
+    kez=0;t1=setTimeout(tekrar,420);
   });
   ['pointerup','pointerleave','pointercancel','lostpointercapture'].forEach(function(x){btn.addEventListener(x,dur)});
   btn.addEventListener('click',function(){if(dokunma){dokunma=false;return}ayarla(el,d)});
@@ -272,29 +281,11 @@ dugme($('kEksi'),kisiEl,-1);dugme($('kArti'),kisiEl,1);
 dugme($('bEksi'),bilEl,-1);dugme($('bArti'),bilEl,1);
 dugme($('gkEksi'),gKisi,-1);dugme($('gkArti'),gKisi,1);
 dugme($('gbEksi'),gBil,-1);dugme($('gbArti'),gBil,1);
-window.addEventListener('blur',function(){document.querySelectorAll('.step button').forEach(function(b){b.dispatchEvent(new Event('pointercancel'))})});
+dugme($('kEksi10'),kisiEl,-10);dugme($('kArti10'),kisiEl,10);
+dugme($('gkEksi10'),gKisi,-10);dugme($('gkArti10'),gKisi,10);
+window.addEventListener('blur',function(){document.querySelectorAll('.step button,.on button').forEach(function(b){b.dispatchEvent(new Event('pointercancel'))})});
 
-function yazinca(el,kEl,enter){
-  el.addEventListener('input',function(){
-    var t=H.temizle(el.value);
-    if(kEl&&t!==''&&Number(t)>sayi(kEl))t=String(sayi(kEl));
-    if(t!==el.value)el.value=t;
-    if(el===gKisi&&t!=='')$('kUyari').hidden=true;
-    ciz();
-  });
-  // Dokununca kutu boşalır, eski sayı silik görünür; yeni sayı yazılır. Bir şey yazılmazsa eski sayı geri gelir.
-  el.dataset.ph=el.dataset.ph||el.placeholder;
-  el.addEventListener('focus',function(){el.dataset.eski=el.value;el.placeholder=el.value||el.dataset.ph;el.value='';});
-  el.addEventListener('blur',function(){
-    if(el.value===''&&el.dataset.eski)el.value=el.dataset.eski;
-    el.placeholder=el.dataset.ph;delete el.dataset.eski;
-    if(el===kisiEl)bilmeyeniSinirla(kisiEl,bilEl);
-    if(el===gKisi)bilmeyeniSinirla(gKisi,gBil);
-    ciz();
-  });
-  el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();el.blur();if(enter)enter()}});
-}
-yazinca(kisiEl,null);yazinca(bilEl,kisiEl);
+// Sayılar sadece − ve + ile değişir; klavye hiç açılmaz.
 
 document.querySelectorAll('input[name=tur]').forEach(function(r){
   r.addEventListener('change',function(){if(r.checked){tur=r.value;ciz()}});
@@ -312,9 +303,7 @@ function goster(a,ileri){
   $('eBil').textContent=turAdi(tur)+' · '+sayi(gKisi)+' kişi';
   ciz();
   try{window.scrollTo(0,0)}catch(e){}
-  var g=ileri&&a!=='aTam'&&$(a).querySelector('.step input');
-  if(g){try{g.focus({preventScroll:true})}catch(e){}}
-  else{var h=$(a).querySelector('.soru');if(h&&!h.hidden){try{h.focus({preventScroll:true})}catch(e){}}}
+  var h=$(a).querySelector('.soru');if(h&&!h.hidden){try{h.focus({preventScroll:true})}catch(e){}}
 }
 function git(a){
   var d=(history.state&&history.state.d)||0;
@@ -352,14 +341,12 @@ function tamamla(){
 }
 function kisiIleri(){
   aktifKutuyuBirak();
-  if(!sayi(gKisi)){$('kUyari').hidden=false;return}
   bilmeyeniSinirla(gKisi,gBil);
   if(tur==='kebir')git('aBil');else tamamla();
 }
 function bilIleri(){aktifKutuyuBirak();tamamla();}
 $('kIleri').addEventListener('click',kisiIleri);
 $('bIleri').addEventListener('click',bilIleri);
-yazinca(gKisi,null,kisiIleri);yazinca(gBil,gKisi,bilIleri);
 
 // Açılış ekranı: her açılışta dua hatırlatması, Devam ile ilk adıma geçilir.
 var acilis=$('acilis');
