@@ -1,0 +1,13 @@
+{
+  "name": "Dr. Stro",
+  "short_name": "Dr. Stro",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#04050c",
+  "theme_color": "#04050c",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
