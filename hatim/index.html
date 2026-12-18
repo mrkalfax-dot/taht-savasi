@@ -88,7 +88,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 #acilis .sus{display:flex;align-items:center;gap:10px;width:150px;margin:10px 0}
 #acilis .sus span{flex:1;height:1px;background:#e8c766;opacity:.7}
 #acilis .sus i{width:8px;height:8px;background:#e8c766;transform:rotate(45deg);flex:none}
-#acilis p{margin:0;max-width:17ch;font-family:Georgia,"Times New Roman",serif;font-size:1.85rem;font-weight:700;line-height:1.4;letter-spacing:.04em;color:#fbf3dc}
+#acilis p{margin:0;max-width:19ch;text-wrap:balance;font-family:Georgia,"Times New Roman",serif;font-size:1.85rem;font-weight:700;line-height:1.4;letter-spacing:.04em;color:#fbf3dc}
 #acilis button{width:100%;max-width:340px;min-height:64px;padding:0 28px;border:0;border-radius:18px;background:#e8c766;color:#1d2a12;font:800 1.35rem/1 system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;transition:transform .08s ease,background-color .08s ease}
 #acilis button:active{background:#d5b14e;transform:scale(.97)}
 #acilis button:focus{outline:none}
@@ -117,6 +117,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .secim .sm{flex:1}
 .secim .ok{font-size:2.4rem;line-height:1;color:var(--bordo);margin-top:-4px}
 .secim button:active .ok{color:#fff}
+.dl{white-space:nowrap}
 .d{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin:0 .32em 0 0;vertical-align:.04em}
 .d-ihlas{background:#1f7a4a}.d-salavat{background:#2f63a8}.d-insirah{background:#b8710f}.d-yabaki{background:#6a3a9a}
 .tur input:checked+label .d{box-shadow:0 0 0 2px #fff}
@@ -137,8 +138,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <section id="aTur" class="adim">
 <h2 class="soru" tabindex="-1">Hangi hatim yapılacak?</h2>
 <div class="secim">
-<button type="button" data-tur="sagir"><span class="sm"><b>Sağir</b><small><i class="d d-salavat"></i>Salavat 100 <i class="d d-yabaki"></i>Yâ Bâkî 500</small></span><span class="ok" aria-hidden="true">›</span></button>
-<button type="button" data-tur="kebir"><span class="sm"><b>Kebir</b><small><i class="d d-ihlas"></i>İhlas 1001 <i class="d d-salavat"></i>Salavat 100 <i class="d d-insirah"></i>İnşirah 79</small></span><span class="ok" aria-hidden="true">›</span></button>
+<button type="button" data-tur="sagir"><span class="sm"><b>Sağir</b><small><span class="dl"><i class="d d-salavat"></i>Salavat 100</span> <span class="dl"><i class="d d-yabaki"></i>Yâ Bâkî 500</span></small></span><span class="ok" aria-hidden="true">›</span></button>
+<button type="button" data-tur="kebir"><span class="sm"><b>Kebir</b><small><span class="dl"><i class="d d-ihlas"></i>İhlas 1001</span> <span class="dl"><i class="d d-salavat"></i>Salavat 100</span> <span class="dl"><i class="d d-insirah"></i>İnşirah 79</span></small></span><span class="ok" aria-hidden="true">›</span></button>
 </div>
 </section>
 
@@ -167,8 +168,8 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <div role="radiogroup" aria-labelledby="turBaslik">
 <div class="lbl" id="turBaslik">Hangi hatim yapılacak?</div>
 <div class="tur">
-<div><input type="radio" name="tur" id="tSagir" value="sagir"><label for="tSagir"><b>Sağir</b><small><i class="d d-salavat"></i>Salavat 100 <i class="d d-yabaki"></i>Yâ Bâkî 500</small></label></div>
-<div><input type="radio" name="tur" id="tKebir" value="kebir"><label for="tKebir"><b>Kebir</b><small><i class="d d-ihlas"></i>İhlas 1001 <i class="d d-salavat"></i>Salavat 100 <i class="d d-insirah"></i>İnşirah 79</small></label></div>
+<div><input type="radio" name="tur" id="tSagir" value="sagir"><label for="tSagir"><b>Sağir</b><small><span class="dl"><i class="d d-salavat"></i>Salavat 100</span> <span class="dl"><i class="d d-yabaki"></i>Yâ Bâkî 500</span></small></label></div>
+<div><input type="radio" name="tur" id="tKebir" value="kebir"><label for="tKebir"><b>Kebir</b><small><span class="dl"><i class="d d-ihlas"></i>İhlas 1001</span> <span class="dl"><i class="d d-salavat"></i>Salavat 100</span> <span class="dl"><i class="d d-insirah"></i>İnşirah 79</span></small></label></div>
 </div>
 </div>
 </div>
