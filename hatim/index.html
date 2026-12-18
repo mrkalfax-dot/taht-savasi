@@ -29,8 +29,6 @@ header img{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 0 0 
 h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:.2px}
 main{max-width:560px;margin:0 auto;padding:8px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
 .lbl{display:block;font-size:1.18rem;font-weight:700;margin:20px 0 9px}
-fieldset{border:0;margin:0;padding:0}
-legend{padding:0}
 .tur{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tur>div{position:relative}
 .tur input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
@@ -68,13 +66,13 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <main>
 <div class="ust">
 <div>
-<fieldset>
-<legend class="lbl">Hangi hatim?</legend>
+<div role="radiogroup" aria-labelledby="turBaslik">
+<div class="lbl" id="turBaslik">Hangi hatim?</div>
 <div class="tur">
 <div><input type="radio" name="tur" id="tSagir" value="sagir"><label for="tSagir"><b>Sağir</b><small>Salavat 100<br>Yâ Bâkî 500</small></label></div>
 <div><input type="radio" name="tur" id="tKebir" value="kebir"><label for="tKebir"><b>Kebir</b><small>İhlas 1001<br>Salavat 100<br>İnşirah 79</small></label></div>
 </div>
-</fieldset>
+</div>
 </div>
 <div>
 <label class="lbl" for="kisi">Kaç kişi var?</label>
