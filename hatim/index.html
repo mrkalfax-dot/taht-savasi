@@ -70,13 +70,15 @@ main{max-width:560px;margin:0 auto;padding:8px calc(env(safe-area-inset-right) +
 button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .hint{font-size:.88rem;color:var(--soft);margin-top:7px}
 .res{margin-top:22px;display:grid;gap:10px}
-.card{border-radius:18px;background:var(--panel);padding:13px 15px 14px}
-.card h2{margin:0 0 5px;font-size:.92rem;font-weight:700;color:var(--bordo);line-height:1.3}
-.ln{font-size:1.45rem;font-weight:800;line-height:1.28;overflow-wrap:anywhere}
-.ln .a{color:var(--teal)}
-.ln .o{color:var(--warn)}
-.card.w{background:var(--warnbg)}
-.card.w .ln{font-size:1.15rem;color:var(--warn)}
+.card{border-radius:18px;padding:14px 16px 15px;display:grid;gap:5px;color:#fff;background:#2a1a1d}
+.card h2{margin:0 0 1px;font-size:1rem;font-weight:700;letter-spacing:.02em;line-height:1.3}
+.ln{font-size:1.45rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.ln b{font-weight:800}
+.ln.o{font-size:1.1rem;font-weight:600;color:#ece3d6}
+.z-ihlas{background:#0f3d26}.z-ihlas h2,.z-ihlas b{color:#9fe0b8}
+.z-salavat{background:#142f55}.z-salavat h2,.z-salavat b{color:#a9c9f5}
+.z-insirah{background:#4a2a05}.z-insirah h2,.z-insirah b{color:#ffcf8a}
+.z-yabaki{background:#34184f}.z-yabaki h2,.z-yabaki b{color:#d6b8f5}
 .msg{font-size:1.1rem;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:16px;padding:14px 16px}
 [hidden]{display:none!important}
 #acilis{position:fixed;inset:0;z-index:50;background:#fbf6ea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 24px)}
@@ -193,6 +195,7 @@ function dugmeleriAyarla(){
   });
 }
 
+var RENK={'İhlas-ı Şerif':'z-ihlas','Salavat-ı Şerif':'z-salavat','İnşirah':'z-insirah',"Yâ Bâkî Ente'l-Bâkî":'z-yabaki'};
 function ciz(){
   $('bKutu').hidden=(tur!=='kebir');
   dugmeleriAyarla();
@@ -201,14 +204,16 @@ function ciz(){
   if(s.bos){html='<div class="msg">Kaç kişi olduğunuzu yazın.</div>'}
   else{
     html=s.kartlar.map(function(k){
-      var bas='<h2>'+esc(k.ad)+(k.not?' · '+esc(k.not):'')+'</h2>';
-      if(k.uyari)return '<div class="card w">'+bas+'<div class="ln">'+esc(k.uyari)+'</div></div>';
-      var sat=k.satirlar.map(function(x){
-        if(x.herkes)return 'Herkes <span class="a">'+esc(H.adetYazi(2,x.adet))+'</span>';
-        if(x.okumaz)return x.kisi+' kişi → <span class="o">'+esc(x.metin)+'</span>';
-        return x.kisi+' kişi → <span class="a">'+esc(x.metin)+'</span>';
-      }).join('<br>');
-      return '<div class="card">'+bas+'<div class="ln">'+sat+'</div></div>';
+      var z=RENK[k.ad]||'',bas='<h2>'+esc(k.ad)+'</h2>',sat=[];
+      if(!k.uyari)k.satirlar.forEach(function(x){
+        if(x.herkes)sat.push('<div class="ln">Herkes <b>'+esc(H.adetYazi(2,x.adet))+'</b> okusun.</div>');
+        else if(x.okumaz)sat.push('<div class="ln o">'+x.kisi+' kişi '+esc(x.metin)+'.</div>');
+        else sat.push('<div class="ln">'+x.kisi+' kişi <b>'+esc(x.metin)+'</b> okusun.</div>');
+      });
+      var bil=/^bilmeyen (\d+) kişi/.exec(k.not||'');
+      if(bil)sat.push('<div class="ln o">'+bil[1]+" kişi İnşirah'ı bilmiyor, okumaz.</div>");
+      if(k.uyari)sat.unshift('<div class="ln o">'+esc(k.uyari)+'</div>');
+      return '<div class="card '+z+'">'+bas+sat.join('')+'</div>';
     }).join('');
   }
   var kutu=$('sonuc');
