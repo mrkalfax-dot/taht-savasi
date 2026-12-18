@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Hatim Hesaplayıcı</title>
 <meta name="description" content="Sağir ve Kebir hatimde okunacakları kişi sayısına göre bölen basit hesaplayıcı.">
-<meta name="theme-color" content="#0f5f33" id="temaRengi">
+<meta name="theme-color" content="#0f3d26" id="temaRengi">
 <meta name="color-scheme" content="light">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,7 +34,7 @@
 :root{--bordo:#6b1d2a;--bordo2:#4a0f1a;--teal:#0a7f7d;--ink:#111;--soft:#4f4448;--line:#cbbfc2;--panel:#f6f1f2;--warnbg:#fff3df;--warn:#7a4500}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{overscroll-behavior:none;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-html{background:#fbf6ea}
+html{background:#0f3d26}
 html.acik{background:#fff}
 img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 input{-webkit-user-select:text;user-select:text}
@@ -48,14 +48,14 @@ header .ic{display:flex;align-items:center;gap:12px;max-width:560px;margin:0 aut
 header img{width:44px;height:44px;border-radius:11px;flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.55)}
 h1{margin:0;font-size:1.45rem;font-weight:800;letter-spacing:.2px}
 main{max-width:560px;margin:0 auto;padding:8px calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 16px)}
-.lbl{display:block;font-size:1.18rem;font-weight:700;margin:20px 0 9px}
+.lbl{display:block;font-size:1.08rem;font-weight:700;margin:16px 0 8px}
 .tur{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tur>div{position:relative}
 .tur input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.tur label{display:block;height:100%;border:3px solid var(--line);border-radius:18px;padding:12px 12px 13px;cursor:pointer;background:#fff;transition:transform .08s ease,background-color .12s ease}
+.tur label{display:block;height:100%;border:3px solid var(--line);border-radius:16px;padding:9px 12px 10px;cursor:pointer;background:#fff;transition:transform .08s ease,background-color .12s ease}
 .tur label:active{transform:scale(.97)}
-.tur b{display:block;font-size:1.35rem;font-weight:800}
-.tur small{display:block;font-size:.86rem;color:var(--soft);line-height:1.35;margin-top:3px}
+.tur b{display:block;font-size:1.25rem;font-weight:800}
+.tur small{display:block;font-size:.82rem;color:var(--soft);line-height:1.45;margin-top:2px}
 .tur input:checked+label{border-color:var(--bordo);background:var(--bordo);color:#fff}
 .tur input:checked+label small{color:#f6dde2}
 .tur input:focus-visible+label{outline:3px solid var(--teal);outline-offset:3px}
@@ -68,10 +68,10 @@ main{max-width:560px;margin:0 auto;padding:8px calc(env(safe-area-inset-right) +
 .step input::placeholder{color:#b3a8ab;font-weight:700}
 .step input:focus{border-color:var(--teal);outline:none}
 button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.hint{font-size:.88rem;color:var(--soft);margin-top:7px}
-.res{margin-top:22px;display:grid;gap:10px}
+.hint{font-size:1rem;font-weight:600;color:#3f3437;margin-top:8px}
+.res{margin-top:10px;display:grid;gap:10px}
 .card{border-radius:18px;padding:14px 16px 15px;display:grid;gap:5px;color:#fff;background:#2a1a1d}
-.card h2{margin:0 0 1px;font-size:1rem;font-weight:700;letter-spacing:.02em;line-height:1.3}
+.card h2{margin:0 0 1px;font-size:1.05rem;font-weight:700;letter-spacing:.02em;line-height:1.3}
 .ln{font-size:1.45rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .ln b{font-weight:800}
 .ln.o{font-size:1.1rem;font-weight:600;color:#ece3d6}
@@ -81,12 +81,18 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .z-yabaki{background:#34184f}.z-yabaki h2,.z-yabaki b{color:#d6b8f5}
 .msg{font-size:1.1rem;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:16px;padding:14px 16px}
 [hidden]{display:none!important}
-#acilis{position:fixed;inset:0;z-index:50;background:#fbf6ea;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 24px)}
-#acilis img{width:112px;height:112px;border-radius:26px;box-shadow:0 8px 24px -10px rgba(15,95,51,.55)}
-#acilis p{margin:0;max-width:20ch;font-size:1.75rem;font-weight:800;line-height:1.3;color:#0f5f33;letter-spacing:.3px}
-#acilis button{min-height:64px;min-width:220px;padding:0 28px;border:0;border-radius:18px;background:#1f8a4c;color:#fff;font:800 1.35rem/1 system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation}
-#acilis button:active{background:#0f5f33;transform:scale(.97)}
-#acilis::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:#0f5f33}
+#acilis{position:fixed;inset:0;z-index:50;background:#0f3d26;color:#fbf3dc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 24px)}
+#acilis .ac-ic{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:420px;width:100%}
+#acilis img{width:96px;height:96px;border-radius:24px;box-shadow:0 0 0 3px rgba(232,199,102,.55),0 12px 28px -10px rgba(0,0,0,.6)}
+#acilis .ac-ad{font-size:1rem;font-weight:700;letter-spacing:.12em;color:#cfe6d8;margin-top:4px}
+#acilis .sus{display:flex;align-items:center;gap:10px;width:150px;margin:10px 0}
+#acilis .sus span{flex:1;height:1px;background:#e8c766;opacity:.7}
+#acilis .sus i{width:8px;height:8px;background:#e8c766;transform:rotate(45deg);flex:none}
+#acilis p{margin:0;max-width:17ch;font-family:Georgia,"Times New Roman",serif;font-size:1.85rem;font-weight:700;line-height:1.4;letter-spacing:.04em;color:#fbf3dc}
+#acilis button{width:100%;max-width:340px;min-height:64px;padding:0 28px;border:0;border-radius:18px;background:#e8c766;color:#1d2a12;font:800 1.35rem/1 system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;transition:transform .08s ease,background-color .08s ease}
+#acilis button:active{background:#d5b14e;transform:scale(.97)}
+#acilis button:focus{outline:none}
+#acilis button:focus-visible{outline:3px solid #fbf3dc;outline-offset:3px}
 
 @media (orientation:landscape) and (min-width:700px){main,header .ic{max-width:900px}.ust{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -107,19 +113,32 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .ileri{display:block;width:100%;min-height:68px;margin-top:22px;border:0;border-radius:20px;background:var(--bordo);color:#fff;font:800 1.45rem/1 system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;transition:transform .08s ease,background-color .08s ease}
 .ileri:active{background:var(--bordo2);transform:scale(.97)}
 .uyar{margin-top:12px}
+.secim button{display:flex;align-items:center;gap:12px}
+.secim .sm{flex:1}
+.secim .ok{font-size:2.4rem;line-height:1;color:var(--bordo);margin-top:-4px}
+.secim button:active .ok{color:#fff}
+.d{display:inline-block;width:.62em;height:.62em;border-radius:50%;margin:0 .32em 0 0;vertical-align:.04em}
+.d-ihlas{background:#1f7a4a}.d-salavat{background:#2f63a8}.d-insirah{background:#b8710f}.d-yabaki{background:#6a3a9a}
+.tur input:checked+label .d{box-shadow:0 0 0 2px #fff}
+.sayilar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+.step.ince{grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}
+.step.ince button{min-height:56px;min-width:48px;padding:0;font-size:1.7rem;border-radius:14px}
+.step.ince input{min-height:56px;font-size:1.65rem;border-radius:14px;padding:2px}
+.step input::placeholder{font-size:1.15rem;font-weight:600;color:#9b8f92}
+.sbas{font-size:1.18rem;font-weight:800;margin:22px 0 0;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.adim{animation:none}}
 </style>
 </head>
 <body>
-<div id="acilis" role="dialog" aria-modal="true" aria-labelledby="acilisYazi"><img src="icon-192.png" alt="" width="112" height="112" draggable="false"><p id="acilisYazi">SEYYİD KASIM KILINÇ’A DUA ETMEYİ UNUTMAYINIZ.</p><button type="button" id="devam">Devam</button></div>
+<div id="acilis" role="dialog" aria-modal="true" aria-labelledby="acilisYazi"><div class="ac-ic"><img src="icon-192.png" alt="" width="96" height="96" draggable="false"><div class="ac-ad">HATİM HESAPLAYICI</div><div class="sus" aria-hidden="true"><span></span><i></i><span></span></div><p id="acilisYazi">SEYYİD KASIM KILINÇ’A DUA ETMEYİ UNUTMAYINIZ.</p><div class="sus" aria-hidden="true"><span></span><i></i><span></span></div></div><button type="button" id="devam">Devam</button></div>
 <header inert><div class="ic"><img src="icon-192.png" alt="" width="44" height="44" draggable="false"><h1>Hatim Hesaplayıcı</h1></div></header>
 <main inert>
 
 <section id="aTur" class="adim">
 <h2 class="soru" tabindex="-1">Hangi hatim yapılacak?</h2>
 <div class="secim">
-<button type="button" data-tur="sagir"><b>Sağir</b><small>Salavat 100 · Yâ Bâkî 500</small></button>
-<button type="button" data-tur="kebir"><b>Kebir</b><small>İhlas 1001 · Salavat 100 · İnşirah 79</small></button>
+<button type="button" data-tur="sagir"><span class="sm"><b>Sağir</b><small><i class="d d-salavat"></i>Salavat 100 <i class="d d-yabaki"></i>Yâ Bâkî 500</small></span><span class="ok" aria-hidden="true">›</span></button>
+<button type="button" data-tur="kebir"><span class="sm"><b>Kebir</b><small><i class="d d-ihlas"></i>İhlas 1001 <i class="d d-salavat"></i>Salavat 100 <i class="d d-insirah"></i>İnşirah 79</small></span><span class="ok" aria-hidden="true">›</span></button>
 </div>
 </section>
 
@@ -127,7 +146,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <button type="button" class="geri"><span aria-hidden="true">‹</span>Geri</button>
 <div><span class="etiket" id="eKisi"></span></div>
 <h2 class="soru" tabindex="-1"><label for="gKisi">Kaç kişi var?</label></h2>
-<div class="step"><button type="button" id="gkEksi" aria-label="Kişi sayısını bir azalt">−</button><input id="gKisi" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" maxlength="4" placeholder="0"><button type="button" id="gkArti" aria-label="Kişi sayısını bir artır">+</button></div>
+<div class="step"><button type="button" id="gkEksi" aria-label="Kişi sayısını bir azalt">−</button><input id="gKisi" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" maxlength="4" placeholder="Sayı yazın"><button type="button" id="gkArti" aria-label="Kişi sayısını bir artır">+</button></div>
 <div class="msg uyar" id="kUyari" role="alert" hidden>Önce kişi sayısını yazın.</div>
 <button type="button" class="ileri" id="kIleri">Devam</button>
 </section>
@@ -135,7 +154,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <section id="aBil" class="adim" hidden>
 <button type="button" class="geri"><span aria-hidden="true">‹</span>Geri</button>
 <div><span class="etiket" id="eBil"></span></div>
-<h2 class="soru" tabindex="-1"><label for="gBil">İnşirah'ı bilmeyen kaç kişi?</label></h2>
+<h2 class="soru" tabindex="-1"><label for="gBil">İnşirah’ı bilmeyen kaç kişi?</label></h2>
 <div class="step"><button type="button" id="gbEksi" aria-label="Bilmeyen sayısını bir azalt">−</button><input id="gBil" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" placeholder="0"><button type="button" id="gbArti" aria-label="Bilmeyen sayısını bir artır">+</button></div>
 <div class="hint">Hepsi biliyorsa 0 bırakın.</div>
 <button type="button" class="ileri" id="bIleri">Hesapla</button>
@@ -146,23 +165,22 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 <div class="ust">
 <div>
 <div role="radiogroup" aria-labelledby="turBaslik">
-<div class="lbl" id="turBaslik">Hangi hatim?</div>
+<div class="lbl" id="turBaslik">Hangi hatim yapılacak?</div>
 <div class="tur">
-<div><input type="radio" name="tur" id="tSagir" value="sagir"><label for="tSagir"><b>Sağir</b><small>Salavat 100<br>Yâ Bâkî 500</small></label></div>
-<div><input type="radio" name="tur" id="tKebir" value="kebir"><label for="tKebir"><b>Kebir</b><small>İhlas 1001<br>Salavat 100<br>İnşirah 79</small></label></div>
+<div><input type="radio" name="tur" id="tSagir" value="sagir"><label for="tSagir"><b>Sağir</b><small><i class="d d-salavat"></i>Salavat 100 <i class="d d-yabaki"></i>Yâ Bâkî 500</small></label></div>
+<div><input type="radio" name="tur" id="tKebir" value="kebir"><label for="tKebir"><b>Kebir</b><small><i class="d d-ihlas"></i>İhlas 1001 <i class="d d-salavat"></i>Salavat 100 <i class="d d-insirah"></i>İnşirah 79</small></label></div>
 </div>
 </div>
 </div>
-<div>
-<label class="lbl" for="kisi">Kaç kişi var?</label>
-<div class="step"><button type="button" id="kEksi" aria-label="Kişi sayısını bir azalt">−</button><input id="kisi" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" placeholder="0"><button type="button" id="kArti" aria-label="Kişi sayısını bir artır">+</button></div>
-<div id="bKutu">
-<label class="lbl" for="bilmeyen">İnşirah'ı bilmeyen kaç kişi?</label>
-<div class="step"><button type="button" id="bEksi" aria-label="Bilmeyen sayısını bir azalt">−</button><input id="bilmeyen" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" placeholder="0"><button type="button" id="bArti" aria-label="Bilmeyen sayısını bir artır">+</button></div>
-<div class="hint">Hepsi biliyorsa 0 bırakın.</div>
+<div class="sayilar">
+<div><label class="lbl" for="kisi">Kaç kişi var?</label>
+<div class="step ince"><button type="button" id="kEksi" aria-label="Kişi sayısını bir azalt">−</button><input id="kisi" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" placeholder="Sayı"><button type="button" id="kArti" aria-label="Kişi sayısını bir artır">+</button></div></div>
+<div id="bKutu"><label class="lbl" for="bilmeyen">İnşirah’ı bilmeyen</label>
+<div class="step ince"><button type="button" id="bEksi" aria-label="Bilmeyen sayısını bir azalt">−</button><input id="bilmeyen" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="4" placeholder="0"><button type="button" id="bArti" aria-label="Bilmeyen sayısını bir artır">+</button></div></div>
 </div>
+<div class="hint" id="bIpucu">Hepsi biliyorsa İnşirah’ı bilmeyen 0 kalsın.</div>
 </div>
-</div>
+<h2 class="sbas" id="sBas">Kim kaç tane okuyacak?</h2>
 <div class="res" id="sonuc" aria-live="polite"></div>
 </section>
 
@@ -177,7 +195,7 @@ var kisiEl=$('kisi'),bilEl=$('bilmeyen'),gKisi=$('gKisi'),gBil=$('gBil');
 var tur='kebir';
 
 function sayi(el){return Number(el.value||0)}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function esc(s){return String(s).replace(/'/g,'’').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function turAdi(t){return t==='sagir'?'Sağir hatim':'Kebir hatim'}
 
 // Her sayı kutusunun alt ve üst sınırı.
@@ -197,10 +215,11 @@ function dugmeleriAyarla(){
 
 var RENK={'İhlas-ı Şerif':'z-ihlas','Salavat-ı Şerif':'z-salavat','İnşirah':'z-insirah',"Yâ Bâkî Ente'l-Bâkî":'z-yabaki'};
 function ciz(){
-  $('bKutu').hidden=(tur!=='kebir');
+  $('bKutu').hidden=(tur!=='kebir');$('bIpucu').hidden=(tur!=='kebir');
   dugmeleriAyarla();
   var n=sayi(kisiEl),b=sayi(bilEl);
   var s=H.hesapla(tur,n,tur==='kebir'?b:0),html;
+  $('sBas').hidden=!!s.bos;
   if(s.bos){html='<div class="msg">Kaç kişi olduğunuzu yazın.</div>'}
   else{
     html=s.kartlar.map(function(k){
@@ -211,7 +230,7 @@ function ciz(){
         else sat.push('<div class="ln">'+x.kisi+' kişi <b>'+esc(x.metin)+'</b> okusun.</div>');
       });
       var bil=/^bilmeyen (\d+) kişi/.exec(k.not||'');
-      if(bil)sat.push('<div class="ln o">'+bil[1]+" kişi İnşirah'ı bilmiyor, okumaz.</div>");
+      if(bil)sat.push('<div class="ln o">'+bil[1]+' kişi İnşirah’ı bilmiyor, okumaz.</div>');
       if(k.uyari)sat.unshift('<div class="ln o">'+esc(k.uyari)+'</div>');
       return '<div class="card '+z+'">'+bas+sat.join('')+'</div>';
     }).join('');
@@ -263,10 +282,11 @@ function yazinca(el,kEl,enter){
     ciz();
   });
   // Dokununca kutu boşalır, eski sayı silik görünür; yeni sayı yazılır. Bir şey yazılmazsa eski sayı geri gelir.
-  el.addEventListener('focus',function(){el.dataset.eski=el.value;el.placeholder=el.value||'0';el.value='';});
+  el.dataset.ph=el.dataset.ph||el.placeholder;
+  el.addEventListener('focus',function(){el.dataset.eski=el.value;el.placeholder=el.value||el.dataset.ph;el.value='';});
   el.addEventListener('blur',function(){
     if(el.value===''&&el.dataset.eski)el.value=el.dataset.eski;
-    el.placeholder='0';delete el.dataset.eski;
+    el.placeholder=el.dataset.ph;delete el.dataset.eski;
     if(el===kisiEl)bilmeyeniSinirla(kisiEl,bilEl);
     if(el===gKisi)bilmeyeniSinirla(gKisi,gBil);
     ciz();
@@ -282,7 +302,7 @@ document.querySelectorAll('input[name=tur]').forEach(function(r){
 // Adım adım ilk geçiş: önce hatim türü, sonra sayı, en sonda her şeyin göründüğü ekran.
 var ADIMLAR=['aTur','aKisi','aBil','aTam'];
 var simdiki='aTur';
-function goster(a){
+function goster(a,ileri){
   if((a==='aBil'||a==='aTam')&&!sayi(gKisi)&&!sayi(kisiEl))a='aKisi';
   if(a==='aBil'&&tur!=='kebir')a='aKisi';
   simdiki=a;
@@ -291,13 +311,14 @@ function goster(a){
   $('eBil').textContent=turAdi(tur)+' · '+sayi(gKisi)+' kişi';
   ciz();
   try{window.scrollTo(0,0)}catch(e){}
-  var h=$(a).querySelector('.soru');
-  if(h&&!h.hidden){try{h.focus({preventScroll:true})}catch(e){}}
+  var g=ileri&&a!=='aTam'&&$(a).querySelector('.step input');
+  if(g){try{g.focus({preventScroll:true})}catch(e){}}
+  else{var h=$(a).querySelector('.soru');if(h&&!h.hidden){try{h.focus({preventScroll:true})}catch(e){}}}
 }
 function git(a){
   var d=(history.state&&history.state.d)||0;
   try{history.pushState({a:a,d:d+1},'')}catch(e){}
-  goster(a);
+  goster(a,true);
 }
 window.addEventListener('popstate',function(e){
   aktifKutuyuBirak();
@@ -350,7 +371,6 @@ $('devam').addEventListener('click',function(){
   try{history.replaceState({a:'aTur',d:0},'')}catch(e){}
   goster('aTur');
 });
-setTimeout(function(){try{$('devam').focus({preventScroll:true})}catch(e){}},0);
 
 // Uygulama gibi davranış: yakınlaşma, yazı seçme, kopyalama ve basılı tutma menüsü kapalı.
 function yazmaAlani(t){return t&&t.nodeType===1&&t.tagName==='INPUT'}
