@@ -1318,7 +1318,7 @@ function perfTick(now, rawDt) {
       else if (!bloomAuto && bloomOffs < 3) bloomAuto = true;
     }
   } else perf.good = 0;
-  const pe = $('#perf'); if (pe) pe.textContent = `${Math.round(perf.fps)} fps · ekran ${perf.refresh} Hz · ${count.toLocaleString('tr-TR')} parçacık · çözünürlük ×${pr.toFixed(2)} · ekranda %${diagVis}${nanFixes ? ' · onarım ' + nanFixes : ''}${renderer ? ' · 3D ' + selfTest : ' · sade mod'}${renderer ? ' · ışıma ' + (bloomOn() ? 'açık' : bloomBad ? 'yok' : 'kapalı') : ''} · ses ${snd.ctx ? snd.ctx.state : 'yok'} · v19`;
+  const pe = $('#perf'); if (pe) pe.textContent = `${Math.round(perf.fps)} fps · ekran ${perf.refresh} Hz · ${count.toLocaleString('tr-TR')} parçacık · çözünürlük ×${pr.toFixed(2)} · ekranda %${diagVis}${nanFixes ? ' · onarım ' + nanFixes : ''}${renderer ? ' · 3D ' + selfTest : ' · sade mod'}${renderer ? ' · ışıma ' + (bloomOn() ? 'açık' : bloomBad ? 'yok' : 'kapalı') : ''} · ses ${snd.ctx ? snd.ctx.state : 'yok'} · v20`;
 }
 
 // ---------------------------------------------------------------- sound v7: silent at rest, every effect is a short event with a soft start, a small hall gives the space
@@ -1646,6 +1646,14 @@ function pathSigil(c, L, x, y, R, t, spin, rot = 0) {
         for (let s0 = 0; s0 < g; s0++) for (let k = 0; k <= n / g; k++) { const a = a0 + ((s0 + k * st) % n) * TAU / n; if (k) c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); else c.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
         break;
       }
+      case 'rose': { // girih rosette: an n-point star whose points open into kite petals around an inner polygon
+        const n = l.n, ri = rr * 0.6, rc2 = rr * 0.36, P = (a, q) => [x + Math.cos(a) * q, y + Math.sin(a) * q];
+        for (let k = 0; k < n; k++) {
+          const a = a0 + k * TAU / n, h = Math.PI / n, L0 = P(a - h, ri), T = P(a, rr), R0 = P(a + h, ri), C0 = P(a, rc2), C1 = P(a + 2 * h, rc2);
+          c.moveTo(L0[0], L0[1]); c.lineTo(T[0], T[1]); c.lineTo(R0[0], R0[1]); c.lineTo(C0[0], C0[1]); c.lineTo(L0[0], L0[1]); c.moveTo(C0[0], C0[1]); c.lineTo(C1[0], C1[1]);
+        }
+        break;
+      }
       case 'hexa':
         for (const f of [1, 0.88]) for (let s0 = 0; s0 < 2; s0++) for (let k = 0; k <= 3; k++) { const a = a0 + s0 * Math.PI / 3 + k * TAU / 3, px = x + Math.cos(a) * rr * f, py = y + Math.sin(a) * rr * f; if (k) c.lineTo(px, py); else c.moveTo(px, py); }
         break;
@@ -1678,93 +1686,137 @@ function fireStroke(c, cols, alpha, w) {
   c.strokeStyle = cols[2]; c.globalAlpha = Math.min(1, alpha * 0.9); c.lineWidth = w * 0.7; c.stroke();
 }
 
-// Mühr-i Süleyman: the player's rings are written in Arabic calligraphy around a hexagram.
-// Respectful, meaningful texts only: besmele, Neml 30 (Süleyman's letter), esmâ-i hüsnâ and well-known zikir lines
-const AR_TX = [
-  'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-  'إِنَّهُ مِن سُلَيْمَانَ وَإِنَّهُ بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
-  'يَا لَطِيفُ ۞ يَا حَفِيظُ ۞ يَا نُورُ ۞ يَا قَوِيُّ ۞ يَا عَزِيزُ ۞ يَا حَكِيمُ ۞ يَا رَحْمَٰنُ ۞ يَا رَحِيمُ',
-  'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
-  'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',
-  'مَا شَاءَ اللَّهُ لَا قُوَّةَ إِلَّا بِاللَّهِ',
-  'يَا حَيُّ يَا قَيُّومُ'
-];
-const AR_FONT = '"Amiri","Noto Naskh Arabic","Geeza Pro","Al Bayan","Traditional Arabic",serif';
-const arCache = new Map(); let arKey = '', arBudget = 2;
-function arReset() { arCache.clear(); }
-if (document.fonts) {
-  try { document.fonts.load('700 40px "Amiri"', 'بسم الله').then(arReset, () => {}); document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', arReset); } catch (e) {}
+// The player's rings: an Islamic feel without any real words. Bands of invented, meaningless
+// calligraphy-like strokes (nesih-like flowing, kufi-like square), star-lattice and rumi vine bands,
+// and girih rosettes. No letters or fonts are used, so no band can ever spell a word.
+const HAT_LW = [0.085, 0.075, 0.045, 0.055];
+const hatCache = new Map(); let hatKey = '', hatBudget = 2;
+// strokes for one band in local units: u along the band, v across it (+ is outward), band height 1
+function hatStrokes(st, sd, Cu) {
+  const r = rng(sd * 6151 + st * 97 + 3), S = [], F = [];
+  const ln = (...p) => { const a = []; for (let i = 0; i < p.length; i += 2) a.push([p[i], p[i + 1]]); S.push(a); };
+  const curve = (f, a, b, n = 14) => { const a2 = []; for (let i = 0; i <= n; i++) { const q = a + (b - a) * i / n; a2.push(f(q)); } S.push(a2); };
+  const dia = (u, v, s) => F.push([[u, v + s], [u + s * 0.8, v], [u, v - s], [u - s * 0.8, v]]);
+  const ring = (u, v, rr) => curve(q => [u + Math.cos(q) * rr, v + Math.sin(q) * rr], 0, TAU, 16);
+  const rose = (u, v, rr) => { ring(u, v, rr * 0.45); for (let k = 0; k < 8; k++) { const q = k * TAU / 8; dia(u + Math.cos(q) * rr, v + Math.sin(q) * rr, rr * 0.22); } };
+  let u = 0.3;
+  if (st === 0) { // flowing strokes on a baseline, groups split by small rosettes
+    const b = -0.12;
+    while (u < Cu - 1.2) {
+      const n = 2 + Math.floor(r() * 4);
+      for (let k = 0; k < n && u < Cu - 1.2; k++) {
+        const t = r(); let w;
+        if (t < 0.24) { w = 0.3; ln(u, b, u + w, b); curve(q => [u + 0.12 + Math.sin(q * 1.4) * 0.05, b + q * 0.55], 0, 1, 8); curve(q => [u + 0.12 - (1 - Math.cos(q)) * 0.1, 0.43 + Math.sin(q) * 0.07], 0, Math.PI * 1.3, 8); }
+        else if (t < 0.42) { w = 0.26; curve(q => [u + q * w, b + Math.sin(q * Math.PI) * 0.15], 0, 1, 8); }
+        else if (t < 0.58) { w = 0.6; curve(q => [u + 0.3 - Math.cos(q) * 0.3, b - Math.sin(q) * 0.3], 0, Math.PI, 14); curve(q => [u + 0.6 + q * 0.12, b + q * 0.2], 0, 1, 4); }
+        else if (t < 0.72) { w = 0.32; ln(u, b, u + w, b); ring(u + 0.16, b + 0.11, 0.1); }
+        else if (t < 0.86) { w = 0.9; curve(q => [u + q * w, b + (1 - Math.cos(q * Math.PI)) * 0.2 + Math.sin(q * TAU) * 0.06], 0, 1, 18); }
+        else { w = 0.35 + r() * 0.35; ln(u, b, u + w, b); }
+        if (r() < 0.38) { const m = 1 + Math.floor(r() * 3), up = r() < 0.6, vv = up ? 0.3 : -0.4; for (let j = 0; j < m; j++) dia(u + w * 0.5 + (j - (m - 1) / 2) * 0.11, vv + (j === 2 ? 0.1 : 0), 0.045); }
+        if (r() < 0.22) ln(u + w * 0.3, 0.36, u + w * 0.3 + 0.13, 0.44);
+        u += w;
+      }
+      u += 0.18; if (r() < 0.3) { rose(u + 0.2, 0.05, 0.16); u += 0.45; } u += 0.15;
+    }
+  } else if (st === 1) { // square, angular strokes on a straight line
+    const b = -0.32;
+    while (u < Cu - 1) {
+      const n = 3 + Math.floor(r() * 4), u0 = u;
+      for (let k = 0; k < n && u < Cu - 1; k++) {
+        const t = r(); let w = 0.22;
+        if (t < 0.3) { const hh = 0.35 + r() * 0.35; ln(u, b, u, b + hh, u + 0.09, b + hh); }
+        else if (t < 0.5) { ln(u, b, u, b + 0.24, u + 0.22, b + 0.24, u + 0.22, b); w = 0.3; }
+        else if (t < 0.68) { ln(u, b, u, b + 0.16, u + 0.14, b + 0.16, u + 0.14, b + 0.32, u + 0.28, b + 0.32); w = 0.34; }
+        else if (t < 0.84) { ln(u, b, u, b + 0.62, u + 0.22, b + 0.62, u + 0.22, b + 0.4); w = 0.32; }
+        else { ln(u, b, u, b + 0.5); ln(u + 0.12, b, u + 0.12, b + 0.5, u + 0.24, b + 0.5); w = 0.28; }
+        u += w + 0.06;
+      }
+      ln(u0, b, u, b); u += 0.35; if (r() < 0.35) { dia(u, 0.05, 0.1); u += 0.3; }
+    }
+  } else if (st === 2) { // star lattice: crossing lines with small eight-point stars
+    const cw = 1.1, n = Math.max(4, Math.round(Cu / cw)), k0 = Cu / n; u = 0;
+    ln(0, 0.46, Cu, 0.46); ln(0, -0.46, Cu, -0.46);
+    for (let i = 0; i < n; i++) {
+      const x = i * k0; ln(x, 0.46, x + k0 / 2, -0.46, x + k0, 0.46); ln(x, -0.46, x + k0 / 2, 0.46, x + k0, -0.46);
+      const sx = x + k0 / 4, s = 0.17; for (const cx of [sx, sx + k0 / 2]) { const P = []; for (let j = 0; j <= 8; j++) { const q = j * 3 * TAU / 8; P.push([cx + Math.cos(q) * s, Math.sin(q) * s]); } S.push(P); }
+    }
+  } else { // rumi vine: a wave with curling tendrils and small leaves
+    const per = 1.5, n = Math.max(3, Math.round(Cu / per)), p = Cu / n;
+    curve(q => [q, Math.sin(q / p * TAU) * 0.16], 0, Cu, Math.round(Cu * 10));
+    for (let i = 0; i < n * 2; i++) {
+      const x0 = (i + 0.25) * p / 2 + p / 4, sgn = i % 2 ? -1 : 1, y0 = Math.sin(x0 / p * TAU) * 0.16;
+      curve(q => { const rr = 0.24 * (1 - q / (TAU * 1.25)); return [x0 + 0.24 + Math.cos(Math.PI + q * sgn) * rr * 1.1 - 0.02, y0 + sgn * 0.15 + Math.sin(Math.PI + q) * rr * sgn]; }, 0, TAU * 1.15, 18);
+      if (r() < 0.5) { const lx = x0 - 0.18, ly = y0 - sgn * 0.2; curve(q => [lx + Math.cos(q) * 0.1, ly + Math.sin(q) * 0.045 * sgn], 0, TAU, 10); }
+    }
+  }
+  return { S, F, used: Math.max(u, 1) };
 }
-// one text ring drawn once into its own canvas, words placed right to left around the circle, tops facing out
-function arRing(ti, fs, sc) {
-  const ck = sc.join(); if (ck !== arKey) { arCache.clear(); arKey = ck; }
-  const key = ti + '|' + fs; let cv = arCache.get(key);
+// one band drawn once into its own canvas and cached by style, seed, size and colours
+function hatRing(st, sd, fs, sc) {
+  const ck = sc.join(); if (ck !== hatKey) { hatCache.clear(); hatKey = ck; }
+  const key = st + '|' + sd + '|' + fs; let cv = hatCache.get(key);
   if (cv) return cv;
-  if (arBudget <= 0) return null; arBudget--;
+  if (hatBudget <= 0) return null; hatBudget--;
   const D = isMobile ? 640 : 1024; cv = document.createElement('canvas'); cv.width = cv.height = D;
-  const g = cv.getContext('2d'), rc = D / 2 * 0.86; cv.rc = rc;
-  let fp = fs * rc;
-  const words = AR_TX[ti].split(' ').filter(Boolean), sep = '۞';
-  g.direction = 'rtl'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const lay = () => {
-    g.font = `700 ${fp.toFixed(1)}px ${AR_FONT}`;
-    const gap = fp * 0.38, wd = words.map(w => g.measureText(w).width), sw = g.measureText(sep).width;
-    const one = wd.reduce((a, b) => a + b, 0) + gap * words.length + sw + gap, C = TAU * rc;
-    return { gap, wd, sw, one, C, reps: Math.max(1, Math.floor(C / one)) };
-  };
-  let o = lay();
-  if (o.one > o.C) { fp *= o.C * 0.98 / o.one; o = lay(); }
-  const toks = [], tw = [];
-  for (let r = 0; r < o.reps; r++) { words.forEach((w, i) => { toks.push(w); tw.push(o.wd[i]); }); toks.push(sep); tw.push(o.sw); }
-  const used = tw.reduce((a, b) => a + b, 0), gap = (o.C - used) / toks.length;
-  const pass = (fill, blur, alpha) => {
-    g.fillStyle = fill; g.shadowColor = sc[0]; g.shadowBlur = blur; g.globalAlpha = alpha;
-    let th = -Math.PI / 2;
-    for (let k = 0; k < toks.length; k++) {
-      const a = th - tw[k] / 2 / rc;
-      g.save(); g.translate(D / 2 + Math.cos(a) * rc, D / 2 + Math.sin(a) * rc); g.rotate(a + Math.PI / 2); g.fillText(toks[k], 0, 0); g.restore();
-      th -= (tw[k] + gap) / rc;
+  const g = cv.getContext('2d'), rc = D / 2 * 0.86, h = fs * rc * 1.15; cv.rc = rc;
+  const Cu = TAU * rc / h, o = hatStrokes(st, sd, Cu), k = st >= 2 ? 1 : Cu / (o.used + 0.3);
+  const P = (u, v, du = 0, dv = 0) => { const a = -Math.PI / 2 - (u + du) * k * h / rc, rr = rc + (v + dv) * h; return [D / 2 + Math.cos(a) * rr, D / 2 + Math.sin(a) * rr]; };
+  const trace = (du, dv) => {
+    g.beginPath();
+    for (const s of o.S) {
+      for (let i = 0; i < s.length; i++) {
+        const p = s[i];
+        if (!i) { const q = P(p[0], p[1], du, dv); g.moveTo(q[0], q[1]); continue; }
+        const pr = s[i - 1], len = Math.hypot((p[0] - pr[0]) * k, p[1] - pr[1]), m = Math.max(1, Math.ceil(len * h / 5));
+        for (let j = 1; j <= m; j++) { const q = P(pr[0] + (p[0] - pr[0]) * j / m, pr[1] + (p[1] - pr[1]) * j / m, du, dv); g.lineTo(q[0], q[1]); }
+      }
     }
   };
-  pass(sc[1], fp * 0.45, 1); pass(sc[2], 0, 0.45);
-  arCache.set(key, cv); return cv;
+  const fill = () => { g.beginPath(); for (const f of o.F) f.forEach((p, i) => { const q = P(p[0], p[1]); if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); g.fill(); };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const lw = HAT_LW[st] * h, nib = st === 0 ? 0.045 : 0;
+  g.shadowColor = sc[0]; g.shadowBlur = h * 0.4; g.strokeStyle = g.fillStyle = sc[1]; g.lineWidth = lw;
+  trace(0, 0); g.stroke(); if (nib) { trace(nib, nib); g.stroke(); } fill();
+  g.shadowBlur = 0; g.globalAlpha = 0.5; g.strokeStyle = g.fillStyle = sc[2]; g.lineWidth = lw * 0.45;
+  trace(0, 0); g.stroke(); fill();
+  hatCache.set(key, cv); return cv;
 }
 function drawSigilText(c, L, x, y, R, t, spin, rot, alpha, sc) {
   if (alpha < 0.004) return;
   for (const l of L) {
-    if (l.k !== 'ar') continue;
+    if (l.k !== 'hat') continue;
     const rr = R * l.r; if (rr < 10) continue;
-    const cv = arRing(l.tx, l.fs, sc); if (!cv) continue;
+    const cv = hatRing(l.st, l.sd, l.fs, sc); if (!cv) continue;
     const s = rr / cv.rc, d = cv.width * s;
     c.save(); c.globalAlpha = Math.min(1, alpha * (0.9 + Math.random() * 0.1)); c.translate(x, y); c.rotate(l.ph + rot + t * l.sp * spin);
     c.drawImage(cv, -d / 2, -d / 2, d, d); c.restore();
   }
 }
-// a Süleyman seal: outer text band, hexagram (two triangles, drawn as a double band), inner text or orbs, small six-point star
+// a seal: an outer band of invented strokes, a girih rosette, an inner band or orbs and a small eight-point star
 function makeSeal(sd, rich = 1) {
-  const r = rng(sd * 104729 + 7), dir = () => (r() < 0.5 ? -1 : 1), A = [2, 3, 4, 5, 0, 6][sd % 6];
-  const L = [{ k: 'ring', r: 1, sp: 0, ph: 0 }, { k: 'ar', r: 0.92, tx: A, fs: 0.09, sp: (0.18 + r() * 0.25) * dir(), ph: r() * TAU }, { k: 'ring', r: 0.845, sp: 0, ph: 0 },
+  const r = rng(sd * 104729 + 7), dir = () => (r() < 0.5 ? -1 : 1), A = [0, 1, 3][sd % 3];
+  const L = [{ k: 'ring', r: 1, sp: 0, ph: 0 }, { k: 'hat', r: 0.92, st: A, sd: sd % 5, fs: 0.09, sp: (0.18 + r() * 0.25) * dir(), ph: r() * TAU }, { k: 'ring', r: 0.845, sp: 0, ph: 0 },
     { k: r() < 0.5 ? 'ticks' : 'arcs', r: 0.82, m: 24 + Math.floor(r() * 4) * 6, n: 12, sp: (0.2 + r() * 0.3) * dir(), ph: r() * TAU },
-    { k: 'hexa', r: 0.76, sp: (0.15 + r() * 0.3) * dir(), ph: -Math.PI / 2 }, { k: 'ring', r: 0.44, sp: 0, ph: 0 }];
-  if (rich > 1.15) L.push({ k: 'ar', r: 0.335, tx: 6, fs: 0.17, sp: (0.5 + r() * 0.4) * dir(), ph: r() * TAU }, { k: 'ring', r: 0.28, sp: 0, ph: 0 });
-  else L.push({ k: 'orbs', r: 0.31, n: 6, sp: (0.6 + r() * 0.5) * dir(), ph: r() * TAU });
-  L.push({ k: 'star', r: 0.19, n: 6, sp: (0.8 + r() * 0.6) * dir(), ph: -Math.PI / 2 }, { k: 'ring', r: 0.07, sp: 0, ph: 0 });
+    { k: 'rose', r: 0.76, n: [8, 10, 12][Math.floor(r() * 3)], sp: (0.15 + r() * 0.3) * dir(), ph: -Math.PI / 2 }, { k: 'ring', r: 0.44, sp: 0, ph: 0 }];
+  if (rich > 1.15) L.push({ k: 'hat', r: 0.335, st: 2, sd: 1, fs: 0.17, sp: (0.5 + r() * 0.4) * dir(), ph: r() * TAU }, { k: 'ring', r: 0.25, sp: 0, ph: 0 });
+  else L.push({ k: 'orbs', r: 0.31, n: 8, sp: (0.6 + r() * 0.5) * dir(), ph: r() * TAU });
+  L.push({ k: 'star', r: 0.19, n: 8, sp: (0.8 + r() * 0.6) * dir(), ph: -Math.PI / 2 }, { k: 'ring', r: 0.07, sp: 0, ph: 0 });
   return L;
 }
-// the big mandala between two open hands: besmele and esmâ bands; the shield seal sits inside it
+// the big mandala between two open hands; the shield seal sits inside it
 const MANDALA_L = [
-  { k: 'ring', r: 1, sp: 0, ph: 0 }, { k: 'ar', r: 0.935, tx: 0, fs: 0.068, sp: 0.18, ph: 0 }, { k: 'ring', r: 0.875, sp: 0, ph: 0 },
-  { k: 'ticks', r: 0.865, m: 48, sp: -0.3, ph: 0 }, { k: 'ar', r: 0.8, tx: 2, fs: 0.065, sp: -0.24, ph: 0.4 }, { k: 'ring2', r: 0.745, sp: 0, ph: 0 },
+  { k: 'ring', r: 1, sp: 0, ph: 0 }, { k: 'hat', r: 0.935, st: 0, sd: 7, fs: 0.068, sp: 0.18, ph: 0 }, { k: 'ring', r: 0.875, sp: 0, ph: 0 },
+  { k: 'ticks', r: 0.865, m: 48, sp: -0.3, ph: 0 }, { k: 'hat', r: 0.8, st: 2, sd: 2, fs: 0.065, sp: -0.24, ph: 0.4 }, { k: 'ring2', r: 0.745, sp: 0, ph: 0 },
   { k: 'orbs', r: 0.665, n: 12, sp: 0.45, ph: 0 }, { k: 'arcs', r: 0.6, n: 12, sp: -0.4, ph: 0 },
-  { k: 'ar', r: 0.52, tx: 5, fs: 0.09, sp: 0.33, ph: 1.1 }, { k: 'ring', r: 0.465, sp: 0, ph: 0 }
+  { k: 'hat', r: 0.52, st: 3, sd: 4, fs: 0.09, sp: 0.33, ph: 1.1 }, { k: 'ring', r: 0.465, sp: 0, ph: 0 }
 ];
 const seals = [0, 1, 2].map(k => ({ L: k === 2 ? MANDALA_L : makeSeal(k + 1, 1), a: 0, x: 0, y: 0, t: k * 3, sz: 1, em: 0 }));
-// the shield that opens in front of an open hand: Mühr-i Süleyman. Neml 30 around the rim, a hexagram, "yâ Hayy yâ Kayyûm" inside
+// the shield that opens in front of an open hand: a flowing band, a twelve-fold rosette, a square band inside
 const SHIELD_L = [
-  { k: 'ring', r: 1, sp: 0, ph: 0 }, { k: 'ar', r: 0.925, tx: 1, fs: 0.085, sp: 0.32, ph: 0 }, { k: 'ring', r: 0.855, sp: 0, ph: 0 },
-  { k: 'ticks', r: 0.84, m: 36, sp: -0.5, ph: 0 }, { k: 'hexa', r: 0.79, sp: -0.35, ph: -Math.PI / 2 }, { k: 'ring', r: 0.46, sp: 0, ph: 0 },
-  { k: 'ar', r: 0.35, tx: 6, fs: 0.15, sp: -0.9, ph: 0 }, { k: 'ring', r: 0.295, sp: 0, ph: 0 },
-  { k: 'star', r: 0.21, n: 6, sp: 1.2, ph: -Math.PI / 2 }, { k: 'orbs', r: 0.21, n: 6, sp: 1.2, ph: -Math.PI / 2 }, { k: 'ring', r: 0.09, sp: 0, ph: 0 }
+  { k: 'ring', r: 1, sp: 0, ph: 0 }, { k: 'hat', r: 0.925, st: 0, sd: 11, fs: 0.085, sp: 0.32, ph: 0 }, { k: 'ring', r: 0.855, sp: 0, ph: 0 },
+  { k: 'ticks', r: 0.84, m: 36, sp: -0.5, ph: 0 }, { k: 'rose', r: 0.79, n: 12, sp: -0.35, ph: -Math.PI / 2 }, { k: 'ring', r: 0.46, sp: 0, ph: 0 },
+  { k: 'hat', r: 0.355, st: 1, sd: 3, fs: 0.15, sp: -0.9, ph: 0 }, { k: 'ring', r: 0.27, sp: 0, ph: 0 },
+  { k: 'star', r: 0.2, n: 8, sp: 1.2, ph: -Math.PI / 2 }, { k: 'orbs', r: 0.2, n: 8, sp: 1.2, ph: -Math.PI / 2 }, { k: 'ring', r: 0.09, sp: 0, ph: 0 }
 ];
 const SH_R = 0.62; // shield radius as a share of the shape radius, same for particles and overlay
 const shield = { a: 0, t: 0, em: 0, tipEm: 0 };
@@ -2200,7 +2252,7 @@ function fxDraw(dt, now) {
   FX.shake *= Math.exp(-dt * 7);
   if (S.shake && FX.shake > 0.02) { const a = FX.shake * 12; stageEl.style.transform = `translate(${((Math.random() - 0.5) * a).toFixed(1)}px,${((Math.random() - 0.5) * a).toFixed(1)}px) scale(1.03)`; fxShaking = true; }
   else if (fxShaking) { stageEl.style.transform = ''; fxShaking = false; }
-  c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round'; arBudget = 2;
+  c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round'; hatBudget = 2;
   // faint seals drifting in deep space
   if (m > 0.01 && S.space > 0.01) {
     c.beginPath();
