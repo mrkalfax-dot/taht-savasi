@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-UJzESsuIFcqdt5hHpAfbeRE9md8n3uBWz29Tjd7OZLU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app http://localhost:8787; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-xr98uTF9KJlAkhpRqjdXgfsOqOZXQoBDhkBK5XphNsI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app http://localhost:8787; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -246,7 +246,8 @@ async function quickGet(path,ms){const ac=new AbortController();const to=setTime
 async function boot(){render();step('Sürüm 3 · başlatılıyor');
 const guard=setTimeout(()=>{if(!room||view==='load'){disconnect();CODE=null;RP=null;room=null;LS.del('vk_room');view=OWNER?'home':'gate';render();toast('Sunucuya ulaşılamadı: '+bootStep)}},15000);
 try{await boot2()}catch(e){console.warn(e);LS.del('vk_room');disconnect();CODE=null;RP=null;room=null;view=OWNER?'home':'gate';render();toast(e.message||'Bağlantı sorunu')}finally{clearTimeout(guard)}}
-async function boot2(){const inv=(Q.get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const saved=LS.get('vk_room')||'';
+async function purgeOld(){step('Eski köyler kapatılıyor…');let n=0;try{const r=await fetch(FB+'/vk.json?shallow=true',{cache:'no-store'});const ks=r.ok?Object.keys(await r.json()||{}):[];const test=['2397J','BV3HT','MSP6G','9TDMT'];for(const k of ks){if(!/^[A-Z0-9]{5}$/.test(k))continue;let mine=test.includes(k);if(!mine){try{const i=await quickGet('/vk/'+k+'/info',5000);const me=await quickGet('/vk/'+k+'/p/'+UID+'/name',5000);mine=!!(i&&(i.host===UID||i.own===UID||i.bk===UID))||me!=null}catch(e){}}if(mine){try{await fb('DELETE','/vk/'+k);n++}catch(e){}}}}catch(e){}LS.del('vk_room');try{history.replaceState(null,'',location.pathname+'?sahip=1')}catch(e){}view='home';render();toast(n+' eski köy kapatıldı')}
+async function boot2(){const inv=(Q.get('oda')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(OWNER&&Q.get('yeni')){await purgeOld();return}const saved=LS.get('vk_room')||'';
 if(!inv&&OWNER){view='home';render();if(saved){try{const r=await quickGet('/vk/'+saved+'/info',5000);if(r&&r.host&&view==='home'&&!CODE){await enterRoom(saved);return}}catch(e){}LS.del('vk_room')}return}
 const code=inv||saved;if(!code){view='gate';render();return}
 step('Davet kontrol ediliyor…');let r;try{r=await quickGet('/vk/'+code+'/info',9000)}catch(e){view='gone';render();toast(e.message);return}
