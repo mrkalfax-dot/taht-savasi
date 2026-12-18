@@ -1,5 +1,5 @@
 /* Hatim Hesaplayıcı — hesap kuralları.
-   Toplamı okuyan kişi sayısına böl; kalan kaç ise o kadar kişi 1 fazla okur.
+   Toplamı okuyan kişi sayısına böl; artanı seçilen sayıda kişi okur (seçilmezse artan kadar kişi 1 fazla okur).
    Toplam hiçbir zaman aşılmaz: kişi toplamdan fazlaysa toplam kadar kişi 1'er okur, gerisi okumaz. */
 (function (kok) {
   'use strict';
@@ -19,14 +19,28 @@
 
   var EN_FAZLA = 9999;
 
-  // toplam'ı kisi kişiye böler. Dönen gruplar: fazla okuyan grup önce.
-  function bol(toplam, kisi) {
-    if (!(kisi > 0)) return { gruplar: [], okumayan: 0 };
-    if (kisi > toplam) return { gruplar: [{ kisi: toplam, adet: 1 }], okumayan: kisi - toplam };
+  // Artanı okuyacak kişi sayısı: 1 ile artan arasında. Seçilmemişse artan kadar kişi (her biri 1 fazla).
+  function paylasanSayisi(artan, secim) {
+    if (!(artan > 0)) return 0;
+    var k = Math.floor(Number(secim));
+    if (!(k >= 1)) return artan;
+    return Math.min(k, artan);
+  }
+
+  // toplam'ı kisi kişiye böler. Herkes eşit kısmı okur; artanı paylasan kişi okur.
+  // Dönen gruplar: çok okuyan grup önce. Toplam hiç aşılmaz, eksik de kalmaz.
+  function bol(toplam, kisi, paylasan) {
+    if (!(kisi > 0)) return { gruplar: [], okumayan: 0, artan: 0, paylasan: 0 };
+    if (kisi > toplam) return { gruplar: [{ kisi: toplam, adet: 1 }], okumayan: kisi - toplam, artan: 0, paylasan: 0 };
     var taban = Math.floor(toplam / kisi), artan = toplam % kisi, g = [];
-    if (artan > 0) g.push({ kisi: artan, adet: taban + 1 });
-    g.push({ kisi: kisi - artan, adet: taban });
-    return { gruplar: g, okumayan: 0 };
+    var k = paylasanSayisi(artan, paylasan);
+    if (k > 0) {
+      var pay = Math.floor(artan / k), bir = artan % k;
+      if (bir > 0) g.push({ kisi: bir, adet: taban + pay + 1 });
+      g.push({ kisi: k - bir, adet: taban + pay });
+    }
+    if (kisi - k > 0) g.push({ kisi: kisi - k, adet: taban });
+    return { gruplar: g, okumayan: 0, artan: artan, paylasan: k };
   }
 
   // Sayının dağıtma eki: 1'er, 2'şer, 6'şar, 9'ar, 10'ar, 100'er, 1000'er ...
@@ -50,15 +64,16 @@
   }
 
   // Ekrana yazılacak sonucu üretir.
-  // Dönen: { bos: true } ya da { kartlar: [{ ad, not, satirlar:[{kisi, metin}] , uyari }] }
-  function hesapla(tur, kisi, bilmeyen) {
+  // Dönen: { bos: true } ya da { kartlar: [{ ad, kisa, not, satirlar:[{kisi, metin}], uyari, artan, paylasan }] }
+  // paylas: her zikir için ayrı, artanı kaç kişinin okuyacağı ({ Salavat: 3 } gibi). Verilmezse artan kadar kişi 1 fazla okur.
+  function hesapla(tur, kisi, bilmeyen, paylas) {
     var liste = HATIM[tur];
     if (!liste) throw new Error('Bilinmeyen hatim türü');
     kisi = Number(kisi) || 0;
     bilmeyen = Number(bilmeyen) || 0;
     if (kisi < 1) return { bos: true, kartlar: [] };
     var kartlar = liste.map(function (z) {
-      var kart = { ad: z.ad, not: '', satirlar: [], uyari: '' };
+      var kart = { ad: z.ad, kisa: z.kisa, not: '', satirlar: [], uyari: '', artan: 0, paylasan: 0 };
       var okuyan = kisi;
       if (z.insirah) {
         if (bilmeyen > kisi) {
@@ -72,7 +87,8 @@
           return kart;
         }
       }
-      var s = bol(z.toplam, okuyan);
+      var s = bol(z.toplam, okuyan, paylas && paylas[z.kisa]);
+      kart.artan = s.artan; kart.paylasan = s.paylasan;
       if (s.gruplar.length === 1 && s.okumayan === 0 && s.gruplar[0].kisi > 1) {
         var a = s.gruplar[0].adet;
         kart.satirlar.push({ herkes: true, adet: a, metin: 'Herkes ' + adetYazi(2, a) });
@@ -87,7 +103,7 @@
     return { bos: false, kartlar: kartlar };
   }
 
-  var api = { HATIM: HATIM, EN_FAZLA: EN_FAZLA, bol: bol, ek: ek, adetYazi: adetYazi, temizle: temizle, hesapla: hesapla };
+  var api = { HATIM: HATIM, EN_FAZLA: EN_FAZLA, bol: bol, paylasanSayisi: paylasanSayisi, ek: ek, adetYazi: adetYazi, temizle: temizle, hesapla: hesapla };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else kok.Hesap = api;
 })(this);
