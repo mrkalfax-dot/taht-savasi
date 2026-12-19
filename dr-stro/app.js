@@ -12,12 +12,13 @@ const MP_URLS = [
 ];
 const MODEL_URL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const THREE_URLS = [
+  './lib/three.module.min.js',
   'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js',
   'https://unpkg.com/three@0.170.0/build/three.module.min.js'
 ];
 
 // ---------------------------------------------------------------- settings
-const DEF = { density: isMobile ? 7000 : 12000, size: 1, speed: 1, sens: 1.2, glow: 1, vol: 0.7, music: 0, gmus: 0.6, palette: 0, shape: 0, facing: 'user', mix: false, space: 0.85, magic: 0.85, sparks: 0.8, mcol: 0, shake: true, bloom: 0.55, hand: 'both', cvd: false };
+const DEF = { density: isMobile ? 7000 : 12000, size: 1, speed: 1, sens: 1.2, glow: 1, vol: 0.7, music: 0, gmus: 0.6, palette: 0, shape: 0, facing: 'user', mix: false, space: 0.85, magic: 0.85, sparks: 0.8, mcol: 0, shake: true, bloom: 0.55, hand: 'both', cvd: false, flow: 0.75, silent: true, mirror: 0, ghost: true };
 let S = { ...DEF };
 let hadSaved = false;
 try { const raw = localStorage.getItem('kf-settings'); hadSaved = !!raw; Object.assign(S, JSON.parse(raw || '{}')); } catch (e) {}
@@ -31,6 +32,10 @@ if (!hadSaved && RM) { S.shake = false; S.bloom = 0.3; }
 if (!(S.bloom >= 0 && S.bloom <= 1)) S.bloom = DEF.bloom;
 if (!['both', 'one', 'right', 'left'].includes(S.hand)) S.hand = 'both';
 S.cvd = !!S.cvd;
+if (!(S.flow >= 0 && S.flow <= 1)) S.flow = DEF.flow;
+if (typeof S.silent !== 'boolean') S.silent = true;
+if (!(S.mirror >= 0 && S.mirror <= 0.5)) S.mirror = 0;
+if (typeof S.ghost !== 'boolean') S.ghost = true;
 const save = () => { try { localStorage.setItem('kf-settings', JSON.stringify(S)); } catch (e) {} };
 
 const PALETTES = [
@@ -53,7 +58,10 @@ const PALETTES = [
   { name: 'Mor Ateş', c: ['#b44aff', '#ff4ab4', '#ffa04a'] },
   { name: 'Buzul Ateş', c: ['#4ad8ff', '#ff6a2a', '#ffffff'] },
   { name: 'Kozmik', c: ['#ff3b5c','#ff7a2e','#ffc22e','#d6f53a','#5dff6a','#2effb0','#2ee6ff','#3a9cff','#5a5cff','#9a4aff','#e04aff','#ff4ab0'] },
-  { name: 'Renk dostu', c: ['#56b4e9', '#e69f00', '#f0e442'] }
+  { name: 'Renk dostu', c: ['#56b4e9', '#e69f00', '#f0e442'] },
+  { name: 'Kadim Mühür', c: ['#ffcf5a', '#fff4d0', '#ff8a1a'], need: 3 },
+  { name: 'Gölge Yeşim', c: ['#2aff6a', '#b8ff3a', '#0aa86a'], need: 6 },
+  { name: 'Yüce Büyücü', c: ['#ff5ad8', '#7ad8ff', '#fff6a0'], need: 10 }
 ];
 const PTYPES = ['Kılıç', 'Yıldız', 'Küre', 'Kıvılcım', 'Rün', 'Kristal'];
 function fixLooks() {
@@ -292,15 +300,20 @@ function morphTick(dt) {
 
 // ---------------------------------------------------------------- one-euro filter
 class OneEuro {
-  constructor(minCut = 1.6, beta = 0.25, dCut = 1.0) { this.mc = minCut; this.b = beta; this.dc = dCut; this.x = null; this.dx = 0; }
+  // tuned in world units (the view is about ±6 wide): steady at rest, near zero lag when the hand moves fast
+  constructor(minCut = 1.0, beta = 0.5, dCut = 1.0) { this.mc = minCut; this.b = beta; this.dc = dCut; this.x = null; this.dx = 0; this.v = 0; }
   static a(cut, dt) { const r = TAU * cut * dt; return r / (r + 1); }
-  reset() { this.x = null; this.dx = 0; }
+  reset() { this.x = null; this.dx = 0; this.v = 0; }
+  // a short look ahead along the filtered velocity, only for things that point (never for reading the gesture)
+  ahead(t) { return this.x === null ? 0 : this.x + Math.max(-3, Math.min(3, this.v * t)); }
   f(v, dt) {
     if (this.x === null || dt <= 0) { this.x = v; this.dx = 0; return v; }
     const d = (v - this.x) / dt;
     this.dx += OneEuro.a(this.dc, dt) * (d - this.dx);
     const cut = this.mc + this.b * Math.abs(this.dx);
+    const x0 = this.x;
     this.x += OneEuro.a(cut, dt) * (v - this.x);
+    this.v += ((this.x - x0) / dt - this.v) * 0.35;
     return this.x;
   }
 }
@@ -321,7 +334,7 @@ let tau = 0, time = 0, count = Math.min(S.density, MAX);
 let modeShown = '';
 const HIST = 256, hT = new Float64Array(HIST), hX = new Float32Array(HIST), hY = new Float32Array(HIST), hZ = new Float32Array(HIST);
 let hHead = 0, hLen = 0;
-const G = 56, gX = new Float32Array(G), gY = new Float32Array(G), gZ = new Float32Array(G), STREAM_SPAN = 0.95;
+const G = 56, gX = new Float32Array(G), gY = new Float32Array(G), gZ = new Float32Array(G), STREAM_SPAN = 1.45;
 
 // ---------------------------------------------------------------- UI helpers
 let chipT = 0;
@@ -347,6 +360,8 @@ function setModeKey(k) {
     ctl.charge = 0;
   }
   soundForMode(k, prevKey);
+  if (k === 'sigil' && performance.now() - (FX.sigT || 0) > 6000) { FX.sigT = performance.now(); signature(ctl.cx, ctl.cy, magicCol[0]); }
+  if (k !== prevKey) gstat(k);
 }
 // gesture key -> motion mode
 const MODE_OF = { shield: 'shield', sigil: 'sigil', beam: 'beam', point: 'stream', sword: 'ring', rain: 'rain', throw: 'throw', wall: 'wall', wings: 'wings', storm: 'storm' };
@@ -412,6 +427,9 @@ function step(dt, now) {
   if (mode === 'stream') resampleHist(now);
   const ringR = ctl.ringR * worldScale;
   const tN = time, vMax = mode === 'throw' ? 150 : 50;
+  // flow: 0 keeps the old stiff spring, 1 is a loose swarm; the burst and the throw stay fast
+  const fl = Math.max(0, Math.min(1, S.flow)), spdM = (mode === 'throw' ? 3.2 : mode === 'rain' || mode === 'beam' || mode === 'storm' ? 1.5 : 1) * (0.55 + 0.45 * S.speed) * (1 + 0.6 * e);
+  const flowSp = (1 - fl) * 400 + fl * 30 * worldScale * spdM, flowAcc = (1 - fl) * 9000 + fl * 150 * worldScale * spdM * (1 + ctl.fist);
   for (let i = 0; i < N; i++) {
     const j = i * 3;
     let tx, ty, tz, f = -1;
@@ -423,8 +441,9 @@ function step(dt, now) {
       ty = ay0 + MS[o + 3] * lx + MS[o + 4] * ly + MS[o + 5] * lz;
       tz = az0 + MS[o + 6] * lx + MS[o + 7] * ly + MS[o + 8] * lz;
     } else if (mode === 'stream') {
-      const d = Math.pow(PC[i], 1.35) * (G - 1), k0 = d | 0, k1 = k0 < G - 1 ? k0 + 1 : k0, u = d - k0;
-      const r = (0.04 + 0.42 * PA[i] * (0.25 + 0.75 * PC[i])) * worldScale * ctl.scale;
+      // a long loose ribbon of single swords along the finger's path, thin at the fingertip and wider behind it like a flock
+      const d = Math.pow(PC[i], 1.1) * (G - 1), k0 = d | 0, k1 = k0 < G - 1 ? k0 + 1 : k0, u = d - k0;
+      const r = (0.05 + 0.75 * PA[i] * (0.2 + 0.8 * PC[i])) * worldScale * ctl.scale;
       const ph = PB[i] * TAU + tN * (2.2 + 3 * PA[i]);
       tx = gX[k0] + (gX[k1] - gX[k0]) * u + Math.cos(ph) * r;
       ty = gY[k0] + (gY[k1] - gY[k0]) * u + Math.sin(ph) * r;
@@ -505,9 +524,17 @@ function step(dt, now) {
     const k = KK[i] * kMul, c = 1.45 * Math.sqrt(k);
     const s = seed[i] * 9;
     const nx = Math.sin(py * 1.7 + tN * 1.3 + s) * noiseAmp, ny = Math.sin(pz * 1.9 + tN * 1.1 + s * 1.3) * noiseAmp, nz = Math.sin(px * 1.5 + tN * 1.7 + s * 0.7) * noiseAmp;
-    vx += ((tx - px) * k - vx * c + nx) * dt;
-    vy += ((ty - py) * k - vy * c + ny) * dt;
-    vz += ((tz - pz) * k - vz * c + nz) * dt;
+    // swarm steering: each sword wants to fly toward its spot (the spring), but its cruise speed and its turn are capped,
+    // so far away it sweeps there on a smooth curve like a flock, and close by it settles exactly like the spring
+    let dvx = (tx - px) * k / c, dvy = (ty - py) * k / c, dvz = (tz - pz) * k / c;
+    const cs = flowSp * (0.55 + 0.9 * PA[i]) * (0.8 + 0.4 * seed[i]), d2 = dvx * dvx + dvy * dvy + dvz * dvz;
+    if (d2 > cs * cs) { const q = cs / Math.sqrt(d2); dvx *= q; dvy *= q; dvz *= q; }
+    let ax = (dvx - vx) * c, ay = (dvy - vy) * c, az = (dvz - vz) * c;
+    const a2 = ax * ax + ay * ay + az * az, am = flowAcc * (0.7 + 0.6 * PB[i]);
+    if (a2 > am * am) { const q = am / Math.sqrt(a2); ax *= q; ay *= q; az *= q; }
+    vx += (ax + nx) * dt;
+    vy += (ay + ny) * dt;
+    vz += (az + nz) * dt;
     const sp2 = vx * vx + vy * vy + vz * vz;
     if (sp2 > vMax * vMax) { const q = vMax / Math.sqrt(sp2); vx *= q; vy *= q; vz *= q; }
     px += vx * dt; py += vy * dt; pz += vz * dt;
@@ -526,7 +553,7 @@ function updateVideoScale() {
   if (B > A) { vidScaleX = A / B; vidScaleY = 1; } else { vidScaleX = 1; vidScaleY = B / A; }
 }
 function mkHand() {
-  return { fx: new OneEuro(), fy: new OneEuro(), fs: new OneEuro(0.8, 0.5), ftx: new OneEuro(), fty: new OneEuro(), fo: new OneEuro(1.2, 0.3),
+  return { fx: new OneEuro(), fy: new OneEuro(), fs: new OneEuro(0.8, 0.5), ftx: new OneEuro(1.2, 0.6), fty: new OneEuro(1.2, 0.6), fo: new OneEuro(1.2, 0.3), lmW: new Float32Array(42), conf: 0,
     x: 0, y: 0, size: 0.2, tipX: 0, tipY: 0, midX: 0, midY: 0, open: 1, g: 'palm', cand: '', candN: 0, seen: 0, present: false, ext: [1, 1, 1, 1], thumb: 1, pinch: 0, since: 0, prevSize: 0, grow: 0, pushUntil: 0, roll: 0, tips: new Float32Array(10), tipEm: 0 };
 }
 const hands = [mkHand(), mkHand()];
@@ -550,6 +577,7 @@ function pickHands(res, L) {
   const want = S.hand === 'right' ? 'Left' : 'Right', HD = res.handednesses || res.handedness || [];
   return L.filter((lm, i) => { const c = HD[i] && HD[i][0]; return c && c.categoryName === want; }).slice(0, 1);
 }
+const PRED = 0.03; // seconds of look-ahead for the pointer, about one camera frame
 function processLandmarks(res, now) {
   let L = res.landmarks || [];
   if (S.hand !== 'both' && L.length) L = pickHands(res, L);
@@ -572,8 +600,10 @@ function processLandmarks(res, now) {
     const { lm, pc } = list[h];
     const dts = hs.present ? (now - hs.seen) / 1000 : 0;
     if (!hs.present) { hs.fx.reset(); hs.fy.reset(); hs.fs.reset(); hs.ftx.reset(); hs.fty.reset(); hs.fo.reset(); hs.since = now; hs.grow = 0; hs.prevSize = 0; }
-    lmToWorld(pc, tmp); if (calib.on) calibSample(rawS[0], rawS[1]); hs.x = hs.fx.f(tmp[0], dts); hs.y = hs.fy.f(tmp[1], dts);
-    lmToWorld(lm[8], tmp); hs.tipX = hs.ftx.f(tmp[0], dts); hs.tipY = hs.fty.f(tmp[1], dts);
+    lmToWorld(pc, tmp); if (calib.on) calibSample(rawS[0], rawS[1]); hs.fx.f(tmp[0], dts); hs.fy.f(tmp[1], dts); hs.x = hs.fx.ahead(PRED); hs.y = hs.fy.ahead(PRED);
+    lmToWorld(lm[8], tmp); hs.ftx.f(tmp[0], dts); hs.fty.f(tmp[1], dts); hs.tipX = hs.ftx.ahead(PRED); hs.tipY = hs.fty.ahead(PRED);
+    for (let q = 0; q < 21; q++) { lmToWorld(lm[q], tmp); hs.lmW[q * 2] = tmp[0]; hs.lmW[q * 2 + 1] = tmp[1]; }
+    { const hd = res.handedness && res.handedness[(res.landmarks || []).indexOf(lm)]; const sc = hd && hd[0] ? hd[0].score : 0.9; hs.conf += (sc - hs.conf) * 0.3; }
     const m = { x: (lm[8].x + lm[12].x) / 2, y: (lm[8].y + lm[12].y) / 2 }; lmToWorld(m, tmp); hs.midX = tmp[0]; hs.midY = tmp[1];
     for (let f = 0; f < 5; f++) { lmToWorld(lm[4 + f * 4], tmp); hs.tips[f * 2] = tmp[0]; hs.tips[f * 2 + 1] = tmp[1]; }
     // hand roll on screen: wrist to the middle knuckle, 0 when the fingers point up
@@ -617,6 +647,9 @@ function processLandmarks(res, now) {
     else if (ix && pi && !mi && !ri) g = 'rock';
     else if (cnt >= 3) g = 'palm';
     else g = hs.g;
+    hs.feat = handFeat(lm, vw, vh);
+    if (TEACH.n) { const k = knnGesture(hs.feat); if (k) g = k; }
+    if (TEACH.rec) teachSample(hs.feat);
     // a new gesture must hold steady for a moment before it takes over (longer between look-alike pairs)
     if (!hs.present) { hs.g = g; hs.cand = g; hs.candN = 0; hs.candT = now; }
     else if (g !== hs.g) {
@@ -724,13 +757,34 @@ async function loadVision() {
   }
   throw lastErr;
 }
-async function initHands() {
+// GPU is tried first unless it was slow to start last time on this device or the address says ?delegate=cpu;
+// the landmarker gets its own canvas (needed on some iPhones) and is rebuilt if that canvas loses its GPU context
+const HT = { del: '', initMs: 0, ms: 0, errs: 0, lost: false, slowN: 0, rebuilding: false };
+async function initHands(force) {
   const { mod, wasm } = await loadVision();
   const fileset = await mod.FilesetResolver.forVisionTasks(wasm);
-  const opts = d => ({ baseOptions: { modelAssetPath: MODEL_URL, delegate: d }, runningMode: 'VIDEO', numHands: 2,
-    minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
-  try { landmarker = await mod.HandLandmarker.createFromOptions(fileset, opts('GPU')); }
-  catch (e) { console.warn('GPU delegate failed, using CPU', e); landmarker = await mod.HandLandmarker.createFromOptions(fileset, opts('CPU')); }
+  let want = force || (new URLSearchParams(location.search).get('delegate') || '').toUpperCase();
+  if (want !== 'CPU' && want !== 'GPU') { let m = ''; try { m = localStorage.getItem('kf-del') || ''; } catch (e) {} want = m === 'CPU' ? 'CPU' : 'GPU'; }
+  const mk = async d => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+    cv.addEventListener('webglcontextlost', ev => { ev.preventDefault(); HT.lost = true; });
+    const t0 = performance.now();
+    const lm = await mod.HandLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: MODEL_URL, delegate: d }, canvas: cv, runningMode: 'VIDEO', numHands: 2,
+      minHandDetectionConfidence: 0.55, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    HT.del = d; HT.initMs = performance.now() - t0; return lm;
+  };
+  try { landmarker = await mk(want); }
+  catch (e) { console.warn(want + ' delegate failed', e); landmarker = await mk(want === 'GPU' ? 'CPU' : 'GPU'); }
+  // a GPU start that kept the screen waiting for long is remembered, the next launch starts on the CPU
+  try { if (HT.del === 'GPU' && HT.initMs > 6000) localStorage.setItem('kf-del', 'CPU'); } catch (e) {}
+  HT.errs = 0; HT.lost = false; HT.slowN = 0;
+}
+async function rebuildHands(d, why) {
+  if (HT.rebuilding) return; HT.rebuilding = true;
+  try { if (landmarker) landmarker.close(); } catch (e) {}
+  landmarker = null;
+  try { await initHands(d); if (why) msg(why, false, 2400); } catch (e) { console.error(e); msg('El algılama yeniden başlatılamadı. Sayfayı yenile.', true, 6000); }
+  HT.rebuilding = false;
 }
 
 function detect(now) {
@@ -738,13 +792,32 @@ function detect(now) {
   if (video.currentTime === lastVideoTime) return;
   if (now - lastDetect < (isMobile ? 30 : 16)) return;
   lastVideoTime = video.currentTime; lastDetect = now;
+  if (HT.lost) { HT.lost = false; rebuildHands('', 'El algılama yeniden başlatıldı.'); return; }
   try {
+    const t0 = performance.now();
     const res = landmarker.detectForVideo(video, now);
+    const ms = performance.now() - t0; HT.ms += (ms - HT.ms) * 0.1; HT.errs = 0;
+    // a GPU that keeps taking long per frame (heat) hands over to the CPU for the rest of this launch
+    if (HT.del === 'GPU' && HT.ms > 55) { if (++HT.slowN > 150) { HT.slowN = 0; rebuildHands('CPU', 'El takibi daha serin çalışan moda geçti.'); return; } } else HT.slowN = 0;
     processLandmarks(res, now);
-  } catch (e) { console.warn(e); }
+  } catch (e) { console.warn(e); if (++HT.errs >= 3) { HT.errs = 0; rebuildHands('', 'El algılama yeniden başlatıldı.'); } }
+}
+function prepShow(on) {
+  let el = $('#prep');
+  if (!el) { el = document.createElement('div'); el.id = 'prep'; el.className = 'prep'; el.innerHTML = '<div class="prepRing"><i></i><i></i><i></i></div><p>Büyü çemberi hazırlanıyor…</p><small>İlk açılışta birkaç saniye sürebilir. Bu arada dokunarak oynayabilirsin.</small>'; document.body.appendChild(el); }
+  el.classList.toggle('show', !!on);
+  if (on) hideMsg();
 }
 
 async function startCamera() {
+  // iPhone home screen apps ask for the camera again on every new stream, so one stream is kept for the whole launch and only paused
+  if (stream && stream.getVideoTracks().some(t => t.readyState === 'live')) {
+    stream.getVideoTracks().forEach(t => { t.enabled = true; });
+    try { await video.play(); } catch (e) {}
+    camOn = true; $('#bCam').classList.add('on'); document.body.classList.add('cam'); if (bg) bg.setVideo(video);
+    if (!landmarker) { try { await initHands(); } catch (e) { console.error(e); camPause(); msg('El algılama yüklenemedi. İnternet bağlantını kontrol et. Dokunarak oynayabilirsin.', true, 7000); return false; } }
+    msg('El takibi yeniden açık ✋', false, 1800); return true;
+  }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     msg('Bu tarayıcı kameraya erişemiyor. Safari veya Chrome ile, https bağlantısından aç.', true, 6000); return false;
   }
@@ -764,16 +837,24 @@ async function startCamera() {
   try { await video.play(); } catch (e) {}
   await new Promise(r => video.readyState >= 2 ? r() : video.addEventListener('loadeddata', r, { once: true }));
   updateVideoScale();
-  camOn = true; $('#bCam').classList.add('on'); document.body.classList.add('cam');
+  camOn = true; $('#bCam').classList.add('on'); document.body.classList.add('cam'); if (bg) bg.setVideo(video);
   if (!landmarker) {
-    msg('El algılama yükleniyor… (ilk açılışta birkaç saniye)', false, 0);
+    prepShow(true);
     try { await initHands(); }
-    catch (e) { console.error(e); stopCamera(); msg('El algılama yüklenemedi. İnternet bağlantını kontrol et. Dokunarak oynayabilirsin.', true, 7000); return false; }
+    catch (e) { console.error(e); prepShow(false); stopCamera(); msg('El algılama yüklenemedi. İnternet bağlantını kontrol et. Dokunarak oynayabilirsin.', true, 7000); return false; }
+    prepShow(false);
   }
   if (!tutMaybe()) msg('Elini kameraya göster ✋', false, 2600);
   return true;
 }
+// pause hand tracking but keep the stream, so turning it back on never asks for the camera again
+function camPause() {
+  camOn = false; $('#bCam').classList.remove('on'); document.body.classList.remove('cam');
+  if (stream) stream.getVideoTracks().forEach(t => { t.enabled = false; });
+  hands.forEach(h => { h.present = false; }); nHands = 0;
+}
 function stopCamera() {
+  if (bg) bg.setVideo(null);
   camOn = false; $('#bCam').classList.remove('on'); document.body.classList.remove('cam');
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   video.pause(); video.srcObject = null;
@@ -1125,7 +1206,8 @@ async function initGL() {
   let shaderBad = false;
   renderer.debug.onShaderError = () => { shaderBad = true; };
   prMax = Math.min(devicePixelRatio || 1, 2);
-  pr = isMobile ? Math.min(prMax, 2) : prMax;
+  if (isMobile) prMax = Math.min(prMax, 1.5);
+  pr = prMax;
   renderer.setPixelRatio(pr);
   renderer.setSize(W, H);
   $('#stage').appendChild(renderer.domElement);
@@ -1272,14 +1354,14 @@ function render() {
     const u = bg.mat.uniforms;
     par.x += (ctl.cx / halfW - par.x) * 0.03; par.y += (ctl.cy / halfH - par.y) * 0.03;
     u.uTime.value = time; u.uRes.value.set(W * pr, H * pr); u.uSpace.value = S.space; u.uPar.value.set(par.x, par.y); mat.uniforms.uTime.value = time;
-    u.uVidOp.value = 0;
+    u.uVidOp.value = camOn && S.mirror > 0 ? S.mirror : 0; u.uScale.value.set(vidScaleX, vidScaleY); u.uMirror.value = S.facing === 'user' ? 1 : 0;
     if (bloomOn()) { try { bloomRender(); } catch (e) { console.warn('bloom', e); bloomBad = true; renderer.setRenderTarget(null); renderer.render(scene, camera); } }
     else renderer.render(scene, camera);
   } else if (ctx2d) render2D();
 }
 
 // ---------------------------------------------------------------- adaptive performance
-const perf = { frames: 0, t0: 0, fps: 60, refresh: 60, samples: [], good: 0, lastChange: 0 };
+const perf = { frames: 0, t0: 0, fps: 60, refresh: 60, samples: [], good: 0, lastChange: 0, ft: new Float32Array(120), fi: 0, p90: 16 };
 let diagVis = -1, nanFixes = 0;
 function healthCheck() {
   // make sure the swords are finite and on screen; recover if the simulation ever blew up
@@ -1301,20 +1383,25 @@ function healthCheck() {
   diagVis = Math.round(vis / Math.max(1, n) * 100);
 }
 function perfTick(now, rawDt) {
+  perf.ft[perf.fi++ % 120] = rawDt;
   if (perf.samples.length < 90) { perf.samples.push(rawDt); if (perf.samples.length === 90) { const s = perf.samples.slice().sort((a, b) => a - b); const m = s[45]; perf.refresh = m < 10 ? 120 : m < 14 ? 90 : 60; } }
   perf.frames++;
   if (!perf.t0) perf.t0 = now;
   if (now - perf.t0 < 1000) return;
   perf.fps = perf.frames * 1000 / (now - perf.t0); perf.frames = 0; perf.t0 = now;
+  { const a = Array.from(perf.ft).filter(x => x > 0).sort((x, y) => x - y); perf.p90 = a.length ? a[Math.floor(a.length * 0.9)] : 16; }
+  hudTick();
   healthCheck();
   if (document.hidden || idleSkip) return;
   const target = perf.refresh;
-  if (perf.fps < target * 0.8 && now - perf.lastChange > 1500) {
+  // the slow frames decide (p90), not the average: heat shows up as spikes first
+  const slow = perf.fps < target * 0.8 || perf.p90 > 1000 / target * 1.6;
+  if (slow && now - perf.lastChange > 1500) {
     perf.good = 0; perf.lastChange = now;
     if (bloomOn()) { bloomAuto = false; bloomOffs++; }
-    else if (renderer && pr > 1) { pr = Math.max(1, pr - 0.25); renderer.setPixelRatio(pr); renderer.setSize(W, H); }
+    else if (renderer && pr > 1) { pr = Math.max(1, pr - 0.125); renderer.setPixelRatio(pr); renderer.setSize(W, H); }
     else count = Math.max(1500, Math.floor(count * 0.82));
-  } else if (perf.fps > target * 0.94) {
+  } else if (perf.fps > target * 0.94 && perf.p90 < 1000 / target * 1.25) {
     if (++perf.good >= 3 && now - perf.lastChange > 2500) {
       perf.good = 0; perf.lastChange = now;
       const cap = renderer ? S.density : Math.min(S.density, 3000);
@@ -1323,7 +1410,7 @@ function perfTick(now, rawDt) {
       else if (!bloomAuto && bloomOffs < 3) bloomAuto = true;
     }
   } else perf.good = 0;
-  const pe = $('#perf'); if (pe) pe.textContent = `${Math.round(perf.fps)} fps · ekran ${perf.refresh} Hz · ${count.toLocaleString('tr-TR')} parçacık · çözünürlük ×${pr.toFixed(2)} · ekranda %${diagVis}${nanFixes ? ' · onarım ' + nanFixes : ''}${renderer ? ' · 3D ' + selfTest : ' · sade mod'}${renderer ? ' · ışıma ' + (bloomOn() ? 'açık' : bloomBad ? 'yok' : 'kapalı') : ''} · ses ${snd.ctx ? snd.ctx.state : 'yok'} · v21`;
+  const pe = $('#perf'); if (pe) pe.textContent = `${Math.round(perf.fps)} fps · ekran ${perf.refresh} Hz · ${count.toLocaleString('tr-TR')} parçacık · çözünürlük ×${pr.toFixed(2)} · ekranda %${diagVis}${nanFixes ? ' · onarım ' + nanFixes : ''}${renderer ? ' · 3D ' + selfTest : ' · sade mod'}${renderer ? ' · ışıma ' + (bloomOn() ? 'açık' : bloomBad ? 'yok' : 'kapalı') : ''} · ses ${snd.ctx ? snd.ctx.state : 'yok'}${HT.del ? ' · el ' + HT.del + ' ' + Math.round(HT.ms) + ' ms' : ''} · v22`;
 }
 
 // ---------------------------------------------------------------- sound v7: silent at rest, every effect is a short event with a soft start, a small hall gives the space
@@ -1361,8 +1448,12 @@ function audioUnlock() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     try { buildAudio(new AC()); } catch (e) { console.warn('audio', e); snd.ctx = null; return; }
   }
+  setAudioSession();
   if (snd.ctx.state !== 'running' && !document.hidden) { const p = snd.ctx.resume(); if (p && p.catch) p.catch(() => {}); }
+  if (!snd.primed) { snd.primed = true; try { const b = snd.ctx.createBuffer(1, 1, snd.ctx.sampleRate), s = snd.ctx.createBufferSource(); s.buffer = b; s.connect(snd.ctx.destination); s.start(0); } catch (e) {} }
 }
+// iPhone plays web sound as 'ambient', so the silent switch mutes the game; 'playback' plays anyway (and pauses other music)
+function setAudioSession() { try { if (navigator.audioSession) navigator.audioSession.type = S.silent ? 'playback' : 'auto'; } catch (e) {} }
 function sndOK() { return !!(snd.ctx && snd.ctx.state === 'running' && S.vol > 0); }
 function musOK() { return !!(snd.ctx && snd.ctx.state === 'running' && S.music > 0); }
 function setVolume(v) {
@@ -1384,7 +1475,7 @@ function outNode(amp, wet = 0.25, mus = false) {
   return g;
 }
 function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(a + 0.01, d)); }
-function noiseSrc(t, dur, rate = 1) { const s = snd.ctx.createBufferSource(); s.buffer = snd.nb; s.playbackRate.value = rate; s.start(t, Math.random() * 1.5, dur + 0.05); return s; }
+function noiseSrc(t, dur, rate = 1) { const s = snd.ctx.createBufferSource(); s.buffer = snd.nb; s.playbackRate.value = rate * (0.92 + Math.random() * 0.16); s.start(t, Math.random() * 1.5, dur + 0.05); return s; }
 const NOTE = s => Math.pow(2, s / 12);
 // air rushing past: noise through a sweeping band-pass
 function whoosh(amp = 0.5, dur = 0.6, f0 = 2600, f1 = 280, delay = 0) {
@@ -1449,10 +1540,10 @@ function choir(freqs, amp = 0.25, dur = 2.4) {
 // bell, used for the game and the optional ambient music only
 function bell(f, amp = 0.2, dur = 1.6, delay = 0, mus = false) {
   if (!(mus ? musOK() : sndOK())) return;
-  const c = snd.ctx, t = c.currentTime + delay, out = outNode(amp, mus ? 0.75 : 0.35, mus);
+  const c = snd.ctx, t = c.currentTime + delay, out = outNode(amp, mus ? 0.75 : 0.35, mus), jit = mus ? 1 : 1 + (Math.random() - 0.5) * 0.06;
   [1, 2, 3.01, 4.2].forEach((r, k) => {
     const o = c.createOscillator(), g = c.createGain(), d = dur / (1 + k * 0.6);
-    o.type = 'sine'; o.frequency.value = f * r; env(g, t, 0.012, 0.6 / (1 + k * 1.3), d);
+    o.type = 'sine'; o.frequency.value = f * r * jit; env(g, t, 0.012, 0.6 / (1 + k * 1.3), d);
     o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05);
   });
 }
@@ -1858,7 +1949,8 @@ function spawnPortal(x, y, r) {
   if (portals.length >= 5) portals.shift();
   const st = []; for (let k = 0; k < 46; k++) { const a = Math.random() * TAU, d = Math.sqrt(Math.random()); st.push(Math.cos(a) * d, Math.sin(a) * d, 0.4 + Math.random() * 1.2); }
   portals.push({ x, y, r: Math.max(0.4 * worldScale, Math.min(2.4 * worldScale, r * 1.1)), t0: time, life: 8, L: makeSeal((Math.random() * 1e6) | 0, 1), em: 0, st, hue: Math.random() < 0.5 ? '#7ab8ff' : '#c08aff', closed: false });
-  portalSound(); if (S.shake) FX.shake = Math.max(FX.shake, 0.2); ctl.energy = Math.max(ctl.energy, 1.1); buzz(30);
+  portalSound(); if (S.shake) FX.shake = Math.max(FX.shake, 0.35); ctl.energy = Math.max(ctl.energy, 1.1); buzz(30);
+  signature(x, y, '#9fc8ff');
 }
 function detectCircle(now) {
   if (now - lastPortal < 1400 || hLen < 20) return;
@@ -1881,6 +1973,7 @@ const GMODES = {
   adv: { name: 'Macera', desc: 'Dalga dalga mühürler gelir, her beşinci dalgada bir boss çıkar. Üç canın var.' },
   time: { name: 'Zamana karşı', desc: '90 saniyede en yüksek skoru yap. Altın mühürler ve kum saatleri süre kazandırır.' },
   surv: { name: 'Hayatta kal', desc: 'Karanlık küreler hiç durmaz ve gittikçe hızlanır. Kalkanınla dayan.' },
+  daily: { name: 'Günlük', desc: 'Bugün herkes aynı dalgaları ve aynı bossu görür. Günün ilk denemesi resmidir, her gün oynayıp serini koru.' },
   rune: { name: 'Rün Ustası', desc: 'Mühürler yalnızca üstlerindeki işaret havaya çizilince kırılır. Süre dolmadan çiz.' }
 };
 const BADGES = [['boss1', 'İlk boss'], ['k10', '10 kombo'], ['k25', '25 kombo'], ['w5', '5. dalga'], ['w10', '10. dalga'],
@@ -1922,15 +2015,17 @@ function gameToggle(on) {
   if (on) showGameMenu();
   else { game.phase = 'off'; msg('Oyun kapandı.', false, 1800); }
 }
-function gameStart(mode = game.mode) {
-  game.mode = GMODES[mode] ? mode : 'adv';
+function gameStart(mode = game.pick || game.mode) {
+  game.pick = GMODES[mode] ? mode : 'adv'; game.daily = false; GR = Math.random;
+  game.mode = game.pick === 'daily' ? 'adv' : game.pick;
   Object.assign(game, { phase: 'count', cd: 3.2, lastCd: 4, score: 0, combo: 0, maxCombo: 0, comboT: -9, wave: 1, level: 1, quota: 0, spawned: 0, broke: 0, blocked: 0,
     lives: game.mode === 'time' ? 0 : 3, lostWave: false, spawnT: 0.8, t: 0, timeLeft: game.mode === 'time' ? 90 : 0, mana: 0, manaTold: false,
     fx: { slow: 0, x2: 0, power: 0 }, boss: null, banner: null, newBadges: [], nPow: 0, paused: false, breakT: 0, lastTick: 99, runes: 0, inv: 0, recTold: false, autoP: false, tipSeen: {} });
   rune.cd = {}; rune.arrows.length = 0; rune.fx.length = 0;
-  game.best = game.best0 = bestOf(game.mode);
+  if (game.pick === 'daily') dailyStart();
+  game.best = game.best0 = bestOf(game.pick);
   game.targets.length = 0; game.pops.length = 0; game.bolts.length = 0; game.pows.length = 0; hideGameOver(); hideGameMenu();
-  banner(GMODES[game.mode].name, game.mode === 'adv' ? 'Mühürleri kır, mor kürelere kalkan tut' : game.mode === 'time' ? '90 saniye' : game.mode === 'rune' ? (camOn ? 'İşareti parmağınla havaya çiz' : 'İşareti ekranda parmağınla çiz') : 'Ne kadar dayanabilirsin?');
+  if (game.daily) banner('Günlük #' + dayNo(), game.dailyOfficial ? 'Bugünün resmi denemesi' : 'Antrenman, resmi skor değişmez'); else banner(GMODES[game.mode].name, game.mode === 'adv' ? 'Mühürleri kır, mor kürelere kalkan tut' : game.mode === 'time' ? '90 saniye' : game.mode === 'rune' ? (camOn ? 'İşareti parmağınla havaya çiz' : 'İşareti ekranda parmağınla çiz') : 'Ne kadar dayanabilirsin?');
 }
 function banner(txt, sub = '', col = '') { game.banner = { txt, sub, col, t: 0 }; }
 function earn(id) {
@@ -1939,11 +2034,13 @@ function earn(id) {
   const b = BADGES.find(x => x[0] === id); if (!b) return;
   game.newBadges.push(b[1]); gamePop(0, -halfH * 0.55, 'Rozet: ' + b[1], '#ffd54a', true);
   [659.25, 783.99, 987.77].forEach((f, k) => bell(f, 0.08, 1.1, k * 0.07));
+  const un = PALETTES.find(p => p.need === have.length);
+  if (un) { setTimeout(() => gamePop(0, -halfH * 0.7, 'Yeni renk açıldı: ' + un.name, '#fff1c4', true), 900); document.querySelectorAll('#palGrid button').forEach(bt => { const q = PALETTES[+bt.dataset.i]; if (q.need && have.length >= q.need && bt.classList.contains('lock')) { bt.classList.remove('lock'); bt.lastChild.textContent = q.name; } }); }
 }
 function gameOver() {
   game.phase = 'over'; game.bolts.length = 0;
   const best = Math.max(game.best0, game.score);
-  try { localStorage.setItem('kf-best-' + game.mode, String(best)); } catch (e) {}
+  try { localStorage.setItem('kf-best-' + (game.daily ? 'daily' : game.mode), String(best)); } catch (e) {}
   if (game.mode === 'time' && game.score >= 5000) earn('t5000');
   if (game.mode === 'rune' && game.score >= 3000) earn('r3000');
   const g = $('#gameOver');
@@ -1955,6 +2052,8 @@ function gameOver() {
     const st = [[game.mode === 'adv' ? 'Dalga' : 'Süre', game.mode === 'adv' ? game.wave : Math.floor(game.t) + ' sn'], ['Kırılan', game.broke], game.mode === 'rune' ? ['Rünle kırılan', game.runes || 0] : ['Engellenen', game.blocked], ['En iyi kombo', game.maxCombo]];
     $('#goStats').innerHTML = st.map(s => `<span><b>${s[1]}</b>${s[0]}</span>`).join('');
     $('#goBadges').textContent = game.newBadges.length ? 'Yeni rozet: ' + game.newBadges.join(', ') : '';
+    const sb = $('#goShare'); if (sb) sb.style.display = 'none';
+    if (game.daily) dailyOver();
     g.classList.add('show');
   }
   overSound();
@@ -1975,26 +2074,26 @@ function waveClear() {
   const bonus = Math.round((50 + (game.lostWave ? 0 : 100)) * game.wave * (game.fx.x2 > 0 ? 2 : 1));
   game.score += bonus; banner('Dalga ' + game.wave + ' tamam', (game.lostWave ? '' : 'Kusursuz! ') + '+' + bonus.toLocaleString('tr-TR'));
   if (game.lives < 3) { game.lives++; gamePop(0, halfH * 0.05, '+1 can', '#7dffb0'); }
-  levelSound(); game.breakT = 2.4; FX.flash = Math.max(FX.flash, 0.35);
+  levelSound(); game.breakT = 3.6; FX.flash = Math.max(FX.flash, 0.35);
 }
 function spawnTarget(Lv, kind) {
-  const auto = !kind, r = Math.random(), surv = game.mode === 'surv', tm = game.mode === 'time';
+  const auto = !kind, r = GR(), surv = game.mode === 'surv', tm = game.mode === 'time';
   if (!kind) {
     const pDark = surv ? Math.min(0.55, 0.3 + 0.03 * Lv) : Lv >= 2 ? Math.min(0.35, 0.12 + 0.03 * Lv) : 0;
     const pArmor = Lv >= 3 ? 0.14 : 0, pSplit = Lv >= 2 ? 0.12 : 0, pSwift = Lv >= 4 ? 0.1 : 0, pGold = tm ? 0.2 : game.broke > 3 ? 0.1 : 0;
     let acc = pDark; kind = r < acc ? 'dark' : r < (acc += pArmor) ? 'armor' : r < (acc += pSplit) ? 'split' : r < (acc += pSwift) ? 'swift' : r < (acc += pGold) ? 'gold' : 'seal';
   }
-  const sp = (0.25 + 0.08 * Math.min(Lv, 12)) * worldScale * (kind === 'gold' ? 1.8 : kind === 'swift' ? 3 : kind === 'dark' ? 0.45 : 1), a = Math.random() * TAU;
-  const base = (0.36 + Math.random() * 0.2) * worldScale;
+  const sp = (0.25 + 0.08 * Math.min(Lv, 12)) * worldScale * (kind === 'gold' ? 1.8 : kind === 'swift' ? 3 : kind === 'dark' ? 0.45 : 1), a = GR() * TAU;
+  const base = (0.36 + GR() * 0.2) * worldScale;
   const rr = kind === 'gold' ? base * 0.75 : kind === 'swift' ? base * 0.5 : kind === 'dark' ? 0.2 * worldScale : kind === 'split' ? base * 1.15 : base;
   const PB = playBox(); let sx0 = 0, sy0 = 0;
   for (let k = 0; k < 6; k++) {
-    sx0 = (Math.random() * 1.5 - 0.75) * halfW; sy0 = PB.y0 + Math.random() * (PB.y1 - PB.y0);
+    sx0 = (GR() * 1.5 - 0.75) * halfW; sy0 = PB.y0 + GR() * (PB.y1 - PB.y0);
     if (Math.hypot(sx0 - ctl.cx, sy0 - ctl.cy) > 1.4 * worldScale + rr && game.targets.every(o => Math.hypot(o.x - sx0, o.y - sy0) > o.r + rr)) break;
   }
   const T = { x: sx0, y: sy0, r: rr, r1: 0.95 * worldScale, hp: kind === 'split' ? 1.4 : 1, age: 0,
     life: kind === 'dark' ? Math.max(4.5, 8.5 - 0.3 * Lv) : kind === 'swift' ? 6 : 15, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, kind, armor: kind === 'armor' ? 1 : 0,
-    L: makeSigil((Math.random() * 1e6) | 0, kind === 'split' ? 0.8 : 0.55), hit: 0, wob: 0, ph: Math.random() * TAU };
+    L: makeSigil((GR() * 1e6) | 0, kind === 'split' ? 0.8 : 0.55), hit: 0, wob: 0, ph: GR() * TAU };
   if (auto) runeAssign(T, Lv);
   game.targets.push(T);
   if (game.phase === 'play') { if (kind === 'dark') tip('dark', T.x, T.y - T.r * 2.4, '#d58aff'); else if (kind === 'armor') tip('armor', T.x, T.y - T.r * 2, '#9fd8ff'); }
@@ -2017,10 +2116,10 @@ function fireBolt(B, spread) {
 function dropPower(x, y, type) {
   if (!type) {
     const tm = game.mode === 'time', pool = tm ? ['sand', 'sand', 'x2', 'power', 'slow', 'nova', 'mana'] : ['slow', 'x2', 'life', 'power', 'nova', 'mana', 'x2', 'power'];
-    type = pool[(Math.random() * pool.length) | 0];
+    type = pool[(GR() * pool.length) | 0];
     if (type === 'life' && game.lives >= 5) type = 'x2';
   }
-  game.pows.push({ x, y, type, age: 0, life: 9, ph: Math.random() * TAU }); tip('pow', x, y + 0.7 * worldScale, PWR[type].c);
+  game.pows.push({ x, y, type, age: 0, life: 9, ph: GR() * TAU }); tip('pow', x, y + 0.7 * worldScale, PWR[type].c);
 }
 function takePower(P) {
   const d = PWR[P.type]; game.nPow++; if (game.nPow >= 5) earn('pw5'); buzz(20);
@@ -2176,8 +2275,8 @@ function gameTick(dt) {
     const ph = B.hp > 0.66 ? 1 : B.hp > 0.33 ? 2 : 3;
     if (ph > B.phase) { B.phase = ph; B.armor = 1; banner(B.name, 'Zırh yenilendi, patlamayla kır', '#9fd8ff'); bossSound(); for (let k = 0; k < ph; k++) spawnTarget(Lv, 'dark').x = B.x + (k - 0.5) * worldScale; }
     if (B.y < halfH * 0.9 && (B.atkT -= dt * bsf) <= 0) {
-      B.shots++; fireBolt(B, B.phase >= 3 ? 1 : 0);
-      if (B.phase >= 2 && B.shots % 3 === 0) spawnTarget(Lv, B.phase >= 3 && Math.random() < 0.5 ? 'swift' : 'dark').x = B.x;
+      B.shots++; B.tel = false; hitstop(0.03); fireBolt(B, B.phase >= 3 ? 1 : 0);
+      if (B.phase >= 2 && B.shots % 3 === 0) spawnTarget(Lv, B.phase >= 3 && GR() < 0.5 ? 'swift' : 'dark').x = B.x;
       B.atkT = Math.max(0.9, 2.3 - 0.35 * B.phase - 0.04 * B.n);
     }
     if (B.hp <= 0) bossDown(B);
@@ -2236,7 +2335,7 @@ function breakTarget(T, blocked) {
   if (game.combo === 5 || game.combo === 10 || game.combo === 15 || game.combo === 25) gamePop(T.x, T.y - T.r * 1.6, game.combo + ' kombo!', '#ffae3a', true);
   if (T.kind === 'split') for (let k = 0; k < 2; k++) { const c = spawnTarget(game.level, 'seal'); c.x = T.x + (k ? 1 : -1) * T.r * 0.6; c.y = T.y; c.r = T.r * 0.5; c.vx = (k ? 1 : -1) * 0.9 * worldScale; c.life = 8; }
   if (game.mode === 'time' && T.kind === 'gold') { game.timeLeft += 2; gamePop(T.x, T.y - T.r, '+2 sn', '#ffe6a0'); }
-  if (T.kind === 'gold' ? Math.random() < 0.6 : Math.random() < 0.1) dropPower(T.x, T.y);
+  if (T.kind === 'gold' ? GR() < 0.6 : GR() < 0.1) dropPower(T.x, T.y);
   const rr = T.r * 2.2;
   for (let i = 0; i < count; i++) {
     const j = i * 3, dx = pos[j] - T.x, dy = pos[j + 1] - T.y, d2 = dx * dx + dy * dy;
@@ -2255,7 +2354,8 @@ function fxDraw(dt, now) {
   const c = fx, w = fxc.width, h = fxc.height, m = S.magic, lw = Math.max(1, 1.15 * fxPr), sc = sealCols();
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, w, h);
   FX.shake *= Math.exp(-dt * 7);
-  if (S.shake && FX.shake > 0.02) { const a = FX.shake * 12; stageEl.style.transform = `translate(${((Math.random() - 0.5) * a).toFixed(1)}px,${((Math.random() - 0.5) * a).toFixed(1)}px) scale(1.03)`; fxShaking = true; }
+  FX.shake = Math.min(1, FX.shake);
+  if (S.shake && FX.shake > 0.02) { const a = FX.shake * FX.shake * Math.min(W, H) * 0.03; stageEl.style.transform = `translate(${((Math.random() - 0.5) * a).toFixed(1)}px,${((Math.random() - 0.5) * a).toFixed(1)}px) scale(1.03)`; fxShaking = true; }
   else if (fxShaking) { stageEl.style.transform = ''; fxShaking = false; }
   c.globalCompositeOperation = 'lighter'; c.lineCap = 'round'; c.lineJoin = 'round'; hatBudget = 2;
   // faint seals drifting in deep space
@@ -2670,7 +2770,9 @@ function runeTrack(dt, now) {
   } else if (rune.on) {
     rune.on = false; rune.sp = 0;
     if (camOn) while (rune.tm.length && now - rune.tm[rune.tm.length - 1] < 170) { rune.tm.pop(); rune.pts.length -= 2; } // drop the curl of the closing finger
-    runeTry(now, true); runeClear(now);
+    let len = 0; for (let j = 2; j < rune.pts.length; j += 2) len += Math.hypot(rune.pts[j] - rune.pts[j - 2], rune.pts[j + 1] - rune.pts[j - 1]);
+    if (!runeTry(now, true) && len > 2.2 * worldScale) runeFizzle();
+    runeClear(now);
   }
   while (rune.trail.length && (now - rune.trail[0].t > 550 || rune.trail.length > 160)) rune.trail.shift();
 }
@@ -2863,8 +2965,8 @@ function runeAssign(T, Lv) {
   if (T.kind === 'dark') return;
   const m = game.mode, pool = m === 'rune' ? RK.slice(0, Lv >= 4 ? 6 : Lv >= 3 ? 5 : Lv >= 2 ? 4 : 3) : RK;
   const p = m === 'rune' ? 1 : m === 'adv' ? (game.wave >= 2 ? 0.28 : 0) : m === 'time' ? 0.2 : 0.15;
-  if (Math.random() >= p) return;
-  T.rune = pool[(Math.random() * pool.length) | 0];
+  if (GR() >= p) return;
+  T.rune = pool[(GR() * pool.length) | 0];
   if (m === 'rune') { T.runeOnly = true; T.life = Math.max(6.5, 13.5 - 0.45 * Lv); T.vx *= 0.6; T.vy *= 0.6; }
   if (game.phase === 'play') tip('rune', T.x, T.y - T.r * 1.8, RUNES[T.rune].c);
 }
@@ -2984,6 +3086,7 @@ function arcanaDraw(dt, now) {
   movesDraw(c, dt, lw);
   elemDraw(c, dt, lw);
   tutDraw(c, now, lw);
+  handFxDraw(c, now, lw);
   // runes you just cast, shown big and clean for a moment
   for (let i = rune.fl.length - 1; i >= 0; i--) {
     const q = rune.fl[i]; q.t += dt; if (q.t > 0.75) { rune.fl.splice(i, 1); continue; }
@@ -3051,7 +3154,7 @@ function gmusTick() {
   gm.bus.gain.setTargetAtTime(play ? S.gmus * 0.55 * (1 - 0.55 * gm.duck) : 0, t, play ? 0.08 : 0.25);
   if (!play) { gm.next = 0; return; }
   const boss = !!game.boss, lv = game.level || 1;
-  const bpm = Math.min(132, 94 + 2.2 * Math.min(lv, 12) + (boss ? 10 : 0)), sx = 60 / bpm / 4;
+  const bpm = Math.min(120, 96 + 1.4 * Math.min(lv, 12) + (boss ? 8 : 0)), sx = 60 / bpm / 4;
   const layer = boss || game.combo >= 10 ? 3 : lv >= 3 || game.combo >= 5 ? 2 : 1;
   if (!gm.next || gm.next < t) { gm.next = t + 0.06; gm.step = 0; }
   while (gm.next < t + 0.14) { gmStep(gm.step, gm.next, layer, boss, sx); gm.next += sx; gm.step = (gm.step + 1) % 16; if (!gm.step) gm.bar++; }
@@ -3517,7 +3620,7 @@ function markRuneIcons() { const ks = ['v', 'a', 'z', 'h', 'i', 's']; document.q
 
 function buildUI() {
   $('#shapeGrid').innerHTML = SHAPES.map((s, i) => `<button data-i="${i}">${s.name}</button>`).join('');
-  $('#palGrid').innerHTML = PALETTES.map((p, i) => `<button data-i="${i}"><i style="background:conic-gradient(${p.c.concat(p.c[0]).join(',')})"></i>${p.name}</button>`).join('');
+  $('#palGrid').innerHTML = PALETTES.map((p, i) => `<button data-i="${i}"${p.need && badgesHave().length < p.need ? ' class="lock"' : ''}><i style="background:conic-gradient(${p.c.concat(p.c[0]).join(',')})"></i>${p.need && badgesHave().length < p.need ? '🔒 ' : ''}${p.name}</button>`).join('');
   $('#typeGrid').innerHTML = PTYPES.map((n, i) => `<button data-i="${i}">${n}</button>`).join('');
   const markShape = () => {
     const cur = S.morph ? morph.cur : -1;
@@ -3532,6 +3635,7 @@ function buildUI() {
     const m = $('#bMix'); m.classList.toggle('on', !!S.mix); m.textContent = S.mix ? 'Karışım modu açık' : 'Karışım modu kapalı';
   };
   const pick = (key, i) => {
+    if (key === 'pals' && PALETTES[i].need && badgesHave().length < PALETTES[i].need) { msg(PALETTES[i].name + ' ' + PALETTES[i].need + ' rozetle açılır. Şu an ' + badgesHave().length + ' rozetin var.', false, 3000); return; }
     let a = S[key];
     if (!S.mix) a = [i];
     else if (a.includes(i)) { if (a.length > 1) a = a.filter(x => x !== i); }
@@ -3542,7 +3646,7 @@ function buildUI() {
   const shuffle = (n, k) => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, k); };
   $('#typeGrid').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick('types', +b.dataset.i); });
   $('#bMix').onclick = () => { S.mix = !S.mix; applyPalette(); markPal(); save(); msg(S.mix ? 'Birden çok tür ve renk seçebilirsin.' : 'Tek tür ve tek renk.', false, 2000); };
-  $('#bRandom').onclick = () => { S.mix = true; S.types = shuffle(PTYPES.length, 2 + (Math.random() * 2 | 0)); S.pals = shuffle(PALETTES.length, 2 + (Math.random() * 2 | 0)); S.palette = S.pals[0]; applyPalette(); markPal(); save(); whoosh(0.35, 0.7, 500, 2600); crackle(0.1, 0.5, 20, 1); };
+  $('#bRandom').onclick = () => { S.mix = true; S.types = shuffle(PTYPES.length, 2 + (Math.random() * 2 | 0)); S.pals = shuffle(PALETTES.length, 8).filter(i => !PALETTES[i].need || badgesHave().length >= PALETTES[i].need).slice(0, 2 + (Math.random() * 2 | 0)); S.palette = S.pals[0]; applyPalette(); markPal(); save(); whoosh(0.35, 0.7, 500, 2600); crackle(0.1, 0.5, 20, 1); };
   $('#bGame').onclick = () => { closeSheets(); gameToggle(!game.on); };
   markShape(); markPal();
   $('#shapeGrid').addEventListener('click', e => {
@@ -3559,7 +3663,7 @@ function buildUI() {
 
   // settings: each slider says what it does, shows its value, and the sheet fades away while you drag so you see the effect live
   const pct = v => Math.round(v * 100) + '%', offPct = v => v > 0 ? Math.round(v * 100) + '%' : 'Kapalı';
-  const FMT = { bloom: offPct, density: v => Math.round(v).toLocaleString('tr-TR'), size: pct, glow: pct, speed: pct, magic: offPct, sparks: offPct, space: offPct, vol: offPct, music: offPct, gmus: offPct, sens: pct };
+  const FMT = { bloom: offPct, density: v => Math.round(v).toLocaleString('tr-TR'), size: pct, glow: pct, speed: pct, magic: offPct, sparks: offPct, space: offPct, vol: offPct, music: offPct, gmus: offPct, sens: pct, flow: pct, mirror: offPct };
   const sets = [...document.querySelectorAll('#shSet .set')];
   const syncSliders = () => sets.forEach(lb => { const k = lb.dataset.k, inp = lb.querySelector('input'), v = k === 'density' && !renderer ? Math.min(S.density, 3000) : +S[k]; inp.value = v; lb.querySelector('b').textContent = FMT[k](v); });
   let tuneT = 0, prevT = 0;
@@ -3588,7 +3692,13 @@ function buildUI() {
   const markToggles = () => { $('#bMcol').textContent = S.mcol ? 'Büyü rengi: parçacıklarla aynı' : 'Büyü rengi: ateş turuncusu'; $('#bShake').textContent = S.shake ? 'Sarsıntı ve titreşim açık' : 'Sarsıntı ve titreşim kapalı'; $('#bShake').classList.toggle('on', !!S.shake);
     const bh = $('#bHand'); if (bh) { bh.textContent = HAND_LBL[S.hand]; bh.classList.toggle('on', S.hand !== 'both'); }
     const bc = $('#bCvd'); if (bc) { bc.textContent = S.cvd ? 'Renk dostu büyü renkleri açık' : 'Renk dostu büyü renkleri kapalı'; bc.classList.toggle('on', S.cvd); }
+    const bs = $('#bSilent'); if (bs) { bs.textContent = S.silent ? 'Sessiz modda da çal: açık' : 'Sessiz modda da çal: kapalı'; bs.classList.toggle('on', S.silent); }
+    const bgh = $('#bGhost'); if (bgh) { bgh.textContent = S.ghost ? 'Hayalet el açık' : 'Hayalet el kapalı'; bgh.classList.toggle('on', S.ghost); }
+    const bd = $('#bDebug'); if (bd) { bd.textContent = S.debug ? 'Performans göstergesi açık' : 'Performans göstergesi kapalı'; bd.classList.toggle('on', !!S.debug); }
     markRuneIcons(); };
+  if ($('#bSilent')) $('#bSilent').onclick = () => { S.silent = !S.silent; save(); markToggles(); setAudioSession(); msg(S.silent ? 'iPhone sessiz moddayken de ses çalar. Bu sırada başka uygulamadaki müzik durur.' : 'Sessiz anahtar sesi kapatır, başka uygulamadaki müzik çalmaya devam eder.', false, 3600); };
+  if ($('#bGhost')) $('#bGhost').onclick = () => { S.ghost = !S.ghost; save(); markToggles(); };
+  if ($('#bDebug')) $('#bDebug').onclick = () => { S.debug = !S.debug; save(); markToggles(); hudTick(); };
   $('#bMcol').onclick = () => { S.mcol = S.mcol ? 0 : 1; save(); markToggles(); FX.preview = performance.now() + 1600; };
   $('#bShake').onclick = () => { S.shake = !S.shake; save(); markToggles(); if (S.shake) fxBurst(ctl.cx, ctl.cy, 0.4); };
   if ($('#bHand')) $('#bHand').onclick = () => { const o = ['both', 'one', 'right', 'left']; S.hand = o[(o.indexOf(S.hand) + 1) % o.length]; save(); markToggles();
@@ -3598,7 +3708,7 @@ function buildUI() {
   if ($('#bTut')) $('#bTut').onclick = () => { closeSheets(); tutStart(!camOn); };
   markToggles();
 
-  $('#bCam').onclick = async () => { closeSheets(); if (camOn) { stopCamera(); msg('El takibi kapandı.', false, 1800); } else await startCamera(); };
+  $('#bCam').onclick = async () => { closeSheets(); if (camOn) { camPause(); msg('El takibi kapandı.', false, 1800); } else await startCamera(); };
   $('#bMenu').onclick = () => { const open = document.body.classList.toggle('menu'); if (!open) closeSheets(); };
   $('#bShape').onclick = () => toggleSheet('#shShape');
   $('#bPal').onclick = () => toggleSheet('#shPal');
@@ -3616,7 +3726,7 @@ function buildUI() {
     S = { ...DEF }; if (RM) { S.shake = false; S.bloom = 0.3; } bloomAuto = true; bloomOffs = 0; applyCvd(); fixLooks(); fixShapes(); save(); syncSliders(); markToggles(); applyPalette(); markPal(); setShape(0); markShape();
     count = Math.min(S.density, renderer ? MAX : 3000); ctl.roll = 0; ctl.rollV = 0; touch.scale = 1; scatter(); setVolume(S.vol); setMusic(S.music); msg('Ayarlar varsayılana döndü.', false, 1500);
   };
-  $('#goAgain').onclick = () => { hideGameOver(); gameStart(); };
+  $('#goAgain').onclick = () => { hideGameOver(); gameStart(game.pick); };
   $('#goModes').onclick = () => showGameMenu();
   $('#goClose').onclick = () => gameToggle(false);
   $('#gmList').addEventListener('click', e => { const b = e.target.closest('button'); if (b) gameStart(b.dataset.m); });
@@ -3643,7 +3753,7 @@ function buildUI() {
   });
   document.addEventListener('gesturestart', e => e.preventDefault());
   setInterval(() => { if (!camOn && performance.now() - lastInteract > 8000 && $('#intro').classList.contains('hide')) document.body.classList.add('idle'); }, 2000);
-  document.addEventListener('visibilitychange', () => { if (stream) stream.getVideoTracks().forEach(t => { t.enabled = !document.hidden; }); if (document.hidden) { last = 0; chargeStop(); if (game.on && game.phase === 'play') game.paused = true; if (snd.ctx) snd.ctx.suspend().catch(() => {}); } else if (snd.ctx && (S.vol > 0 || S.music > 0)) audioUnlock(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && landmarker && camOn) { HT.lost = HT.lost || false; lastVideoTime = -1; } if (stream) stream.getVideoTracks().forEach(t => { t.enabled = !document.hidden; }); if (document.hidden) { last = 0; chargeStop(); if (game.on && game.phase === 'play') game.paused = true; if (snd.ctx) snd.ctx.suspend().catch(() => {}); } else if (snd.ctx && (S.vol > 0 || S.music > 0)) audioUnlock(); });
   for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, audioUnlock, { capture: true, passive: true });
 }
 
@@ -3668,7 +3778,209 @@ function onResize() {
 }
 addEventListener('resize', onResize);
 addEventListener('orientationchange', () => setTimeout(onResize, 250));
-addEventListener('pagehide', stopCamera);
+addEventListener('pagehide', e => { if (!e.persisted) stopCamera(); });
+
+
+// ---------------------------------------------------------------- v22: gesture feedback, personal gestures, spell book, daily run, health overlay
+let GR = Math.random; // the game's dice: seeded in the daily run so everyone gets the same waves
+function seedRng(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619); return rng(h >>> 0); }
+function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function dayNo() { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 1)) / 864e5) + 1; }
+function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v === null ? d : v; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+// one gesture list for the spell book, the practice and the teaching
+const GESTS = [
+  { k: 'shield', g: 'palm', ic: '✋', n: 'Kalkan', how: 'Elini aç, avucun kameraya baksın.' },
+  { k: 'point', g: 'point', ic: '☝️', n: 'Akış ve rün', how: 'Yalnızca işaret parmağını uzat. Havada çiz.' },
+  { k: 'fist', g: 'fist', ic: '✊', n: 'Güç topla', how: 'Yumruğunu sık, tut, sonra aç: patlama.' },
+  { k: 'sword', g: 'sword', ic: '✌️', n: 'Bıçak halkası', how: 'İşaret ve orta parmak birlikte.' },
+  { k: 'wings', g: 'three', ic: '🖖', n: 'Kanatlar', how: 'İşaret, orta ve yüzük parmağı açık, başparmak kapalı.' },
+  { k: 'wall', g: 'ok', ic: '👌', n: 'Bariyer', how: 'Başparmakla işaret parmağının ucunu birleştir.' },
+  { k: 'rain', g: 'thumb', ic: '👍', n: 'Yağmur', how: 'Yumruk, yalnızca başparmak yukarı.' },
+  { k: 'storm', g: 'shaka', ic: '🤙', n: 'Fırtına', how: 'Başparmak ve serçe parmak açık.' },
+  { k: 'palm', g: 'rock', ic: '🤘', n: 'Şekil mıknatısı', how: 'İşaret ve serçe parmak açık.' },
+  { k: 'sigil', g: '', ic: '🙌', n: 'Mandala', how: 'İki elini birden aç.' },
+  { k: 'beam', g: '', ic: '👉👈', n: 'Işın', how: 'İki elinle de işaret et.' },
+  { k: 'two', g: '', ic: '🤲', n: 'Çekim kuyusu', how: 'İki el, başka bir şekil. Yumrukla ez, çevirerek döndür.' }
+];
+const GNAME = {}; for (const x of GESTS) if (x.g) GNAME[x.g] = x.ic + ' ' + x.n;
+const GST = lsGet('kf-gstat', {});
+let gstT = 0;
+function gstat(k) { if (!k || k === 'none') return; GST[k] = (GST[k] || 0) + 1; const n = performance.now(); if (n - gstT > 4000) { gstT = n; lsSet('kf-gstat', GST); } if (PRAC.k === k) pracDone(); }
+
+// a hand pose as numbers that do not depend on which hand, how far, or how it is turned
+function handFeat(lm, vw, vh) {
+  const d = (a, b) => Math.hypot((lm[a].x - lm[b].x) * vw, (lm[a].y - lm[b].y) * vh, ((lm[a].z || 0) - (lm[b].z || 0)) * vw);
+  const hs = Math.max(1, d(0, 9)), f = [];
+  for (const [t, m] of [[4, 2], [8, 5], [12, 9], [16, 13], [20, 17]]) f.push(d(0, t) / hs, d(m, t) / hs);
+  f.push(d(4, 8) / hs, d(4, 12) / hs, d(8, 12) / hs, d(12, 16) / hs, d(16, 20) / hs, d(4, 17) / hs);
+  return f;
+}
+// gestures the player taught: a few seconds of samples per gesture, read back with the nearest neighbours
+const TEACH = { data: lsGet('kf-teach', {}), n: 0, rec: null };
+function teachCount() { TEACH.n = 0; for (const k in TEACH.data) TEACH.n += TEACH.data[k].length; }
+teachCount();
+function teachSample(f) {
+  const r = TEACH.rec, now = performance.now();
+  if (now > r.until) { teachEnd(); return; }
+  if (now - r.last < 60) return; r.last = now;
+  (TEACH.data[r.g] = TEACH.data[r.g] || []).push(f.map(v => Math.round(v * 1000) / 1000)); r.n++;
+  if (TEACH.data[r.g].length > 40) TEACH.data[r.g].splice(0, TEACH.data[r.g].length - 40);
+}
+function teachStart(g) {
+  if (!camOn) { msg('Öğretmek için önce menüden El takibini aç.', false, 3000); return; }
+  closeSheets(); TEACH.rec = { g, until: performance.now() + 3000, last: 0, n: 0 };
+  tutShow(GESTS.find(x => x.g === g).ic, (GNAME[g] || g) + ' hareketini yap ve 3 saniye tut. Elini biraz çevir, yaklaştır, uzaklaştır.', 'Öğretiliyor', false);
+}
+function teachEnd() {
+  const r = TEACH.rec; TEACH.rec = null; tutHide(); teachCount(); lsSet('kf-teach', TEACH.data);
+  if (r.n < 8) msg('Elini yeterince göremedim, tekrar dene.', true, 3000);
+  else { msg((GNAME[r.g] || r.g) + ' öğrenildi. Oyun artık bu hareketi senin elinden tanır.', false, 3200); bell(659.25, 0.09, 1.2); bell(880, 0.07, 1.2, 0.1); }
+  bookRender();
+}
+function knnGesture(f) {
+  const best = [];
+  for (const g in TEACH.data) for (const v of TEACH.data[g]) {
+    let s = 0; for (let i = 0; i < f.length; i++) { const q = f[i] - v[i]; s += q * q; }
+    best.push([s, g]);
+  }
+  if (best.length < 5) return null;
+  best.sort((a, b) => a[0] - b[0]);
+  const top = best.slice(0, 5), g = top[0][1];
+  if (top.filter(x => x[1] === g).length < 4 || Math.sqrt(top[0][0]) > 0.45) return null;
+  const other = best.find(x => x[1] !== g);
+  if (other && Math.sqrt(top[0][0]) > 0.6 * Math.sqrt(other[0])) return null;
+  return g;
+}
+
+// practice from the spell book: do the shown gesture, it lights up when it lands
+const PRAC = { k: '', t0: 0 };
+function pracStart(k) {
+  const x = GESTS.find(q => q.k === k); if (!x) return;
+  closeSheets(); PRAC.k = k; PRAC.t0 = performance.now();
+  tutShow(x.ic, x.n + ': ' + x.how + (camOn ? '' : ' (Kamerasız denemek için El takibini aç.)'), 'Dene', true);
+  clearTimeout(PRAC.tm); PRAC.tm = setTimeout(() => { if (PRAC.k === k) { PRAC.k = ''; tutHide(); } }, 12000);
+}
+function pracDone() {
+  const x = GESTS.find(q => q.k === PRAC.k); PRAC.k = ''; clearTimeout(PRAC.tm);
+  tutShow('✨', x.n + ' tamam!', '', false); setTimeout(tutHide, 1600);
+  [587.33, 739.99, 880].forEach((f, i) => bell(f, 0.08, 1.1, i * 0.08)); fxBurst(ctl.cx, ctl.cy, 0.5);
+}
+function bookRender() {
+  const el = $('#bookList'); if (!el) return;
+  el.innerHTML = GESTS.map(x => `<li><b>${x.ic}</b><div><p>${x.n} <small>${(GST[x.k] || 0).toLocaleString('tr-TR')} kez</small></p><span>${x.how}</span></div><div class="bk"><button class="ghost" data-try="${x.k}">Dene</button>${x.g ? `<button class="ghost${TEACH.data[x.g] ? ' on' : ''}" data-teach="${x.g}">${TEACH.data[x.g] ? 'Yeniden öğret' : 'Öğret'}</button>` : ''}</div></li>`).join('');
+}
+function bookInit() {
+  const sh = document.createElement('section'); sh.id = 'shBook'; sh.className = 'sheet';
+  sh.innerHTML = `<header>Büyü Kitabı <small>Her hareketi dene. Oyun bir hareketini karıştırıyorsa Öğret'e bas ve 3 saniye göster: o hareket bundan sonra senin elinden tanınır.</small></header><ul id="bookList" class="book"></ul><div class="row"><button id="bTeachClr" class="ghost">Öğretilenleri sil</button></div>`;
+  document.body.insertBefore(sh, $('#scrim'));
+  const b = document.createElement('button'); b.id = 'bBook'; b.title = 'Büyü Kitabı';
+  b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg><span>Kitap</span>';
+  $('#bar').insertBefore(b, $('#bSet'));
+  b.onclick = () => { bookRender(); toggleSheet('#shBook'); };
+  sh.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return; if (t.dataset.try) pracStart(t.dataset.try); else if (t.dataset.teach) teachStart(t.dataset.teach); });
+  $('#bTeachClr').onclick = () => { TEACH.data = {}; teachCount(); lsSet('kf-teach', {}); bookRender(); msg('Öğretilen hareketler silindi, kurallar yine tek başına çalışıyor.', false, 2600); };
+}
+
+// what the camera sees, drawn softly; a ring fills while a new gesture is being read; a puff when it falls through
+const BONES = [0, 1, 1, 2, 2, 3, 3, 4, 0, 5, 5, 6, 6, 7, 7, 8, 5, 9, 9, 10, 10, 11, 11, 12, 9, 13, 13, 14, 14, 15, 15, 16, 13, 17, 0, 17, 17, 18, 18, 19, 19, 20];
+const fizz = [{ c: '', p: 0, t: 0 }, { c: '', p: 0, t: 0 }];
+function handFxDraw(c, now, lw) {
+  if (camOn) for (let h = 0; h < 2; h++) {
+    const hs = hands[h]; if (!hs.present) { fizz[h].c = ''; continue; }
+    const fresh = Math.max(0, 1 - (now - hs.seen) / 300), conf = Math.max(0.3, Math.min(1, hs.conf || 0.9));
+    if (S.ghost && fresh > 0) {
+      const L = hs.lmW; c.beginPath();
+      for (let i = 0; i < BONES.length; i += 2) { const a = BONES[i] * 2, b = BONES[i + 1] * 2; c.moveTo(toSX(L[a]), toSY(L[a + 1])); c.lineTo(toSX(L[b]), toSY(L[b + 1])); }
+      c.globalAlpha = 0.16 * fresh * conf; c.strokeStyle = magicCol[1]; c.lineWidth = lw * 1.4; c.stroke();
+      c.beginPath(); for (const q of [4, 8, 12, 16, 20]) { c.moveTo(toSX(L[q * 2]) + 2.4 * lw, toSY(L[q * 2 + 1])); c.arc(toSX(L[q * 2]), toSY(L[q * 2 + 1]), 2.4 * lw, 0, TAU); }
+      c.globalAlpha = 0.3 * fresh * conf; c.fillStyle = magicCol[1]; c.fill();
+    }
+    // the gesture being read: a ring that fills, with its name
+    const F = fizz[h], reading = hs.cand && hs.cand !== hs.g && hs.candN > 0;
+    if (reading) {
+      const prog = Math.min(1, (now - hs.candT) / 240), x = toSX(hs.x), y = toSY(hs.y), r = toSL(0.62 * worldScale);
+      c.beginPath(); c.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + TAU * prog);
+      c.globalAlpha = 0.55; c.strokeStyle = '#fff1c4'; c.lineWidth = lw * 2.2; c.stroke();
+      if (GNAME[hs.cand]) { c.globalAlpha = 0.75 * prog; c.fillStyle = '#fff1c4'; c.font = `${Math.round(12 * fxPr)}px system-ui,sans-serif`; c.textAlign = 'center'; c.fillText(GNAME[hs.cand], x, y - r - 8 * fxPr); }
+      F.c = hs.cand; F.p = prog;
+    } else {
+      if (F.c && F.c !== hs.g && F.p > 0.45 && now - F.t > 900) { // started to read a gesture, then lost it
+        F.t = now; const x = toSX(hs.x), y = toSY(hs.y);
+        for (let k = 0; k < 14; k++) { const a = Math.random() * TAU, s = (30 + Math.random() * 50) * fxPr; addSpark(x + Math.cos(a) * toSL(0.6 * worldScale), y + Math.sin(a) * toSL(0.6 * worldScale), Math.cos(a) * s, Math.sin(a) * s, 0.35, -0.2); }
+        whoosh(0.06, 0.25, 1400, 600);
+      }
+      F.c = ''; F.p = 0;
+    }
+  }
+  c.globalAlpha = 1;
+  // the boss shows its next shot coming
+  const B = game.on && game.boss;
+  if (B && B.atkT < 0.75 && B.atkT > 0) {
+    const u = 1 - B.atkT / 0.75, x = toSX(B.x), y = toSY(B.y), r = toSL(B.r) * (1.9 - 0.8 * u);
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.globalAlpha = 0.25 + 0.5 * u; c.strokeStyle = '#ff5a7a'; c.lineWidth = lw * (1.5 + 2.5 * u); c.stroke(); c.globalAlpha = 1;
+    if (!B.tel) { B.tel = true; swell([220, 233.08], 0.06, 0.7); whoosh(0.12, 0.7, 300, 1800); }
+  } else if (B) B.tel = false;
+  // daily run: the ghost of your best try today
+  if (game.on && game.daily && game.phase === 'play') {
+    const s = Math.floor(game.t); if (s > (game.traceS ?? -1)) { game.traceS = s; game.trace.push(game.score); }
+    if (game.ghost && game.ghost.length) {
+      const gs = game.ghost[Math.min(game.ghost.length - 1, s)], d = game.score - gs;
+      c.globalAlpha = 0.85; c.fillStyle = d >= 0 ? '#7dffb0' : '#ff9a9a'; c.font = `${Math.round(13 * fxPr)}px system-ui,sans-serif`; c.textAlign = 'center';
+      c.fillText('Hayalet ' + (d >= 0 ? '+' : '') + d.toLocaleString('tr-TR'), fxc.width / 2, fxc.height - 26 * fxPr); c.globalAlpha = 1;
+    }
+  }
+  // gentle rest reminder after a long stretch with the arms up
+  if (camOn && nHands) { FATIG.on += 1 / 60; if (FATIG.on > 540 && now - FATIG.told > 600000) { FATIG.told = now; FATIG.on = 0; msg('Kollarını bir dakika indirip dinlendir. Dirsekler aşağıda, eller göğüs hizasında oynamak daha az yorar.', false, 6000); } }
+  else FATIG.on = Math.max(0, FATIG.on - 1 / 30);
+}
+const FATIG = { on: 0, told: -1e9 };
+
+// the two signature moments: a portal opening and the mandala
+function signature(x, y, col) {
+  FX.slow = Math.max(FX.slow, 0.4); FX.flash = Math.max(FX.flash, 0.22); shock(x, y, 2.2 * worldScale, col, 0.9);
+  const sx = toSX(x), sy = toSY(y);
+  for (let k = 0; k < 48; k++) { const a = k / 48 * TAU, s = (90 + Math.random() * 120) * fxPr; addSpark(sx, sy, Math.cos(a) * s, Math.sin(a) * s, 0.7 + Math.random() * 0.4, 0.15); }
+  swell([146.83, 220, 293.66, 369.99], 0.09, 1.8); bell(587.33, 0.08, 1.6, 0.05); bell(880, 0.06, 1.6, 0.15);
+}
+
+// a failed rune: the line crumbles and says so once in a while
+function runeFizzle() {
+  const tr = rune.trail; for (let i = 0; i < tr.length; i += 2) { addSpark(toSX(tr[i].x), toSY(tr[i].y), (Math.random() - 0.5) * 40 * fxPr, 20 * fxPr, 0.5, 0.4); }
+  whoosh(0.08, 0.4, 900, 300); crackle(0.04, 0.25, 8, -1);
+  const n = performance.now(); if (n - (rune.fzT || 0) > 15000) { rune.fzT = n; chip('Rün tanınmadı · daha büyük ve köşeli çiz'); }
+}
+
+// health overlay: frame rate, slow frames, hand tracking time and which engine runs it
+function hudTick() {
+  let el = $('#hud'); const on = S.debug || /[?&]debug/.test(location.search);
+  if (!on) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'hud'; el.className = 'hud'; document.body.appendChild(el); }
+  el.textContent = `${Math.round(perf.fps)} fps · yavaş kare ${Math.round(perf.p90)} ms · ${count} parçacık · ×${pr.toFixed(2)}${bloomOn() ? ' · ışıma' : ''}${HT.del ? ` · el ${HT.del} ${Math.round(HT.ms)} ms (açılış ${(HT.initMs / 1000).toFixed(1)} sn)` : camOn ? ' · el yükleniyor' : ''}`;
+}
+
+// daily: the same seed for everyone today, one official try, a streak, a share card
+function dailyStart() {
+  game.daily = true; GR = seedRng('drstro-' + dayKey()); game.trace = []; game.traceS = -1;
+  const D = lsGet('kf-daily', {}); game.ghost = D.ghostDay === dayKey() ? D.ghost : null;
+  game.dailyOfficial = D.offDay !== dayKey();
+}
+function dailyOver() {
+  const D = lsGet('kf-daily', {}), today = dayKey(), y = new Date(); y.setDate(y.getDate() - 1);
+  let note = '';
+  if (game.dailyOfficial) {
+    D.streak = D.offDay === dayKey(y) ? (D.streak || 0) + 1 : 1; D.offDay = today; D.offScore = game.score;
+    note = 'Resmi deneme kaydedildi · 🔥 ' + D.streak + ' gün seri';
+  } else note = 'Antrenman denemesi · bugünün resmi skoru ' + (D.offScore || 0).toLocaleString('tr-TR');
+  if (D.ghostDay !== today || game.score > (D.ghostScore || 0)) { D.ghostDay = today; D.ghost = game.trace; D.ghostScore = game.score; }
+  lsSet('kf-daily', D);
+  const txt = `Dr. Stro Günlük #${dayNo()} – ${(D.offDay === today ? D.offScore : game.score).toLocaleString('tr-TR')} puan – 🔥 ${D.streak || 1} gün seri`;
+  $('#goRank').textContent = 'Günlük #' + dayNo() + ' · ' + note;
+  let b = $('#goShare'); if (!b) { b = document.createElement('button'); b.id = 'goShare'; b.className = 'ghost'; $('#goAgain').parentNode.appendChild(b); }
+  b.textContent = 'Paylaş'; b.style.display = '';
+  b.onclick = async () => { try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); msg('Sonuç kopyalandı.', false, 1800); } } catch (e) {} };
+}
 
 // ---------------------------------------------------------------- boot
 // harmless browser notices stay quiet; a real error shows once in plain words and the game keeps running
@@ -3682,7 +3994,9 @@ function showErr(m) {
 window.addEventListener('error', e => showErr(e.message));
 window.addEventListener('unhandledrejection', e => showErr((e.reason && e.reason.message) || e.reason));
 (async function boot() {
+  bookInit();
   buildUI();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw', e));
   fxInit();
   let why = '';
   try { await initGL(); } catch (e) { console.warn('WebGL failed, using Canvas2D', e); why = String(e && e.message || e); init2D(why); }
