@@ -2693,12 +2693,12 @@ L.querySelectorAll('.vr').forEach(el=>el.onclick=()=>{const v=OTROWS[+el.dataset
 m.querySelector('h3').textContent=`GİRİŞ KAYITLARI · ${rows.length} CİHAZ`}
 function otSettings(){const m=otModal(`<h3>YÖNETİM</h3><button class="oit" id="otVis2"><div><b>Giriş kayıtları</b><small>Hangi cihaz, hangi isimle, ne zaman ve kaç kez girdi · kişiye dokunup engelleyebilirsin</small></div></button><button class="oit" id="otOda"><div><b>Odalar</b><small>Kim oda kurdu, içinde kimler var, ne konuşuluyor — gizli, kimse fark etmez</small></div></button><button class="oit" id="otBan"><div><b>Engelli cihazlar</b><small>Engellediğin cihazlar ve engeli kaldırma</small></div></button><div class="sub" id="otPool" style="text-align:center;font-size:11.5px;opacity:.6;margin-top:6px"></div>`);
 m.querySelector('#otVis2').onclick=()=>otVisits();m.querySelector('#otOda').onclick=()=>otRooms();m.querySelector('#otBan').onclick=()=>otBans();
-fb('GET',POOL).then(x=>{const f=o=>Object.values((x&&x[o])||{}).filter(y=>y&&!y.u).length;const e=m.querySelector('#otPool');if(e)e.textContent=`Misafirler için hazır: ${f('r')} oda · ${f('k')} oda kodu (sen uygulamayı açtıkça kendiliğinden tamamlanır)`}).catch(()=>{});poolFill()}
+fb('GET',POOL).then(x=>{const f=o=>Object.entries((x&&x[o])||{}).filter(([c,y])=>y&&!y.u&&(o!=='k'||isK4(c))).length;const e=m.querySelector('#otPool');if(e)e.textContent=`Misafirler için hazır: ${f('r')} oda · ${f('k')} oda kodu (sen uygulamayı açtıkça kendiliğinden tamamlanır)`}).catch(()=>{});poolFill()}
 function otLinkPanel(){const m=otModal(`<h3>LİNK</h3><button class="oit red" id="otLk"><div><b>Linki sıfırla</b><small>Şu ana kadar paylaştığın bütün linkler çalışmaz hale gelir, yeni linki paylaşırsın. Basınca onay istenir.</small></div></button>`);m.querySelector('#otLk').onclick=()=>{m.classList.remove('open');$('#lkReset').click()}}
 /* ===== Sahiplik, misafir oda havuzu, cihaz engeli, gizli oda izleme ===== */
 const POOL='/vk/tahtpool',BANP='/vk/tahtban',ODAP='/vk/tahtoda';
 const KWORDS=['ASLAN','KARTAL','SAHIN','KURT','KAPLAN','PARS','DOGAN','ATMACA','TULPAR','YILDIZ','KILIC','KALKAN','SANCAK','OKCU','SUVARI','KALE','BURC','HAKAN','PASA','SULTAN','AKINCI','SEYMEN','ALP','TUGAY'];
-const poolKod=()=>KWORDS[Math.random()*KWORDS.length|0]+(10+(Math.random()*90|0));
+const poolKod=()=>String(1000+(Math.random()*9000|0));const isK4=k=>/^\d{4}$/.test(String(k||''));
 function tfetch(url,opt,ms){const ac=typeof AbortController!=='undefined'?new AbortController():null;if(ac)setTimeout(()=>{try{ac.abort()}catch(e){}},ms||8000);return fetch(url,Object.assign({},opt||{},{signal:ac?ac.signal:undefined}))}
 async function keyPut(c){try{const r=await tfetch(FB+'/keys/'+c+'.json',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(OWNER)},10000);return r.status}catch(e){return 0}}
 /* Sahip, anahtarını sunucuya yazdırabildiği için gerçek sahiptir; yazamıyorsa sahip ekranı kapanır */
@@ -2707,7 +2707,7 @@ if(st===401||st===403){try{localStorage.removeItem('ts_owner');localStorage.remo
 if(st>=200&&st<300){LS.set('ts_ownv',String(Date.now()));try{await fb('PUT',POOL+'/r/'+c,{u:'',at:TS})}catch(e){}poolFill()}}
 let _pf=false;
 async function poolFill(){if(!OWNER||_pf)return;_pf=true;try{const p=(await fb('GET',POOL))||{};const r=p.r||{},k=p.k||{};
-const fr=Object.values(r).filter(x=>x&&!x.u).length,fk=Object.values(k).filter(x=>x&&!x.u).length;const jobs=[];
+const fr=Object.values(r).filter(x=>x&&!x.u).length,fk=Object.entries(k).filter(([c,x])=>x&&!x.u&&isK4(c)).length;const jobs=[];
 for(let i=fr;i<120;i++)jobs.push(async()=>{const c=newId();const st=await keyPut(c);if(st>=200&&st<300)await fb('PUT',POOL+'/r/'+c,{u:'',at:TS})});
 for(let i=fk;i<30;i++)jobs.push(async()=>{const kod=poolKod();if(k[kod])return;k[kod]=1;const tid=kodTid(kod);let inf;try{inf=await fb('GET','/rooms/'+tid+'/info')}catch(e){return}if(inf)return;const st=await keyPut(tid);if(st>=200&&st<300)await fb('PUT',POOL+'/k/'+kod,{u:'',at:TS})});
 for(let i=0;i<jobs.length;i+=6)await Promise.all(jobs.slice(i,i+6).map(f=>f().catch(()=>{})));
@@ -2715,11 +2715,11 @@ await odaClean()}catch(e){}finally{_pf=false}}
 /* 3 günden eski odaları ve kullanılmış slot kayıtlarını temizle (en iyi çaba) */
 async function odaClean(){if(!OWNER)return;const now=Date.now(),OLD=3*864e5;try{const reg=(await fb('GET',ODAP))||{};for(const [c,v] of Object.entries(reg)){if(v&&now-(v.t||0)>OLD){try{await fb('DELETE','/rooms/'+c)}catch(e){}try{await fb('DELETE',ODAP+'/'+c)}catch(e){}}}}catch(e){}
 try{const r=(await fb('GET',POOL+'/r'))||{};for(const [c,v] of Object.entries(r)){if(v&&v.u&&now-(v.at||0)>OLD){try{await fb('DELETE',POOL+'/r/'+c)}catch(e){}}}}catch(e){}}
-async function poolClaim(kind){for(let t=0;t<4;t++){const all=(await fb('GET',POOL+'/'+kind))||{};const free=Object.keys(all).filter(c=>all[c]&&!all[c].u);
+async function poolClaim(kind){for(let t=0;t<4;t++){const all=(await fb('GET',POOL+'/'+kind))||{};const free=Object.keys(all).filter(c=>all[c]&&!all[c].u&&(kind!=='k'||isK4(c)));
 if(!free.length)throw E('Şu an yeni oda açılamıyor. Biraz sonra tekrar dene.',503);const c=free[Math.random()*free.length|0];
 await fb('PATCH',POOL+'/'+kind+'/'+c,{u:UID,at:TS});await nsleep(300);const x=await fb('GET',POOL+'/'+kind+'/'+c);if(x&&x.u===UID)return c}
 throw E('Oda açılamadı, tekrar dene',500)}
-async function guestKod(){let k=LS.get('ts_gkod');if(k)return k;k=await poolClaim('k');LS.set('ts_gkod',k);LS.set('ts_table',kodTid(k));return k}
+async function guestKod(){let k=LS.get('ts_gkod');if(k&&isK4(k))return k;k=await poolClaim('k');LS.set('ts_gkod',k);LS.set('ts_table',kodTid(k));return k}
 /* Misafir "ODA KUR": sahibin ana panelinin sahip araçları olmayan hali */
 async function hostMode(){if(BANNED){banRender();return}document.documentElement.classList.add('ghost');_mf++;const mi=$('#myName');if(mi&&!mi.value)mi.value=LS.get('ts_name')||'';showPanel('pMain');guestKod().catch(()=>{})}
 /* Cihaz engeli: engellenen cihaz sadece "bağlantı hatası" görür */
@@ -3158,7 +3158,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261219-102613';
+const BUILD='20261219-152038';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
