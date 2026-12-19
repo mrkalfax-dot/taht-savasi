@@ -1503,7 +1503,7 @@ html #hand .card.nw{box-shadow:0 0 0 3px #7fe3a0,0 0 20px rgba(127,227,160,.7),0
 <div class="lab">RAKİP SAYISI</div><div class="seg" id="segOpp"></div>
 <div class="lab">KAÇ OYUN (MAÇ)</div><div class="seg" id="segTot"></div>
 <div class="lab">ZORLUK</div><div class="seg" id="segDiff"></div>
-<button class="btn primary big" id="startBtn" style="margin-top:12px">SAVAŞA</button>
+<button class="btn primary big" id="startBtn" style="margin-top:12px">SAVAŞ BAŞLASIN</button>
 <button class="btn ghost back1">← Geri</button>
 </div>
 <div id="pOnline" class="panel hidden">
@@ -3158,7 +3158,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261219-025148';
+const BUILD='20261219-102613';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
