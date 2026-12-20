@@ -1354,6 +1354,7 @@ html.L .hset .hpl{max-height:150px}html.L .hset #okb{margin-top:6px!important;mi
 #seqBar.on{display:flex}#seqBar .sw{font-weight:800;color:#1a1206;background:#e0b74a;border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:.04em}#seqBar .sq b{color:#ffd86b;letter-spacing:.04em}#seqBar .sq i{font-style:normal;font-weight:800;color:#fff;background:#7a2b1c;border-radius:6px;padding:0 6px;margin:0 2px}#seqBar .sa{color:#c9a24a;font-weight:800}
 html.own .gback{display:none!important}
 #setup:has(#pMain:not(.hidden)) #pMain{margin-bottom:auto!important}
+#setup:has(#pGate:not(.hidden)) #pGate{margin-bottom:auto!important}
 #pMain>#mainPlay{width:100%!important;min-height:56px;font-size:20px;letter-spacing:.3em}
 #playChoice{width:100%;display:flex;flex-direction:column;gap:10px;animation:pcIn .22s ease-out}#playChoice.hidden{display:none!important}
 #playChoice .btn.big,#playChoice .btn.big2{width:100%;min-height:52px;box-sizing:border-box}
@@ -3180,7 +3181,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261220-181043';
+const BUILD='20261220-181424';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
