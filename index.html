@@ -2740,7 +2740,8 @@ await fb('PATCH',POOL+'/'+kind+'/'+c,{u:UID,at:TS});await nsleep(300);const x=aw
 throw E('Oda açılamadı, tekrar dene',500)}
 async function guestKod(){let k=LS.get('ts_gkod');if(k&&isK4(k))return k;k=await poolClaim('k');LS.set('ts_gkod',k);LS.set('ts_table',kodTid(k));return k}
 /* Misafir "ODA KUR": sahibin ana panelinin sahip araçları olmayan hali */
-async function hostMode(){if(BANNED){banRender();return}document.documentElement.classList.add('ghost');_mf++;const mi=$('#myName');if(mi&&!mi.value)mi.value=LS.get('ts_name')||'';showPanel('pMain');guestKod().catch(()=>{})}
+async function hostMode(){if(BANNED){banRender();return}const b=$('#gateHost');if(b.disabled)return;const n=(LS.get('ts_name')||'').trim();b.disabled=true;const t0=b.textContent;b.textContent='ODA AÇILIYOR…';const e=$('#gkErr');if(e)e.textContent='';
+try{await guestKod();const r=await api('create',{name:n});await enterRoom(r.code,r.seat,r.token)}catch(x){if(e)e.textContent=x.message||'Oda açılamadı, tekrar dene';else toast(x.message||'Oda açılamadı')}finally{b.disabled=false;b.textContent=t0}}
 /* Cihaz engeli: engellenen cihaz sadece "bağlantı hatası" görür */
 async function banGet(){try{const r=await tfetch(FB+BANP+'/'+UID+'.json?_='+Date.now(),{cache:'no-store'},6000);if(!r.ok)return undefined;const v=!!(await r.json());LS.set('ts_bn',v?'1':'');return v}catch(e){return undefined}}
 function banRender(){const g=$('#gateTxt');if(!g)return;g.innerHTML='<div style="font:700 20px var(--serif);color:#f3d27a;margin-bottom:10px">Bağlantı kurulamadı</div><div style="font-size:14px;opacity:.85">Sunucuya ulaşılamıyor. İnternet bağlantını kontrol edip tekrar dene.</div><button class="btn" id="bnRetry" style="margin-top:16px;padding:11px 22px">TEKRAR DENE</button>';
@@ -3179,7 +3180,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261220-115330';
+const BUILD='20261220-181043';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
