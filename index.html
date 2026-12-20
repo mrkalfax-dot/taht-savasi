@@ -1354,13 +1354,13 @@ html.L .hset .hpl{max-height:150px}html.L .hset #okb{margin-top:6px!important;mi
 #seqBar.on{display:flex}#seqBar .sw{font-weight:800;color:#1a1206;background:#e0b74a;border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:.04em}#seqBar .sq b{color:#ffd86b;letter-spacing:.04em}#seqBar .sq i{font-style:normal;font-weight:800;color:#fff;background:#7a2b1c;border-radius:6px;padding:0 6px;margin:0 2px}#seqBar .sa{color:#c9a24a;font-weight:800}
 html.own .gback{display:none!important}
 #setup:has(#pMain:not(.hidden)) #pMain{margin-bottom:auto!important}
-#pMain>#playBtn{width:100%!important;min-height:56px;font-size:20px;letter-spacing:.3em}
+#pMain>#mainPlay{width:100%!important;min-height:56px;font-size:20px;letter-spacing:.3em}
 #playChoice{width:100%;display:flex;flex-direction:column;gap:10px;animation:pcIn .22s ease-out}#playChoice.hidden{display:none!important}
 #playChoice .btn.big,#playChoice .btn.big2{width:100%;min-height:52px;box-sizing:border-box}
 #playChoice .pcq{font:700 15px var(--serif),serif;color:#e2bd62;letter-spacing:.06em;margin-bottom:2px}
 #playChoice #choiceBack{font-size:14px;padding:6px 12px}
 @keyframes pcIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#pMain:has(#playChoice:not(.hidden)) #playBtn,#pMain:has(#playChoice:not(.hidden)) #setupRules{display:none!important}
+#pMain:has(#playChoice:not(.hidden)) #mainPlay,#pMain:has(#playChoice:not(.hidden)) #setupRules{display:none!important}
 #awayBar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:900;display:flex;flex-direction:column;gap:6px;max-width:92vw}#awayBar .aw{display:flex;align-items:center;gap:9px;padding:6px 6px 6px 12px;border-radius:999px;background:rgba(40,12,6,.94);box-shadow:inset 0 0 0 1.5px #c0503a,0 6px 16px #000a;font:600 13px Inter,system-ui;color:#ffd9cc;white-space:nowrap}#awayBar .aw b{color:#fff}#awayBar .ad{width:8px;height:8px;border-radius:50%;background:#ff6a4a;box-shadow:0 0 8px #ff6a4a;animation:awp 1.2s infinite}@keyframes awp{50%{opacity:.3}}#awayBar button{border:0;border-radius:999px;padding:6px 14px;font:800 12px Inter,system-ui;letter-spacing:.06em;color:#fff;background:linear-gradient(180deg,#c0503a,#8f2c1c);cursor:pointer}
 #otM .rst{flex:0 0 auto;font:800 10.5px Inter,system-ui;letter-spacing:.05em;padding:3px 8px;border-radius:999px;background:#3a2e20;color:#cbb68a}#otM .rst.on{background:#1f5a2c;color:#c8f5c8}#otM .rst.wait{background:#6b5424;color:#ffe6a6}#otM .rst.off{background:#2a2219;color:#9c8a6a}
 #mainHint{font-size:12.5px;opacity:.7;text-align:center;margin:-2px 0 4px}
@@ -1503,7 +1503,7 @@ html #hand .card.nw{box-shadow:0 0 0 3px #7fe3a0,0 0 20px rgba(127,227,160,.7),0
 <div class="fan" id="fan"></div>
 <div id="pMain" class="panel">
 <input id="myName" class="inp" maxlength="16" placeholder="Adın" autocomplete="off">
-<button class="btn primary big" id="playBtn">OYNA</button>
+<button class="btn primary big" id="mainPlay">OYNA</button>
 <div id="playChoice" class="hidden"><div class="pcq">Nasıl oynayacaksın?</div><button class="btn primary big" id="soloBtn">TEK BAŞINA</button><button class="btn big2" id="onlineBtn">ARKADAŞLARLA</button><button class="btn ghost" id="choiceBack">← Vazgeç</button></div>
 <div style="display:none"><button id="lkReset"></button><button id="masaShare"></button></div><button class="btn ghost" id="setupRules">Nasıl oynanır?</button>
 <button class="btn ghost back1 gback">← Geri</button>
@@ -3117,7 +3117,7 @@ const go=()=>{MATCH={total:CFG.total,n:1,hist:[]};NET.on=false;CFG.fast=false;RN
 $('#startBtn').onclick=go;
 $('#soloBtn').onclick=()=>{sfx('tap');const n=$('#myName').value.trim();if(n)LS.set('ts_name',n);showPanel('pSolo')};
 document.querySelectorAll('.back1').forEach(b=>b.onclick=()=>{if(OWNER)showPanel('pMain');else gateKod()});
-{const pc=()=>$('#playChoice');$('#playBtn').onclick=()=>{sfx('tap');pc().classList.remove('hidden')};$('#choiceBack').onclick=()=>{sfx('tap');pc().classList.add('hidden')};
+{const pc=()=>$('#playChoice');$('#mainPlay').onclick=()=>{sfx('tap');pc().classList.remove('hidden')};$('#choiceBack').onclick=()=>{sfx('tap');pc().classList.add('hidden')};
 ['soloBtn','onlineBtn'].forEach(id=>$('#'+id).addEventListener('click',()=>setTimeout(()=>pc().classList.add('hidden'),400)));}
 $('#gateHost').onclick=async()=>{sfx('tap');if(!(await lkOK())){lkBlock();return}const i=$('#gkName');const n=((i&&i.value)||LS.get('ts_name')||'').trim();if(n.length<2&&i){i.style.display='';i.focus();const e=$('#gkErr');if(e)e.textContent='Önce adını yaz';return}if(n)LS.set('ts_name',n.slice(0,14));hostMode()};
 $('#gateSolo').onclick=async()=>{sfx('tap');if(!(await lkOK())){lkBlock();return}const i=$('#gkName');const n=((i&&i.value)||LS.get('ts_name')||'').trim();if(n.length<2&&i){i.style.display='';i.focus();const e=$('#gkErr');if(e)e.textContent='Önce adını yaz';return}if(n)LS.set('ts_name',n.slice(0,14));_mf++;showPanel('pSolo')};
@@ -3179,7 +3179,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261219-153006';
+const BUILD='20261220-115330';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
