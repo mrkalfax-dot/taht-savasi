@@ -1943,7 +1943,8 @@ let HSU=0;function houseShield(i,me,name){const u='hs'+(++HSU);const h=me?{c:'#C
 return `<svg class="sh" viewBox="0 0 50 58"><defs><radialGradient id="${u}" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${h.c}"/><stop offset="1" stop-color="${h.c2}"/></radialGradient></defs><circle cx="25" cy="29" r="23" fill="url(#${u})" stroke="#E4C46E" stroke-width="2.5"/><circle cx="25" cy="29" r="18.5" fill="none" stroke="#F3DC8C" stroke-opacity=".35"/><text x="25" y="38" text-anchor="middle" font-family="Palatino Linotype,Georgia,serif" font-weight="800" font-size="25" fill="#FFF3C9" stroke="#1a0f06" stroke-width=".8">${L}</text></svg>`}
 const $=s=>document.querySelector(s);
 const FXON=()=>!CFG.fast;
-const sleep=ms=>{const g=G;return (CFG.fast?Promise.resolve():new Promise(r=>setTimeout(r,ms*CFG.speed))).then(()=>{if(G!==g)throw new Error('abort')})};
+function behind(){try{if(!NET.on||!G||!G.players)return 0;let k=0;G.players.forEach((p,i)=>{const a=NET.q[i];if(a)k+=Math.max(0,a.length-(p.ni|0))});return k}catch(e){return 0}}
+const sleep=ms=>{const g=G;const bh=behind();return (CFG.fast?Promise.resolve():new Promise(r=>setTimeout(r,ms*CFG.speed*(bh>1?.15:bh?.35:1)))).then(()=>{if(G!==g)throw new Error('abort')})};
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 let G=null;
 let RNG=Math.random;const R=()=>RNG();
@@ -2312,7 +2313,7 @@ const r=avatarOf(p);return{x:r.x,y:r.y,w:26}}
 function mkGhost(c,face,w,x,y){const g=document.createElement('div');g.className='gh';const h=w*1.42;g.style.cssText=`width:${w}px;height:${h}px;left:${x-w/2}px;top:${y-h/2}px`;g.innerHTML=face&&c?cardHTML(c,{w}):backHTML(w);$('#fx').appendChild(g);return g}
 const SOFT='cubic-bezier(.42,0,.28,1)';
 async function fly(c,face,from,to,o={}){
-if(!FXON())return;const g0=G;const dur=Math.round((o.dur||560)*1.3*CFG.speed);
+if(!FXON())return;const g0=G;const dur=Math.round((o.dur||560)*1.3*CFG.speed*(behind()?.4:1));
 let gh;if(o.flip&&c){gh=document.createElement('div');gh.className='gh gflip';const w=from.w,h=w*1.42;gh.style.cssText=`width:${w}px;height:${h}px;left:${from.x-w/2}px;top:${from.y-h/2}px`;gh.innerHTML=`<div class="gin"><div class="gfa">${cardHTML(c,{w})}</div><div class="gba">${backHTML(w)}</div></div>`;$('#fx').appendChild(gh)}else gh=mkGhost(c,face,from.w,from.x,from.y);
 gh.style.willChange='transform,opacity';
 const k=to.w/from.w,dx=to.x-from.x,dy=to.y-from.y,arc=o.arc===undefined?-30:o.arc,rot=o.rot||0;
@@ -3496,7 +3497,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261223-155340';
+const BUILD='20261223-164353';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
