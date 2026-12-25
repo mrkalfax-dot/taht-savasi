@@ -1526,6 +1526,7 @@ html.L #zone .pc .ck{width:22px!important;min-width:0!important;height:22px!impo
 /* kart seçerken yalnız seçilen kart yeşil olsun; YENİ işareti karışmasın */
 html.L #game.zmine #hand .nwb{display:none!important}html.L #game.zmine #hand .card.nw:not(.psel){box-shadow:0 .4em 1em rgba(0,0,0,.6)!important}
 #hand .card>.stk{min-width:calc(var(--cw)*.35)!important;height:calc(var(--cw)*.3)!important;padding:0 calc(var(--cw)*.05)!important;font-size:calc(var(--cw)*.18)!important;line-height:calc(var(--cw)*.27)!important}html.L #hand .card .nwb{font-size:calc(var(--cw)*.135)!important}html.L #hand .card.k-char .nwb{left:72%!important}
+.card.k-char.han{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 140' preserveAspectRatio='none'><path d='M0 98 Q22 86 44 94 T86 90 T100 93 V140 H0Z' fill='%23120b02'/><path d='M12 96 l7-9 7 9z M14 96 v-6 h10 v6z M68 92 l8-10 8 10z M70 92 v-7 h12 v7z' fill='%23120b02'/><rect x='18' y='91' width='2' height='2' fill='%23fff0b8'/><rect x='75' y='87' width='2' height='2' fill='%23fff0b8'/></svg>") center/100% 100% no-repeat,radial-gradient(circle at 50% 40%,#f2cf6a 0,#f2cf6a00 50%),linear-gradient(180deg,#3d2c06 0%,#94711a 45%,#d9b240 72%,#1a1203 100%)!important}.card.han{box-shadow:0 0 0 .1em #e6c45c,0 .5em 1em #000c!important}.card.han .art svg{color:#fffdf0}
 .card>.stk{position:absolute;right:3px;top:3px;z-index:31;min-width:26px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;font:800 14px/22px Inter,system-ui;text-align:center;color:#fff3d6;background:#5a2318;border:1.5px solid #e2bd62;box-shadow:0 2px 6px #000b}
 html.L #hand .card.stack{overflow:visible!important;box-shadow:4px -3px 0 -1px #2a1a0c,4px -3px 0 0 #a8873f,0 .45em 1em rgba(0,0,0,.6)}
 html.L #hand .card.stack .nwb{left:36%}
@@ -2041,7 +2042,9 @@ else if(k==='discard'){noise(.14,.035,0,800);tone(170,.12,'sine',.025,.02,120)}
 else if(k==='block'){tone(520,.12,'triangle',.028,0,470);tone(520,.12,'triangle',.024,.1,470)}
 else if(k==='reflect'){[784,988,1175].forEach((f,i)=>bell(f,.45,.015,i*.06))}
 }catch(e){}}
-function cardHTML(c,o={}){const m=M[c.name];const w=o.w||88;const cl=['card','k-'+m.cat];if(c.blocked)cl.push('blk');if(c.dbl)cl.push('dbl');if(o.dis)cl.push('dis');if(o.hid)cl.push('hid');if(o.sel)cl.push('sel');if(o.nw)cl.push('nw');if(w<56)cl.push('xs');const sn=o.all?o.all.length:1;if(sn>1)cl.push('stack');
+/* hanedan: diğer karakterlerden ayrı, antik altın */
+const HAN=new Set(['Kral','Kraliçe','Prens','Prenses']);
+function cardHTML(c,o={}){const m=M[c.name];const w=o.w||88;const cl=['card','k-'+m.cat];if(HAN.has(c.name))cl.push('han');if(c.blocked)cl.push('blk');if(c.dbl)cl.push('dbl');if(o.dis)cl.push('dis');if(o.hid)cl.push('hid');if(o.sel)cl.push('sel');if(o.nw)cl.push('nw');if(w<56)cl.push('xs');const sn=o.all?o.all.length:1;if(sn>1)cl.push('stack');
 return `<div class="${cl.join(' ')}" data-id="${c.id}"${sn>1?` data-ids="${o.all.map(x=>x.id).join(' ')}"`:''} style="--ac:${COL[m.cat]};--cw:${w}px${o.st||''}"><div class="fr"></div>${sn>1?`<i class="stk" style="font-style:normal">×${sn}</i>`:''}${o.nw?'<i class="nwb">YENİ</i>':''}${m.type==='char'?`<div class="pt${m.pts>=100?' p3':''}">${m.pts}</div>`:`<div class="gem"></div>`}<div class="art"><svg viewBox="0 0 64 64" class="ic">${ICON[c.name]}</svg></div><div class="nm${c.name.length>11?' l2':c.name.length>8?' l1':''}">${c.name}</div>${c.dbl?'<div class="x2">×2</div>':''}</div>`}
 function backHTML(w){return `<div class="back" style="--cw:${w||88}px">${backSVG}</div>`}
 function leaders(){return[]}
@@ -3564,7 +3567,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261225-212246';
+const BUILD='20261225-213645';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
