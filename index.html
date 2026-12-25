@@ -533,14 +533,6 @@ html,body{position:fixed!important;inset:0;width:100%;overscroll-behavior:none}
 #opps.x1 .pbadge,#opps.x2 .pbadge{right:auto;left:50%;transform:translateX(-50%);bottom:-6px;padding:0 4px 0 3px}#opps.x1 .pbadge b,#opps.x2 .pbadge b{font-size:10.5px}#opps.x1 .cbadge,#opps.x2 .cbadge{left:-4px;bottom:auto;top:2px;width:17px;height:17px}
 /* ================= YATAY (LANDSCAPE) ================= */
 html.L #app{max-width:none!important;width:100%!important;margin:0!important;left:0!important;right:0!important}
-#rot{display:none}
-@media (orientation:portrait) and (pointer:coarse){
-#rot{display:flex;position:fixed;inset:0;z-index:999990;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:30px;background:radial-gradient(ellipse at 50% 40%,#4a2a14,#140b06 70%,#0b0705)}
-#rot .ph{width:62px;height:108px;border-radius:13px;box-shadow:inset 0 0 0 3px #f3d27a;position:relative;animation:rotP 2.2s ease-in-out infinite}
-#rot .ph:after{content:'';position:absolute;inset:8px;border-radius:7px;background:linear-gradient(135deg,#5a3418,#2a1607)}
-#rot b{font:700 24px Lora,Georgia,serif;color:#ffe08a;margin-top:18px}#rot p{font:600 15px/1.45 Lora,Georgia,serif;color:#c7b08a;margin:0}
-@keyframes rotP{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-}
 html.L #sky,html.L #order,html.L #cap{display:none!important}
 html.L #game:not(.hidden){position:absolute!important;inset:0;display:block!important}
 html.L #game>header{position:absolute!important;left:var(--M);right:var(--M);top:calc(var(--T) + 6px);height:36px;padding:0!important;display:flex;align-items:center;justify-content:space-between;z-index:60!important}
@@ -852,13 +844,13 @@ html.L #hand.grid .card.sel,html.L #hand .card.psel{transform:translateY(-6px)!i
 #invBox .inv1{font:600 17px var(--serif);color:#f3e6c8}#invBox .inv1 b{color:#ffe08a}
 #invBox .inv2{font:500 13px Inter,system-ui;color:#bfa878;margin-top:4px}
 #invBox .btn{margin-top:8px!important;width:auto!important;padding:6px 16px!important;min-height:0!important;font-size:13px!important}
-html:not(.ingame) #rot{display:none!important}
 html.L #opps .opp .think{position:absolute!important;top:-9px!important;right:-6px!important;left:auto!important;bottom:auto!important;transform:none!important;height:16px!important;width:auto!important;line-height:14px!important;padding:0 6px!important;font-size:11px!important;letter-spacing:1px!important;border-radius:8px!important;display:block!important;z-index:7}
 /* döndürülmüş mod */
 html.rot body{position:fixed!important;inset:auto!important;left:0!important;top:0!important;width:var(--rw)!important;height:var(--rh)!important;transform:translateX(var(--pw0)) rotate(90deg);transform-origin:0 0;overflow:hidden!important}
 html.rot #app{padding:0!important;max-width:none!important;width:100%!important}
 html.rot,html.rot *{touch-action:none!important}
-html.rot #rot{display:none!important}
+/* telefon dönerken ara görüntüler gizlenir, masa yerine oturunca açılır */
+html.don body{opacity:0!important}html.dongel body{animation:donGel .2s ease-out}@keyframes donGel{from{opacity:0}}
 .lbp.two{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}.lbp.two>*{margin:0!important;min-width:0}.lbp.two>.lbai{grid-column:1/-1}
 #setup:has(#pLobby:not(.hidden)) .fan{display:none!important}#setup:has(#pLobby:not(.hidden)) .hero{transform:scale(.72);margin:-14px 0 -18px!important}.lbp.two>:first-child{grid-column:1/-1}
 #turnTimer{position:absolute;z-index:12;display:none;align-items:center;gap:5px;transform:translateX(-50%);pointer-events:none}
@@ -3330,7 +3322,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261225-223535';
+const BUILD='20261225-225358';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
@@ -3434,7 +3426,9 @@ g.classList.toggle('zfull',!mine);g.classList.toggle('zmine',mine);z.className='
 const cw=Math.round(Math.max(36,Math.min(mine?64:88,(R.h-84)/1.42)));const sx=(z.querySelector('.zcards')||{}).scrollLeft||0;
 const say1=[...sel.reduce((q,c)=>q.set(c.name,(q.get(c.name)||0)+1),new Map())].map(([a,k])=>k>1?k+' '+a:a).join(', ');const fo=`<div class="zc"><b>${sel.length}</b>${o.any?'':'/'+n}</div><button class="btn primary" id="okb" ${ok()?'':'disabled'}>${ok()?'ONAYLA':mine?'KART SEÇ':'SEÇ'}</button>`,hd=`<b>${title}</b>${mine&&sel.length?`<span class="zwhy zsec">Seçtiğin: ${esc(say1)}</span>`:why?`<span class="zwhy">${esc(why)}</span>`:''}`;
 z.innerHTML=mine?`<div class="zh">${hd}</div><div class="zf">${fo}</div>`:`<div class="zh pk"><div class="zt">${hd.replace(/ oynadı<\/span>$/,'</span>').replace(/(class="zwhy">[^,<]*), /,'$1 · ')}</div>${fo}</div><div class="zcards${sel.length?' hs':''}">${cards.map((c,i)=>`<div class="pc ${sel.includes(c)?'on':''}" data-i="${i}">${sel.includes(c)?`<span class="ck">✓</span>`:''}${cardHTML(c,{w:cw})}</div>`).join('')}</div>`;
-const zc=z.querySelector('.zcards');if(zc)zc.scrollLeft=sx;
+const zc=z.querySelector('.zcards');
+/* son kart az farkla kesiliyorsa kartları biraz küçültüp hepsini sığdır */
+if(zc){const fz=zc.scrollWidth-zc.clientWidth;if(fz>0){const k=cw-Math.ceil((fz+2)/cards.length);if(k>=Math.max(44,cw*.72))zc.querySelectorAll('.card').forEach(e=>e.style.setProperty('--cw',k+'px'))}zc.scrollLeft=sx}
 z.querySelectorAll('.pc').forEach(el=>{const c=cards[+el.dataset.i];let t=null,lp=false,x0=0,y0=0;
 el.addEventListener('contextmenu',e=>e.preventDefault());
 el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;lp=false;clearTimeout(t);t=setTimeout(()=>{lp=true;showTip(c)},380)});
@@ -3484,7 +3478,13 @@ z.querySelectorAll('.zb button').forEach(b=>b.onclick=()=>{sfx('tap');endPick();
 (()=>{const g=document.getElementById('game');if(!g)return;const f=()=>{const was=document.documentElement.classList.contains('ingame');document.documentElement.classList.toggle('ingame',!g.classList.contains('hidden'));if(was!==document.documentElement.classList.contains('ingame')){try{layL()}catch(e){}}};f();new MutationObserver(f).observe(g,{attributes:true,attributeFilter:['class']})})();
 addEventListener('resize',()=>setTimeout(layL,60));addEventListener('orientationchange',()=>{setTimeout(layL,350);setTimeout(layL,900)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(layL,120);setTimeout(layL,700)}});addEventListener('pageshow',()=>setTimeout(layL,150));if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(layL,60));
 document.addEventListener('DOMContentLoaded',layL);setTimeout(layL,0);
-(()=>{const r=document.createElement('div');r.id='rot';r.innerHTML='<div class="ph"></div><b>Telefonu yan çevir</b><p>Taht Savaşı yatay oynanır.<br>Ekran döndürme kilidi açıksa kapat<br><small>iPhone: Denetim Merkezi · Android: Hızlı Ayarlar</small></p>';document.body.appendChild(r)})();
+/* telefon çevrilince: yeni düzen hemen kurulur, ölçü durulana kadar (en çok 1,2 sn) ekran koyu kalır */
+(()=>{const de=document.documentElement;let yan=innerWidth>innerHeight,tm=0;
+const bak=()=>{const y=innerWidth>innerHeight;if(y===yan)return;yan=y;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
+de.classList.remove('dongel');de.classList.add('don');try{layL()}catch(e){}
+clearInterval(tm);const t0=Date.now();let son='',ayni=0;tm=setInterval(()=>{const o=innerWidth+'x'+innerHeight+'|'+Object.values(safeIns0()).join();ayni=o===son?ayni+1:0;son=o;
+if(ayni<4&&Date.now()-t0<1200)return;clearInterval(tm);try{layL()}catch(e){}de.classList.remove('don');de.classList.add('dongel');setTimeout(()=>de.classList.remove('dongel'),260)},60)};
+addEventListener('resize',bak);addEventListener('orientationchange',bak)})();
 </script>
 </body>
 </html>
