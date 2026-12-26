@@ -1516,7 +1516,7 @@ def('Ganimet','act',0,1,'❖','draw','Puanlı bir kart gelene kadar desteden kar
 def('Kombo','act',0,6,'✶','spe','Elinden bir kart seç ve 3 kat etkiyle hemen oyna. Asker seçersen sonraki kart 6 kat, ikinci bir Kombo seçersen 9 kat etkili olur.');
 def('Fedai','act',0,1,'☍','rea','Oynanmaz, elinde tutulur. Bir rakip yalnızca sana saldırırsa bu kartı kullanıp saldırıyı ona geri çevirebilirsin. Herkesi etkileyen kartlarda işe yaramaz.');
 def('Arınma','act',0,1,'❂','atk','Rakiplerinin her biri elindeki bütün puansız kartları atar.',{atk:1});
-def('Yardım','act',0,1,'♥','prot','Engellenmiş bir rakip seç ve engelini kaldır. Oynamayıp elinde tutarsan sana gelen ilk Engel, oynayan kişiye geri döner ve bu kart harcanır.');
+def('Yardım','act',0,3,'♥','prot','Engellenmiş bir rakip seç ve engelini kaldır. Oynamayıp elinde tutarsan sana gelen ilk Engel, oynayan kişiye geri döner ve bu kart harcanır.');
 def('Yer Değiştir','act',0,2,'⇅','spe','İki oyuncu seç, oyun sırasındaki yerlerini değiştir. İstersen birini kendin seçebilirsin. Sıra kaldığı yerden devam eder. Dokunulmaz rakip seçilemez.',{atk:1});
 def('El Değiştir','act',0,1,'⇋','atk','Bir rakip seç. Elindeki bütün kartları onun bütün kartlarıyla değiştir.',{atk:1});
 const NAMES=Object.keys(M);
@@ -3267,7 +3267,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-130319';
+const BUILD='20261226-132425';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
