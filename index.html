@@ -179,7 +179,7 @@ background:radial-gradient(ellipse 80% 70% at 50% 50%,#3d2715 0%,#2a1a0d 55%,#17
 #flash{position:absolute;inset:0;z-index:39;pointer-events:none;background:radial-gradient(ellipse at 50% 100%,rgba(200,30,20,.45),transparent 70%);opacity:0}
 #flash.on{animation:fl .6s}
 @keyframes fl{20%{opacity:1}100%{opacity:0}}
-.ov{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(6,4,2,.82);padding:16px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ov{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:color-mix(in srgb,var(--z2) 90%,transparent);padding:16px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .ov.open{display:flex;animation:ovi .35s cubic-bezier(.22,.61,.36,1)}
 @keyframes ovi{from{opacity:0}to{opacity:1}}
 .mbox{background:linear-gradient(180deg,var(--p1),var(--p2));border:1.5px solid var(--gold);border-radius:18px;padding:20px 18px;max-width:540px;width:100%;max-height:88dvh;overflow:auto;display:flex;flex-direction:column;gap:12px;box-shadow:0 0 0 4px #0e0906,0 0 0 5px #6b4a2299,0 24px 60px rgba(0,0,0,.7);animation:mb .42s cubic-bezier(.22,.61,.36,1)}
@@ -345,7 +345,6 @@ background:radial-gradient(ellipse 80% 70% at 50% 50%,#3d2715 0%,#2a1a0d 55%,#17
 #pickTip p{margin:0;font-size:16px;line-height:1.3}#pickTip p em{color:#FFE08A;font-style:normal;font-weight:900}
 /* telefonun saat/pil şeridi bu rengi alır; oyunun ve giriş ekranının o kenarı da aynı renkten başlar ki tek parça dursun (karışım: üstteki hafif doku) */
 html,body{background:color-mix(in srgb,var(--z2) 94.5%,rgb(127,89,51))}
-html:has(.ov.open:not(#otM)),html:has(.ov.open:not(#otM)) body{background:#0c0a08}
 #app{position:fixed;left:0;right:0;top:0;bottom:0;height:auto!important}
 #game:not(.hidden){display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 #table{flex:1 1 0!important;min-height:150px;max-height:none!important}
@@ -1170,7 +1169,7 @@ html.L #btnMenu{width:40px!important;height:40px!important;position:relative}
 .unv .ut{grid-column:1/-1;font:800 12px Inter,system-ui;letter-spacing:.2em;color:#e2bd62}
 .unv .ui{padding:7px 10px;border-radius:10px;background:rgba(226,189,98,.08);box-shadow:inset 0 0 0 1px rgba(226,189,98,.28);text-align:left;line-height:1.25;min-width:0}
 .unv .ui b{display:block;font:700 14px var(--serif);color:#ffe0a0}.unv .ui span{font:700 13px Inter,system-ui;color:#f3e6c8}.unv .ui i{display:block;font:500 12px Inter,system-ui;color:#b8a680}
-#finale{position:absolute;inset:0;z-index:80;background:radial-gradient(ellipse at 50% 45%,var(--p1),var(--p2) 72%);display:flex;align-items:stretch;overflow:hidden;animation:finin .35s ease-out;transition:opacity .25s}
+#finale{position:absolute;inset:0;z-index:80;background:radial-gradient(ellipse at 50% 45%,var(--p1),var(--z2) 72%);display:flex;align-items:stretch;overflow:hidden;animation:finin .35s ease-out;transition:opacity .25s}
 #finale.out{opacity:0}@keyframes finin{from{opacity:0}}
 #finale .fst{position:absolute;left:0;top:0;bottom:0;width:48%;display:flex;align-items:center;justify-content:center;padding-left:max(10px,var(--M,10px));box-sizing:border-box}
 #finale .fp{display:flex;flex-direction:column;align-items:center;gap:6px;animation:finfp .24s cubic-bezier(.2,.8,.3,1.2)}@keyframes finfp{from{opacity:0;transform:scale(.6)}}
@@ -1262,7 +1261,7 @@ html.L #zone .znames{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))!im
 html:not(.L) #passBtn{min-width:150px;height:44px!important;font-size:15px!important;margin:8px auto 12px!important}
 html:not(.L) .opp .avw.prot{margin-bottom:14px}
 html.wide #app{top:50%!important;bottom:auto!important;transform:translateY(-50%);max-width:1240px!important;left:0!important;right:0!important;margin:0 auto!important}
-#perde{position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,var(--p1),var(--p2) 75%);color:#e2bd62;text-align:center}
+#perde{position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 45%,var(--p1),color-mix(in srgb,var(--z2) 94.5%,rgb(127,89,51)) 72%);color:#e2bd62;text-align:center}
 #perde.on{display:flex}#perde b{display:block;font:700 26px var(--serif);letter-spacing:.2em}#perde span{display:block;margin-top:10px;min-height:20px;font:500 15px Inter,system-ui;color:#c7b08a}
 html.L #hud.metgt{box-shadow:0 0 0 2px #8ee59a,0 0 16px rgba(120,230,140,.45)!important;cursor:pointer}#hud.metgt::before{content:'KENDİNİ SEÇ';opacity:1;transform:translate(-50%,0);color:#0f2a14;background:#8ee59a;box-shadow:none}
 /* ===== GİRİŞ EKRANLARI: kart masası ===== zemin seçili temanın renginden gelir; dik telefonda sütun, yan telefonda iki bölme */
@@ -1336,6 +1335,7 @@ html.L #setup #pLobby:not(.hidden){grid-column:1/3;max-width:800px;display:grid;
 .skc{width:min(44px,calc(var(--sw)*.72))}.skc svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 3px #000a)}.sk.dg{z-index:2;color:#fff}.sk.dg .skc{filter:drop-shadow(0 0 5px #7fe3a0) drop-shadow(0 0 2px #7fe3a0)}.sk.me b{color:#ffe08a}
 .sk.ilk u{color:#1d1204;background:linear-gradient(180deg,#ffe9a6,#e2b04a);border-radius:7px;padding:0 6px;font-size:9px}
 html.L .sdg.ciftsatir{gap:3px}.sdg.ciftsatir .sdb{font-size:14px;line-height:1}.sdg.ciftsatir .sk{gap:1px}.sdg.ciftsatir .sk u{font-size:9px;line-height:11px}.sdg.ciftsatir .skc{width:min(25px,calc(var(--sw)*.52))}.sdg.ciftsatir .sdr>i{margin-bottom:26px}
+.emj{-webkit-text-fill-color:#fff;color:#fff}
 #soloDv{white-space:nowrap;padding-left:6px;padding-right:6px;background:rgba(6,8,14,.5);border-color:#e2bd62;color:#f3dc8c}@media (max-width:700px) and (max-height:360px){#soloDv{font-size:14px;padding-top:9px;padding-bottom:9px}}
 /* sahip yönetim ekranı */
 #otM{padding:0;background:linear-gradient(180deg,var(--z2),transparent 110px),radial-gradient(ellipse 95% 55% at 50% 34%,var(--a1),var(--z1) 55%,var(--z3));backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -1641,6 +1641,8 @@ const lead=q=>total(q)/10+q.hand.length*.8;
 function rm(arr,c){const i=arr.indexOf(c);if(i>=0)arr.splice(i,1)}
 function cardVal(c){const m=M[c.name];if(c.blocked)return .1;if(m.type==='char')return m.pts/10+.5;if(c.name==='Hazine')return 9;if(c.name==='Fedai')return 2.4;return 1.2}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+/* yaldızlı yazıda emoji kendi renginde kalsın (yoksa tek renk gölge gibi çıkıyor) */
+const emj=t=>esc(t).replace(/\p{Extended_Pictographic}[\uFE0F\u200D\p{Extended_Pictographic}\p{Emoji_Modifier}]*/gu,m=>`<span class="emj">${m}</span>`);
 const ilk=(s,y='?')=>[...String(s||y)][0];
 function cleanName(s){return String(s==null?'':s).replace(/[<>&"'`\\]/g,'').replace(/\s+/g,' ').trim().match(/^.{0,16}/u)[0].trim()}
 /* Uygulamadan çıkıp dönünce: eski görüntü yerine sade perde; oyun güncel hâline gelince kalkar */
@@ -2571,7 +2573,7 @@ tot.sort((a,b)=>b.sum-a.sum);const tt=tot.filter(x=>x.sum===tot[0].sum);
 if(lastR){iWin2=tt.some(x=>x.p===m);title2=tt.length>1?(iWin2?'TAHT PAYLAŞILDI':'MAÇ BERABERE'):(iWin2?'MAÇI KAZANDIN':tot[0].p.name.toLocaleUpperCase('tr')+' MAÇI KAZANDI')}
 const cols=MATCH.total;
 mtab=skorTablo(tot.map(x=>({name:x.p.name,me:x.p===m,per:Array.from({length:cols},(_,k)=>x.per[k]==null?null:x.per[k]),sum:x.sum})),cols,MATCH.n-1,Array.from({length:cols},(_,k)=>k<MATCH.n?['bt',k===MATCH.n-1&&!lastR?'YENİ BİTTİ':'BİTTİ']:k===MATCH.n?['gls','SIRADA']:['yk','BEKLİYOR']),true)}
-$('#result').innerHTML=`<div class="mbox res${MT&&MATCH.total>=5?' many':''}"><div class="win ${iWin2?'':'lose'}">${title2}</div>${MT?`<div class="sub" style="text-align:center;color:var(--mut);font-size:13px;margin:2px 0 6px">${lastR?`${MATCH.total} oyunluk maç bitti`:`${MATCH.total} oyunun ${MATCH.n}. oyunu bitti · ${MATCH.total-MATCH.n} oyun kaldı`}${title!==title2?' · bu oyunun kazananı: '+esc(top.length>1?'berabere':top[0].p.name):''}</div>`:''}<div class="div"></div>
+$('#result').innerHTML=`<div class="mbox res${MT&&MATCH.total>=5?' many':''}"><div class="win ${iWin2?'':'lose'}">${emj(title2)}</div>${MT?`<div class="sub" style="text-align:center;color:var(--mut);font-size:13px;margin:2px 0 6px">${lastR?`${MATCH.total} oyunluk maç bitti`:`${MATCH.total} oyunun ${MATCH.n}. oyunu bitti · ${MATCH.total-MATCH.n} oyun kaldı`}${title!==title2?' · bu oyunun kazananı: '+esc(top.length>1?'berabere':top[0].p.name):''}</div>`:''}<div class="div"></div>
 ${MT?mtab:rows.map((r,i)=>`<div class="rk ${top.includes(r)?'w':''}"><div class="n">${i+1}</div>${houseShield(r.p.house,r.p===m,r.p.name)}<div class="nm">${esc(r.p.name)}</div><div class="br">Elinde ${r.s}${r.od?'<br>Hazine ×2 ★':''}</div><div class="t">${r.t}</div></div>`).join('')}
 ${MT?'':`<p class="sub" style="font-size:12.5px;color:var(--mut)">Puan = oyun sonunda elinde kalan karakterler${rows.some(r=>r.od)?' · ★ Hazine ×2':''}</p>`}
 <div class="rside"><button class="btn primary" id="again">${MT&&!lastR?'SONRAKİ OYUN':MT?'YENİ MAÇ':'TEKRAR SAVAŞ'}</button><button class="btn ghost" id="menu">Ana menü</button>${MT?(lastR?unvanHTML(MATCH.hist):''):unvanHTML([rows.map(r=>({n:r.p.name,s:stArr(r.p)}))])}</div></div>`;
@@ -3276,7 +3278,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-143242';
+const BUILD='20261226-143911';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
