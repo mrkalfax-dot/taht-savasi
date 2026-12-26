@@ -1479,27 +1479,27 @@ def('Vezir','char',70,2,'♜','char','Desteden 2 kart çek ve 2 tur dokunulmaz o
 def('Prens','char',80,1,'♝','char','Bir rakip seç, elini gör ve 2 kartını al. Aldığın kartlar 2 kat etkiyle hemen oynanır. Oynanamayan kart elinde kalır.',{atk:1});
 def('Prenses','char',80,1,'♕','char','Elinden 2 kart seç, ikisini de 2 kat etkiyle hemen oyna. Asker ile oynarsan 4 kart ve 4 kat, Kombo ile oynarsan 6 kart ve 6 kat olur.');
 def('Şövalye','char',60,9,'♞','char','Desteden 1 kart çek ve 1 tur dokunulmaz ol.');
-def('Büyücü','char',50,5,'✦','char','Dokunulmaz bir rakip seç. Kaç tur dokunulmazlığı kalmış olursa olsun hepsi biter.');
+def('Büyücü','char',50,6,'✦','char','Dokunulmaz bir rakip seç. Kaç tur dokunulmazlığı kalmış olursa olsun hepsi biter.');
 def('Kahin','char',50,6,'☽','char','Bir rakip seç ve elinde olduğunu düşündüğün kartı söyle. Doğru bilirsen elini görür, istediğin 2 kartını alırsın. Bilemezsen bir şey olmaz.',{atk:1});
 def('Şifacı','char',50,2,'☾','char','Bir rakip seç. O rakip desteden 3 kart çeker. Dikkat et: Bu kart sana değil, rakibine yarar.');
 def('Asker','char',40,7,'♟','char','Elinden bir kart seç ve 2 kat etkiyle hemen oyna. İkinci bir Asker seçersen sonraki kart 4 kat etkili olur.');
-def('Casus','char',30,9,'◉','char','Bir rakip seç, elini gör ve istediğin 1 kartını al.',{atk:1});
+def('Casus','char',30,8,'◉','char','Bir rakip seç, elini gör ve istediğin 1 kartını al.',{atk:1});
 def('Hırsız','char',30,6,'✂','char','Bir rakip seç. Elini görmeden, rastgele 2 kartını al.',{atk:1});
 def('Tüccar','char',20,9,'◈','char','Bir rakip seç ve ona elinden 1 kart ver. O da sana 2 kart verir. Sana vereceği kartları kendisi seçer.',{atk:1});
-def('Köylü','char',10,9,'✿','char','Bir rakip seç ve ona elinden 1 kart ver. O da sana 1 kart verir. Sana vereceği kartı kendisi seçer.',{atk:1});
+def('Köylü','char',10,7,'✿','char','Bir rakip seç ve ona elinden 1 kart ver. O da sana 1 kart verir. Sana vereceği kartı kendisi seçer.',{atk:1});
 def('Tek Atış','act',0,4,'+1','draw','Desteden 1 kart çek.');
 def('Çifte Şans','act',0,4,'+2','draw','Desteden 2 kart çek.');
 def('Takviye','act',0,3,'+3','draw','Desteden 3 kart çek.');
-def('Kalkan','act',0,4,'▣','prot','1 tur dokunulmaz ol.');
+def('Kalkan','act',0,6,'▣','prot','1 tur dokunulmaz ol.');
 def('Engel','act',0,4,'⊘','atk','Bir rakip seç. Sırası gelince kart çekemez ve oynayamaz, sırası geçer. O zamana kadar başka kartlar sayesinde de kart çekemez. Asker ile 2, Kombo ile 3 sırası geçer.',{atk:1});
-def('Harakiri','act',0,4,'➤','spe','Elinden 1 kart seç ve at. Attığın kartın etkisi olmaz.');
+def('Harakiri','act',0,2,'➤','spe','Elinden 1 kart seç ve at. Attığın kartın etkisi olmaz.');
 def('Olta','act',0,2,'⚓','draw','Bir rakip seç ve elini gör. Kart almazsın, yalnızca bakarsın.',{atk:1});
-def('İttifak','act',0,2,'⇄','prot','Bir rakip seç. İkiniz de 2 tur dokunulmaz olursunuz.');
+def('İttifak','act',0,3,'⇄','prot','Bir rakip seç. İkiniz de 2 tur dokunulmaz olursunuz.');
 def('Hazine','act',0,1,'◆','spe','Oynanmaz, elinde tutulur. Oyun bittiğinde hâlâ sendeyse toplam puanın 2 katına çıkar.');
 def('Kana Susamış','act',0,1,'☠','atk','Rakiplerinin her biri elinden 2 kart atar.',{atk:1});
 def('Büyü','act',0,2,'✧','spe','Elinden 2 kart seç ve arka arkaya oyna. Büyü’yü Asker ile oynarsan 4, Kombo ile oynarsan 6 kart oynarsın.');
 def('İntikam','act',0,1,'↺','rea','Bir rakip seç. Onun son oynadığı kart, bu kez senin için oynanır. O kart bir rakibe uygulanıyorsa kime uygulanacağını sen seçersin. Dokunulmaz rakip seçilemez.');
-def('Zehir','act',0,1,'☣','atk','Bir rakip seç. O rakip, puanlı kartlarından birini seçip atar.',{atk:1});
+def('Zehir','act',0,2,'☣','atk','Bir rakip seç. O rakip, puanlı kartlarından birini seçip atar.',{atk:1});
 def('Deprem','act',0,1,'≋','atk','Sen dâhil herkes elinden 2 kart atar.',{atk:1});
 def('Ödül','act',0,1,'★','atk','Rakiplerinin her biri elinden 1 kart atar. Sen desteden 3 kart çekersin.',{atk:1});
 def('İsyan','act',0,1,'⚑','draw','Elinde en az kart olan oyuncu 3 kart çeker. Bu sayıda eşitlik varsa eşit olanların her biri 2 kart çeker. En az kart sendeyse sen çekersin.');
@@ -1514,7 +1514,7 @@ def('Şans','act',0,1,'☆','atk','Rakiplerinin her biri sana 2 kart verir, sonr
 def('Darbe','act',0,1,'⚡','atk','Bütün rakiplerinin elini gör. Kimde Kral veya Kraliçe varsa senin olur. Dokunulmaz olanlar elini göstermez.',{atk:1});
 def('Ganimet','act',0,1,'❖','draw','Puanlı bir kart gelene kadar desteden kart çek. Çektiğin bütün kartlar senin olur ama herkes onları görür.');
 def('Kombo','act',0,6,'✶','spe','Elinden bir kart seç ve 3 kat etkiyle hemen oyna. Asker seçersen sonraki kart 6 kat, ikinci bir Kombo seçersen 9 kat etkili olur.');
-def('Fedai','act',0,1,'☍','rea','Oynanmaz, elinde tutulur. Bir rakip yalnızca sana saldırırsa bu kartı kullanıp saldırıyı ona geri çevirebilirsin. Herkesi etkileyen kartlarda işe yaramaz.');
+def('Fedai','act',0,3,'☍','rea','Oynanmaz, elinde tutulur. Bir rakip yalnızca sana saldırırsa bu kartı kullanıp saldırıyı ona geri çevirebilirsin. Herkesi etkileyen kartlarda işe yaramaz.');
 def('Arınma','act',0,1,'❂','atk','Rakiplerinin her biri elindeki bütün puansız kartları atar.',{atk:1});
 def('Yardım','act',0,3,'♥','prot','Engellenmiş bir rakip seç ve engelini kaldır. Oynamayıp elinde tutarsan sana gelen ilk Engel, oynayan kişiye geri döner ve bu kart harcanır.');
 def('Yer Değiştir','act',0,2,'⇅','spe','İki oyuncu seç, oyun sırasındaki yerlerini değiştir. İstersen birini kendin seçebilirsin. Sıra kaldığı yerden devam eder. Dokunulmaz rakip seçilemez.',{atk:1});
@@ -3267,7 +3267,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-132425';
+const BUILD='20261226-134203';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
