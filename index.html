@@ -2306,19 +2306,26 @@ const bestBy=(p,cs)=>cs.map(x=>[x,aiScore(p,x)]).sort((a,b)=>b[1]-a[1])[0][0];
 const XT=(k,m,t)=>m>1?`${t} (${k+1}/${m})`:t;
 const multFor=(c,f)=>(NODOUBLE.has(c.name)&&!CHAIN[c.name])?1:f;
 function chainPick(o,nm){return new Promise(res=>{G.chain={ids:new Set(o.map(c=>c.id)),mult:nm};G.chainRes=c=>res({k:'c',ids:[c.id]});G.humanTurn=true;G.sel=null;narrHTML('Kartını seç');render();sfx('good')})}
-async function pickPlay(p,nm,pref){const o=p.hand.filter(x=>eligibleInner(p,x,true));if(!o.length)return false;
+/* deste bitti ve en çok bir kişide kart var: artık hiçbir hamle sonucu değiştiremez, oyun biter */
+const bitik=()=>!G.deck.length&&actv().filter(q=>q.hand.length).length<2;
+/* İntikam için: bu kart şu anki masada bir işe yarar mı (yalnız herkesin gördüğü bilgilerle) */
+const ELLI=new Set(['Casus','Hırsız','Kahin','Prens','Olta','Zehir','İhanet','Savaş','Kana Susamış','Kıtlık','Kaos','Arınma','Şans','Darbe']),CEKER=new Set(['Tek Atış','Çifte Şans','Takviye','Şifacı','Ganimet','Bolluk','İsyan']);
+function etkili(p,n){const rv=rivals(p),acik=rv.filter(q=>!q.prot),el=acik.some(q=>q.hand.length),d=G.deck.length>0;
+if(ELLI.has(n))return el;if(CEKER.has(n))return d;if(n==='Ödül')return d||el;if(n==='Deprem'||n==='Salgın')return el||p.hand.length>0;if(n==='Köylü'||n==='Tüccar')return el&&p.hand.length>0;
+if(n==='El Değiştir')return acik.length>0&&(el||p.hand.length>0);if(n==='Büyücü')return rv.some(q=>q.prot);if(n==='Yardım')return rv.some(q=>q.noDraw);if(n==='Engel'||n==='Yer Değiştir')return acik.length>0;if(n==='Harakiri')return p.hand.length>0;return true}
+async function pickPlay(p,nm,pref){if(bitik())return false;const o=p.hand.filter(x=>eligibleInner(p,x,true));if(!o.length)return false;
 const d=await decide(p,()=>chainPick(o,nm),()=>{const a=pref?o.filter(x=>M[x.name].type==='act'||CHAIN[x.name]):[];return{k:'c',ids:[bestBy(p,a.length?a:o).id]}},()=>({k:'c',ids:[]}),'zincire eklenecek sıradaki kartı seçiyor');
 G.chain=null;G.chainRes=null;if(isLocal(p)){G.humanTurn=false;narrHTML('');render()}
 const c=d.ids.map(id=>o.find(x=>x.id===id))[0];if(!c)return false;
 await playCard(p,c,multFor(c,nm),true);return true}
-async function chainPlay(p,m,f){if(!await pickPlay(p,m*f,true))return fizzle(p)}
+async function chainPlay(p,m,f){if(!await pickPlay(p,m*f,true)&&!bitik())return fizzle(p)}
 EFF['Asker']=async({p,m})=>chainPlay(p,m,2);
 EFF['Kombo']=async({p,m})=>chainPlay(p,m,3);
 function seqUI(){let b=document.getElementById('seqBar');const tb=document.getElementById('table');if(!tb)return;const q=(G&&G.seq)||[];
 if(!b){b=document.createElement('div');b.id='seqBar';tb.appendChild(b)}
 if(!q.length){b.className='';b.innerHTML='';return}
 b.className='on';b.innerHTML=`<span class="sw">${esc(isMe(q[0].p)?'SEN':q[0].p.name)}</span>`+q.map(x=>`<span class="sq"><b>${x.name.toLocaleUpperCase('tr')}</b> <i>${x.i}/${x.n}</i> kart${x.mult>1?` · her biri ×${x.mult}`:''}</span>`).join('<span class="sa">›</span>')}
-async function seqRun(p,name,n,mult,step){const e={p,name,n,i:0,mult};(G.seq=G.seq||[]).push(e);try{for(let k=0;k<n;k++){e.i=k+1;seqUI();if(!await step()){if(!k)await fizzle(p);break}}}finally{const j=G.seq.indexOf(e);if(j>=0)G.seq.splice(j,1);seqUI()}}
+async function seqRun(p,name,n,mult,step){const e={p,name,n,i:0,mult};(G.seq=G.seq||[]).push(e);try{for(let k=0;k<n;k++){e.i=k+1;seqUI();if(!await step()){if(!k&&!bitik())await fizzle(p);break}}}finally{const j=G.seq.indexOf(e);if(j>=0)G.seq.splice(j,1);seqUI()}}
 EFF['Prenses']=async({p,m})=>seqRun(p,'Prenses',2*m,2*m,()=>pickPlay(p,2*m,false));
 EFF['Büyü']=async({p,m})=>seqRun(p,'Büyü',2*m,1,()=>pickPlay(p,1,false));
 EFF['Casus']=async({p,m,forced})=>{const v=await choosePlayer(p,rivals(p),'Casus: kimin eline bakacaksın?',{unprot:1,forced,ask:1});if(!v)return fizzle(p,'hedef yok');
@@ -2413,7 +2420,7 @@ EFF['Kaos']=async({p})=>{const pool=[],ps=[];for(const q of rivals(p)){if(q.prot
 shuffle(pool);for(const [q,n] of ps){q.hand=pool.splice(0,n);q.hand.forEach(c=>{c.blocked=false;c.dbl=false})}render();shake();await say('Rakiplerin elleri karıştırıldı',1000)};
 const PRE1=new Set(['Büyücü','İhanet','Olta','El Değiştir']);
 EFF['İntikam']=async({p,m,forced})=>{const bad=INTBAD;
-for(let k=0;k<m;k++){if(G.over)break;const cands=rivals(p).filter(q=>q.last&&!bad.includes(q.last.name));const v=cands.length?await choosePlayer(p,cands,XT(k,m,'İntikam: kimin son kartı?'),{forced:k?null:forced,ask:1}):null;if(!v){if(!k)return fizzle(p);break}
+for(let k=0;k<m;k++){if(G.over||bitik())break;const cands=rivals(p).filter(q=>q.last&&!bad.includes(q.last.name)&&etkili(p,q.last.name));if(!cands.length){await say(k?`Kalan ${m-k} İntikam'ın etkisi olmayacaktı, geçildi`:'İntikam: tekrarlanacak etkili bir kart yok',1000);break}const v=cands.length?await choosePlayer(p,cands,XT(k,m,'İntikam: kimin son kartı?'),{forced:k?null:forced,ask:1}):null;if(!v){if(!k)return fizzle(p);break}
 const n=v.last.name;let t=null;if(TARG.has(n)){const ru=rivals(p),uf=ru.filter(q=>n==='Engel'?!q.noDraw:n==='İttifak'||n==='Şifacı'?true:q.hand.length>0);t=await choosePlayer(p,uf.length?uf:ru,XT(k,m,`İntikam: ${n} kime uygulansın?`),{unprot:1,ask:1});if(!t){if(!k)return fizzle(p,'hedef yok');break}}
 const im=Math.max(1,v.lastM|0);await say(T(p,`${m>1?`${k+1}. İntikam: `:''}${gen(v)} son kartını (${n}${im>1?` ×${im}`:''}) kullanıyorsun`,`${p.name}, ${gen(v)} son kartını (${n}${im>1?` ×${im}`:''}) kullanıyor${m>1?` (${k+1}/${m})`:''}`),1100);CURM=im;await EFF[n](PRE1.has(n)?{p,m:im,forced:null,pre:t}:{p,m:im,forced:t})}};
 async function playCard(p,c,m=1,inner=false){
@@ -2539,9 +2546,10 @@ function nextLeft(i){const n=G.ord.length;for(let k=1;k<=n;k++){const q=G.ord[((
 async function run(){const g0=G;
 try{
 while(true){const p=G.ord[G.turnIdx];const i0=G.ord.indexOf(p);await turn(p,false);if(G.bitti||G.endTrig)break;const i1=G.ord.indexOf(p);G.turnIdx=i1>=0?(G.turnIdx+1)%G.ord.length:(i0%G.ord.length)}
+const kapan=async()=>{if(G.bitti||!bitik())return;G.bitti=true;await say('Deste bitti, rakiplerin kartı kalmadı: oyun bitti',1600,'good')};await kapan();
 if(!G.bitti){G.final=true;render();G.left=new Set(G.ord);let li=G.lastDrawer===G.cur?G.turnIdx:G.ord.indexOf(G.lastDrawer);
 await banner('SON TUR',true);await say('Herkes kart çekmeden son bir hamle yapar',900);
-while(true){const p=nextLeft(li);if(!p)break;G.left.delete(p);const i0=G.ord.indexOf(p);G.turnIdx=i0;await turn(p,true);if(G.bitti)break;const i1=G.ord.indexOf(p);li=i1>=0?G.turnIdx:i0-1}}
+while(true){const p=nextLeft(li);if(!p)break;G.left.delete(p);const i0=G.ord.indexOf(p);G.turnIdx=i0;await turn(p,true);await kapan();if(G.bitti)break;const i1=G.ord.indexOf(p);li=i1>=0?G.turnIdx:i0-1}}
 await finish()
 }catch(e){if((e&&e.message==='abort')||G!==g0)return;STATS.errors.push('run: '+(e&&e.stack||e));console.error(e);if(G.solo){soloSil();soloCanli()}narrHTML('Bir hata oluştu<small>Yeni oyun başlatabilirsin</small>');if(G.resolve)G.resolve({error:String(e)})}}
 async function finish(){soloCanli();G.over=true;if(!document.hidden)PERDE.off();G.cur=null;render();renderStage(null,null);try{if(NET.on&&NET.room&&NET.room.host===UID)fb('PATCH','/rooms/'+NET.code+'/info',{done:NET.room.round,dt:TS}).catch(()=>{})}catch(e){}
@@ -3267,7 +3275,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-141218';
+const BUILD='20261226-142236';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
