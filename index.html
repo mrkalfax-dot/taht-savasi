@@ -1329,6 +1329,12 @@ html.L #setup #pLobby:not(.hidden){grid-column:1/3;max-width:800px;display:grid;
 .ov .mbox.pnc{padding:0!important;gap:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
 .pnc .oth{padding:9px 10px 8px;border-bottom:1px solid rgb(var(--isik)/.18)}html.L .pnc .oth h3{font-size:20px}
 .pnc .pic{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}.pnc .pic>*{flex-shrink:0}.pnc ul{margin:0;padding:0}
+.sdg{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}.sdb{font:700 17px var(--serif);letter-spacing:.08em;color:#f0d58c}
+.sdr{display:flex;align-items:flex-end;justify-content:center;gap:2px}.sdr>i{font:900 13px/1 Inter,system-ui;color:#c9a24a;width:6px;text-align:center;margin-bottom:calc(var(--sw)*.42 + 10px)}
+.sk{position:relative;width:var(--sw);display:flex;flex-direction:column;align-items:center;gap:3px;color:#cfc3a6}.sk u{text-decoration:none;font:800 10px/14px Inter,system-ui;color:#a99767;white-space:nowrap}.sk b{font-family:var(--serif);line-height:15px;white-space:nowrap}
+.skc{width:min(44px,calc(var(--sw)*.72))}.skc svg{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 3px #000a)}.sk.dg{z-index:2;color:#fff}.sk.dg .skc{filter:drop-shadow(0 0 5px #7fe3a0) drop-shadow(0 0 2px #7fe3a0)}.sk.me b{color:#ffe08a}
+.sk.ilk u{color:#1d1204;background:linear-gradient(180deg,#ffe9a6,#e2b04a);border-radius:7px;padding:0 6px;font-size:9px}
+html.L .sdg.ciftsatir{gap:3px}.sdg.ciftsatir .sdb{font-size:14px;line-height:1}.sdg.ciftsatir .sk{gap:1px}.sdg.ciftsatir .sk u{font-size:9px;line-height:11px}.sdg.ciftsatir .skc{width:min(25px,calc(var(--sw)*.52))}.sdg.ciftsatir .sdr>i{margin-bottom:26px}
 #soloDv{white-space:nowrap;padding-left:6px;padding-right:6px;background:rgba(6,8,14,.5);border-color:#e2bd62;color:#f3dc8c}@media (max-width:700px) and (max-height:360px){#soloDv{font-size:14px;padding-top:9px;padding-bottom:9px}}
 /* sahip yönetim ekranı */
 #otM{padding:0;background:radial-gradient(ellipse 95% 55% at 50% 34%,var(--a1),var(--z1) 55%,var(--z3));backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -1511,7 +1517,7 @@ def('Kombo','act',0,6,'✶','spe','Elinden bir kart seç ve 3 kat etkiyle hemen 
 def('Fedai','act',0,1,'☍','rea','Oynanmaz, elinde tutulur. Bir rakip yalnızca sana saldırırsa bu kartı kullanıp saldırıyı ona geri çevirebilirsin. Herkesi etkileyen kartlarda işe yaramaz.');
 def('Arınma','act',0,1,'❂','atk','Rakiplerinin her biri elindeki bütün puansız kartları atar.',{atk:1});
 def('Yardım','act',0,1,'♥','prot','Engellenmiş bir rakip seç ve engelini kaldır. Oynamayıp elinde tutarsan sana gelen ilk Engel, oynayan kişiye geri döner ve bu kart harcanır.');
-def('Yer Değiştir','act',0,2,'⇅','spe','İki oyuncu seç, oyun sırasındaki yerlerini değiştir. İstersen birini kendin seçebilirsin. Dokunulmaz rakip seçilemez.',{atk:1});
+def('Yer Değiştir','act',0,2,'⇅','spe','İki oyuncu seç, oyun sırasındaki yerlerini değiştir. İstersen birini kendin seçebilirsin. Sıra kaldığı yerden devam eder. Dokunulmaz rakip seçilemez.',{atk:1});
 def('El Değiştir','act',0,1,'⇋','atk','Bir rakip seç. Elindeki bütün kartları onun bütün kartlarıyla değiştir.',{atk:1});
 const NAMES=Object.keys(M);
 const ATK=new Set(NAMES.filter(n=>M[n].atk));
@@ -1774,7 +1780,7 @@ if(n==='Zehir')FXD.smoke(o,'112,156,88',28,isMe(v)?170:44);else if(n==='Engel')F
 
 /* ===== Oyun içi sayaçlar: unvanlar ===== */
 const stOf=p=>p.st||(p.st={s:0,x:0,a:0,b:0,r:0,e:0,l:0,d:0,m:0});
-function nextMe(){const h=$('#hud');if(!h||!G)return;const n=G.ord.length,i=G.cur?G.ord.indexOf(G.cur):-1,m=me();
+function nextMe(){const h=$('#hud');if(!h||!G)return;const n=G.ord.length,i=G.cur?G.turnIdx:-1,m=me();
 const on=!G.over&&!G.ceasefire&&!m.spect&&!m.noDraw&&i>=0&&G.cur!==m&&(G.final&&G.left?nextLeft(i):G.ord[(i+1)%n])===m;h.classList.toggle('nxt',on)}
 const UNV=[['s','Akıncı',3,v=>`${v} kart ele geçirdi`],['r','Ayna Ustası',1,v=>`${v} saldırıyı geri yansıttı`],['b','Yıkılmaz Kale',2,v=>`${v} saldırıdan korundu`],['m','Kombo Ustası',4,v=>`×${v} çarpana çıktı`],['a','Gözü Pek',4,v=>`${v} kez saldırdı`],['e','Zincirin Sadık Dostu',2,v=>`${v} sıra engelli kaldı`],['x','Herkesin Hedefi',3,v=>`${v} kartını kaptırdı`],['d','Bereketli El',12,v=>`desteden ${v} kart çekti`],['l','Talihsiz',5,v=>`${v} kartı çöpe gitti`]];
 const STK='sxabreldm';const stArr=p=>[...STK].map(k=>stOf(p)[k]|0);
@@ -2382,12 +2388,27 @@ await hit(p,v,true,'Savaş',async()=>{const kn=Math.min(Math.max(1,m|0),v.hand.l
 for(const c of cs){if(pending(p,c)&&eligibleInner(p,c,true))await playCard(p,c,1,true)}})};
 EFF['El Değiştir']=async({p,m,forced,pre})=>{const done=new Set();for(let k=0;k<(forced?1:m);k++){const cs=rivals(p).filter(q=>!done.has(q));const v=cs.length?await choosePlayer(p,cs,XT(k,m,'El Değiştir: kiminle değiştireceksin?'),{unprot:1,forced:forced||(k?null:pre),ask:1,mode:'hand'}):null;if(!v){if(!k)return fizzle(p,'hedef yok');break}done.add(v);
 await hit(p,v,true,'El Değiştir',async()=>{const a=p.hand,b=v.hand;p.hand=b;v.hand=a;[...a,...b].forEach(c=>{c.blocked=false;c.dbl=false});render();sfx('good');await say(T(p,`Elleriniz değişti: ${a.length} ↔ ${b.length}`,`${p.name} ve ${nm(v)} ellerini değiştirdi`),1200)})}};
+/* bundan sonra oynayacaklar, sırayla (son turda yalnız hamlesi kalanlar) */
+function siraList(){const n=G.ord.length;return Array.from({length:n},(_,k)=>G.ord[(G.turnIdx+1+k)%n]).filter(q=>!G.final||!G.left||G.left.has(q))}
+function koltukYer(){const m=new Map();if(FXON())document.querySelectorAll('#opps .opp').forEach(e=>{const q=e.getBoundingClientRect();m.set(e.dataset.p,[q.left+q.width/2,q.top+q.height/2])});return m}
+function koltukKay(m){if(!FXON()||CALM)return;document.querySelectorAll('#opps .opp').forEach(e=>{const o=m.get(e.dataset.p);if(!o)return;const q=e.getBoundingClientRect(),x=o[0]-q.left-q.width/2,y=o[1]-q.top-q.height/2;if(Math.hypot(x,y)<4)return;e.animate([{translate:`${x}px ${y}px`,zIndex:20},{translate:'0px 0px',zIndex:20}],{duration:900,easing:SOFT})})}
+/* yer değişince: masanın ortasında yeni oyun sırası; iki oyuncu birbirinin yerine geçer */
+async function siraGoster(a,b,eski){if(!FXON()||CFG.fast)return;const g0=G,d=$('#duel'),yeni=siraList();if(eski.length<2)return;
+/* kalabalıkta iki satır */
+const per=eski.length>6?Math.ceil(eski.length/2):eski.length,iki=per<eski.length,cw=Math.floor(Math.min(74,((isL()?LV.TR-LV.TL:330)-24)/per-10));
+const kart=(q,k,son)=>`<div class="sk${q===a||q===b?' dg':''}${isMe(q)?' me':''}${son&&!k?' ilk':''}" data-i="${idxOf(q)}"><u>${son&&!k?'SIRADAKİ':k+1}</u><div class="skc">${crestSVG(esc(ilk(q.name).toLocaleUpperCase('tr')),isMe(q)?'#a87a20':OPPC[q.house%OPPC.length])}</div><b style="font-size:${Math.max(7.5,Math.min(13,cw/(nm(q).length*.6))).toFixed(1)}px">${isMe(q)?'SEN':esc(nm(q))}</b></div>`;
+const ciz=(l,son)=>`<div class="sdg${iki?' ciftsatir':''}" style="--sw:${cw}px"><div class="sdb">OYUN SIRASI DEĞİŞTİ</div>${[l.slice(0,per),l.slice(per)].filter(z=>z.length).map((z,si)=>`<div class="sdr">${z.map((q,k)=>kart(q,k+si*per,son)).join('<i>›</i>')}${iki&&!si?'<i>›</i>':''}</div>`).join('')}</div>`;
+d.className='on';d.innerHTML=ciz(eski);await sleep(900);
+const A=d.querySelector(`.sk[data-i="${idxOf(a)}"]`),B=d.querySelector(`.sk[data-i="${idxOf(b)}"]`);
+if(A&&B){sfx('swoosh');const ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect(),dx=rb.left-ra.left,dy=rb.top-ra.top,t=Math.round(700*Math.max(.7,CFG.speed)),kf=(x,y,u)=>[{transform:'none'},{transform:`translate(${x/2}px,${y/2+u}px) scale(1.1)`},{transform:`translate(${x}px,${y}px)`}],o={duration:t,easing:SOFT,fill:'forwards'};A.animate(kf(dx,dy,-16),o);B.animate(kf(-dx,-dy,16),o);await sleep(t/CFG.speed)}
+d.innerHTML=ciz(yeni,1);sfx('good');await sleep(2100);if(G!==g0)throw new Error('abort');d.className='';d.innerHTML=''}
 EFF['Yer Değiştir']=async({p,m})=>{for(let k=0;k<m;k++){const rv=rivals(p).filter(q=>!q.prot);if(!rv.length){if(!k)return fizzle(p,'hedef yok');break}
 /* oynayan kendini de seçebilir (korunuyor olsa bile); tek rakip varsa takas zorunlu olarak onunla */
 const own=!p.ai&&rv.length>1?[p]:[];const a=await choosePlayer(p,[...rv,...own],XT(k,m,'Yer Değiştir: birinci oyuncu'),{ask:1});if(!a){if(!k)return fizzle(p);break}
 const c2=[...rv,...own].filter(q=>q!==a);let b=null;if(c2.length)b=await choosePlayer(p,c2,XT(k,m,'Yer Değiştir: ikinci oyuncu'),{ask:1});if(!b)b=a===p?rv[0]:p;
-const cur=G.ord[G.turnIdx];const i=G.ord.indexOf(a),j=G.ord.indexOf(b);[G.ord[i],G.ord[j]]=[G.ord[j],G.ord[i]];G.turnIdx=G.ord.indexOf(cur);render();sfx('good');
-await say(`Yer değiştirdi: ${nm(a)} ↔ ${nm(b)}`,1100,'good')}};
+/* sıra oyuncuyla birlikte taşınmaz: masadaki yer neredeyse oradan devam eder */
+const eski=siraList(),yer=koltukYer(),i=G.ord.indexOf(a),j=G.ord.indexOf(b);[G.ord[i],G.ord[j]]=[G.ord[j],G.ord[i]];render();koltukKay(yer);sfx('good');await siraGoster(a,b,eski);
+{const sn=siraList()[0];await say(`${nm(a)} ↔ ${nm(b)}${sn?` · Sıradaki: ${isMe(sn)?'SEN':nm(sn)}`:''}`,1100,'good')}}};
 EFF['Kaos']=async({p})=>{const pool=[],ps=[];for(const q of rivals(p)){if(q.prot||!q.hand.length)continue;if(await tryReact(p,q,false,'Kaos'))continue;ps.push([q,q.hand.length]);pool.push(...q.hand);q.hand=[]}
 shuffle(pool);for(const [q,n] of ps){q.hand=pool.splice(0,n);q.hand.forEach(c=>{c.blocked=false;c.dbl=false})}render();shake();await say('Rakiplerin elleri karıştırıldı',1000)};
 const PRE1=new Set(['Büyücü','İhanet','Olta','El Değiştir']);
@@ -2517,10 +2538,10 @@ if(n&&!isMe(p))await say(`${p.name} desteden 1 kart çekti`,260)}
 function nextLeft(i){const n=G.ord.length;for(let k=1;k<=n;k++){const q=G.ord[(((i+k)%n)+n)%n];if(G.left.has(q))return q}return null}
 async function run(){const g0=G;
 try{
-while(true){const p=G.ord[G.turnIdx];const i0=G.ord.indexOf(p);await turn(p,false);if(G.bitti||G.endTrig)break;const i1=G.ord.indexOf(p);G.turnIdx=i1>=0?(i1+1)%G.ord.length:(i0%G.ord.length)}
-if(!G.bitti){G.final=true;render();G.left=new Set(G.ord);let li=G.ord.indexOf(G.lastDrawer);
+while(true){const p=G.ord[G.turnIdx];const i0=G.ord.indexOf(p);await turn(p,false);if(G.bitti||G.endTrig)break;const i1=G.ord.indexOf(p);G.turnIdx=i1>=0?(G.turnIdx+1)%G.ord.length:(i0%G.ord.length)}
+if(!G.bitti){G.final=true;render();G.left=new Set(G.ord);let li=G.lastDrawer===G.cur?G.turnIdx:G.ord.indexOf(G.lastDrawer);
 await banner('SON TUR',true);await say('Herkes kart çekmeden son bir hamle yapar',900);
-while(true){const p=nextLeft(li);if(!p)break;G.left.delete(p);const i0=G.ord.indexOf(p);await turn(p,true);if(G.bitti)break;const i1=G.ord.indexOf(p);li=i1>=0?i1:i0-1}}
+while(true){const p=nextLeft(li);if(!p)break;G.left.delete(p);const i0=G.ord.indexOf(p);G.turnIdx=i0;await turn(p,true);if(G.bitti)break;const i1=G.ord.indexOf(p);li=i1>=0?G.turnIdx:i0-1}}
 await finish()
 }catch(e){if((e&&e.message==='abort')||G!==g0)return;STATS.errors.push('run: '+(e&&e.stack||e));console.error(e);if(G.solo){soloSil();soloCanli()}narrHTML('Bir hata oluştu<small>Yeni oyun başlatabilirsin</small>');if(G.resolve)G.resolve({error:String(e)})}}
 async function finish(){soloCanli();G.over=true;if(!document.hidden)PERDE.off();G.cur=null;render();renderStage(null,null);try{if(NET.on&&NET.room&&NET.room.host===UID)fb('PATCH','/rooms/'+NET.code+'/info',{done:NET.room.round,dt:TS}).catch(()=>{})}catch(e){}
@@ -3246,7 +3267,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-111110';
+const BUILD='20261226-130319';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
