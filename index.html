@@ -2060,7 +2060,7 @@ for(let i=0;i<n&&G.deck.length;i++){const c=G.deck.pop();
 got.push(c);p.hand.push(c)
 if(!G.deck.length&&!G.endTrig){G.endTrig=true;G.lastDrawer=p}}
 if(!got.length)return 0;stOf(p).d+=got.length;
-if(isMe(p)){G.newIds=new Set(got.map(c=>c.id));if(!CFG.fast&&got.length>1)toast('Desteden gelen: '+got.map(c=>c.name).join(', '))}
+if(isMe(p))G.newIds=new Set(got.map(c=>c.id))
 if(FXON()){got.forEach(c=>G.hide.add(c.id));render();const from=rectOf($('#deck .pc2'));sfx('draw');
 await Promise.all(got.map((c,i)=>{const to=anchorOf(p,c);return fly(c,isMe(p),from,to,{delay:i*110,dur:460}).then(()=>{G.hide.delete(c.id);softRender()})}));
 got.forEach(c=>G.hide.delete(c.id));render()}
@@ -2540,7 +2540,7 @@ if(c)await playCard(p,c,c.dbl&&!NODOUBLE.has(c.name)?2:1);
 render();if(window.__chk)window.__chk(p,final);await sleep(60)}
 async function drawStage(p){
 const n=await draw(p,1);
-if(n)await say(T(p,`Desteden çektin: ${(p.hand[p.hand.length-1]||{}).name||''}`,`${p.name} desteden 1 kart çekti`),isMe(p)?420:260)}
+if(n&&!isMe(p))await say(`${p.name} desteden 1 kart çekti`,260)}
 /* son turda sırası gelen: henüz son hamlesini yapmamış ilk oyuncu */
 function nextLeft(i){const n=G.ord.length;for(let k=1;k<=n;k++){const q=G.ord[(((i+k)%n)+n)%n];if(G.left.has(q))return q}return null}
 async function run(){
@@ -3246,7 +3246,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-084900';
+const BUILD='20261226-090145';
 (function(){let bar=null;
 async function chk(){try{const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;const t=await r.text();const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
 const busy=typeof G!=='undefined'&&G&&!G.over&&!document.getElementById('game').classList.contains('hidden')&&!(typeof NET!=='undefined'&&NET.on);
