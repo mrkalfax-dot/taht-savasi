@@ -353,7 +353,7 @@ html,body{background:#0b0806}
 .ib,.seg button,.btn{transition:transform .12s ease,filter .12s ease,background .2s}
 .ib:active,.seg button:active{transform:scale(.92);filter:brightness(1.2)}
 #hand.grid .card{transition:transform .14s ease,filter .2s ease,box-shadow .2s}
-#hand.grid .card:active:not(.sel){transform:scale(.96)}
+html:not(.L) #hand.grid .card:active:not(.sel){transform:scale(.96)}
 .mbox.pick .pc{transition:transform .12s ease}.mbox.pick .pc:active{transform:scale(.95)}
 #hand.grid .card.sel{transform:translateY(-4px) scale(1.07)!important;box-shadow:0 0 0 .1em #8ee59a,0 .9em 1.6em rgba(0,0,0,.8),0 0 1.2em rgba(120,230,140,.35)}
 #table:after{content:'';position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");opacity:.22;pointer-events:none}
@@ -654,7 +654,7 @@ html.L #opps .opp.no{opacity:.4;filter:grayscale(.6)}
 html.L #opps .opp .think{position:absolute!important;top:calc(var(--D)/2 - 6px);left:50%;transform:translateX(-50%);z-index:6}
 
 html.L #hand{perspective:none}
-html.L #hand .card{transition:transform .34s cubic-bezier(.22,.61,.36,1),box-shadow .34s,filter .3s;transform:none}
+html.L #hand .card{transition:transform .16s ease-out,filter .2s;transform:none}
 html.L #hand .card.press{transform:translateY(-10px) scale(1.06) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important;z-index:5;box-shadow:0 0 0 .1em rgb(var(--isik)/1),0 1.1em 1.4em rgba(0,0,0,.75),0 0 1.2em rgb(var(--isik)/0.4)!important;transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s}
 html.L #hand .card.sel{box-shadow:0 0 0 .14em rgb(var(--isik)/1),0 .9em 1.2em rgba(0,0,0,.75),0 0 1.4em rgb(var(--isik)/0.6)!important}
 html.L #handWrap{box-shadow:inset 0 3px 0 rgba(255,220,150,.18),inset 0 -6px 10px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.6)!important}
@@ -1136,6 +1136,9 @@ html.L #game.zmine #hand .nwb{display:none!important}html.L #game.zmine #hand .c
 #hand .card>.stk{min-width:calc(var(--cw)*.35)!important;height:calc(var(--cw)*.3)!important;padding:0 calc(var(--cw)*.05)!important;font-size:calc(var(--cw)*.18)!important;line-height:calc(var(--cw)*.27)!important}html.L #hand .card .nwb{font-size:calc(var(--cw)*.135)!important}html.L #hand .card.k-char .nwb{left:72%!important}
 .card>.stk{position:absolute;right:3px;top:3px;z-index:31;min-width:26px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;font:800 14px/22px Inter,system-ui;text-align:center;color:#fff3d6;background:#5a2318;border:1.5px solid #e2bd62;box-shadow:0 2px 6px #000b}
 html.L #hand .card.stack{overflow:visible!important;box-shadow:4px -3px 0 -1px var(--r3),4px -3px 0 0 rgb(var(--isik)/0.7),0 .45em 1em rgba(0,0,0,.6)}
+/* seçilince arkadaki kart kaybolmaz, yeşil çerçeve onun üstüne gelir */
+html.L #hand .card.stack.psel{box-shadow:0 0 0 .14em #8ee59a,5px -2px 0 0 var(--r3),5px -2px 0 1px rgb(var(--isik)/.7),0 0 1em rgba(120,230,140,.55)!important}
+html.L #hand .card.stack.sel{box-shadow:0 0 0 .14em rgb(var(--isik)/1),5px -2px 0 0 var(--r3),5px -2px 0 1px rgb(var(--isik)/.7),0 .9em 1.2em rgba(0,0,0,.75)!important}
 html.L #hand .card.stack .nwb{left:36%}
 html.L #hand .card.stack .pck{z-index:33}
 html.L #zone.on{background:#150b05!important;box-shadow:inset 0 0 0 1.5px #d9b45a,0 0 0 4px rgba(0,0,0,.45)}
@@ -3244,7 +3247,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-104752';
+const BUILD='20261226-105536';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
@@ -3341,7 +3344,10 @@ P.paint=()=>{if(G.pick!==P)return;const R=mine?zoneTable():zoneRect(true);z.styl
 g.classList.toggle('zfull',!mine);g.classList.toggle('zmine',mine);z.className='on '+(mine?'mine':'full');if(R.h<125)z.classList.add('tight');
 const cw=Math.round(Math.max(36,Math.min(mine?64:88,(R.h-84)/1.42)));const sx=(z.querySelector('.zcards')||{}).scrollLeft||0;
 const say1=[...sel.reduce((q,c)=>q.set(c.name,(q.get(c.name)||0)+1),new Map())].map(([a,k])=>k>1?k+' '+a:a).join(', ');const fo=`<div class="zc"><b>${sel.length}</b>${o.any?'':'/'+n}</div><button class="btn primary" id="okb" ${ok()?'':'disabled'}>${ok()?'ONAYLA':mine?'KART SEÇ':'SEÇ'}</button>`,hd=`<b>${title}</b>${mine&&sel.length?`<span class="zwhy zsec">Seçtiğin: ${esc(say1)}</span>`:why?`<span class="zwhy">${esc(why)}</span>`:''}`;
-z.innerHTML=mine?`<div class="zh">${hd}</div><div class="zf">${fo}</div>`:`<div class="zh pk"><div class="zt">${hd.replace(/ oynadı<\/span>$/,'</span>').replace(/(class="zwhy">[^,<]*), /,'$1 · ')}</div>${fo}</div><div class="zcards${sel.length?' hs':''}">${cards.map((c,i)=>`<div class="pc ${sel.includes(c)?'on':''}" data-i="${i}">${sel.includes(c)?`<span class="ck">✓</span>`:''}${cardHTML(c,{w:cw})}</div>`).join('')}</div>`;
+const ust=mine?'':`<div class="zt">${hd.replace(/ oynadı<\/span>$/,'</span>').replace(/(class="zwhy">[^,<]*), /,'$1 · ')}</div>${fo}`,tamam=()=>{z.querySelector('#okb').onclick=()=>{if(!ok())return;sfx('tap');const r=sel.slice();endPick();res(r)}},iz=[R.l,R.t,R.w,R.h,cw].join();
+if(!mine&&P.iz===iz&&z.querySelector('.zcards')){z.querySelector('.zh').innerHTML=ust;z.querySelector('.zcards').classList.toggle('hs',!!sel.length);z.querySelectorAll('.pc').forEach(el=>{const on=sel.includes(cards[+el.dataset.i]),ck=el.querySelector('.ck');el.classList.toggle('on',on);if(on&&!ck)el.insertAdjacentHTML('afterbegin','<span class="ck">✓</span>');else if(!on&&ck)ck.remove()});tamam();return}
+P.iz=iz;
+z.innerHTML=mine?`<div class="zh">${hd}</div><div class="zf">${fo}</div>`:`<div class="zh pk">${ust}</div><div class="zcards${sel.length?' hs':''}">${cards.map((c,i)=>`<div class="pc ${sel.includes(c)?'on':''}" data-i="${i}">${sel.includes(c)?`<span class="ck">✓</span>`:''}${cardHTML(c,{w:cw})}</div>`).join('')}</div>`;
 const zc=z.querySelector('.zcards');
 /* son kart az farkla kesiliyorsa kartları biraz küçültüp hepsini sığdır */
 if(zc){const fz=zc.scrollWidth-zc.clientWidth;if(fz>0){const k=cw-Math.ceil((fz+2)/cards.length);if(k>=Math.max(44,cw*.72))zc.querySelectorAll('.card').forEach(e=>e.style.setProperty('--cw',k+'px'))}zc.scrollLeft=sx}
@@ -3351,7 +3357,7 @@ el.addEventListener('pointerdown',e=>{x0=e.clientX;y0=e.clientY;lp=false;clearTi
 el.addEventListener('pointermove',e=>{if(!lp&&(Math.abs(e.clientX-x0)>10||Math.abs(e.clientY-y0)>10))clearTimeout(t)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>{clearTimeout(t);hideTip();if(lp)setTimeout(()=>lp=false,250)}));
 el.onclick=()=>{if(lp)return;P.toggle(c)}});
-z.querySelector('#okb').onclick=()=>{if(!ok())return;sfx('tap');const r=sel.slice();endPick();res(r)};
+tamam();
 if(mine)renderHand()};
 P.paint()})}
 function bindTips(z,list){z.querySelectorAll('.pc,[data-tip]').forEach(el=>{const c=list(el);if(!c)return;let t=null,lp=false,x0=0,y0=0;
@@ -3381,7 +3387,7 @@ z.querySelector('#okb').onclick=()=>{if(!sel)return;sfx('tap');const r=sel;endPi
 const end=()=>{clearTimeout(tm);tm=0;cand=null;if(pc){pc.classList.remove('press');pc.style.removeProperty('--rx');pc.style.removeProperty('--ry');pc.style.removeProperty('--gx');pc.style.removeProperty('--gy');pc=null}};
 const tilt=e=>{if(!pc||!e)return;const r=pc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
 pc.style.setProperty('--ry',((x-.5)*12).toFixed(1)+'deg');pc.style.setProperty('--rx',((.5-y)*10).toFixed(1)+'deg');pc.style.setProperty('--gx',(x*100).toFixed(0)+'%');pc.style.setProperty('--gy',(y*100).toFixed(0)+'%')};
-document.addEventListener('pointerdown',e=>{end();if(!isL())return;const c=e.target.closest&&e.target.closest('#hand .card');if(!c||c.classList.contains('dis')&&!G?.pick)return;
+document.addEventListener('pointerdown',e=>{end();if(!isL()||G?.pick)return;const c=e.target.closest&&e.target.closest('#hand .card');if(!c||c.classList.contains('dis'))return;
 px0=e.clientX;py0=e.clientY;lastE={clientX:e.clientX,clientY:e.clientY};cand=c;tm=setTimeout(()=>{tm=0;if(cand!==c)return;pc=c;cand=null;c.classList.add('press');tilt(lastE)},170)},{passive:true});
 document.addEventListener('pointermove',e=>{if(!cand&&!pc)return;if(Math.abs(e.clientX-px0)>5||Math.abs(e.clientY-py0)>5){end();return}lastE={clientX:e.clientX,clientY:e.clientY};if(pc)tilt(e)},{passive:true});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,end,{passive:true}));
