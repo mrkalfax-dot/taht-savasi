@@ -654,8 +654,9 @@ html.L #opps .opp.no{opacity:.4;filter:grayscale(.6)}
 html.L #opps .opp .think{position:absolute!important;top:calc(var(--D)/2 - 6px);left:50%;transform:translateX(-50%);z-index:6}
 
 html.L #hand{perspective:none}
-html.L #hand .card{transition:transform .16s ease-out,filter .2s;transform:none}
-html.L #hand .card.press{transform:translateY(-10px) scale(1.06) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important;z-index:5;box-shadow:0 0 0 .1em rgb(var(--isik)/1),0 1.1em 1.4em rgba(0,0,0,.75),0 0 1.2em rgb(var(--isik)/0.4)!important;transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s}
+/* seçim hareketi animasyonsuz: iPhone animasyon bitince kartı yeniden çizip 1 piksel kaydırıyor, komşu kartlar da titriyordu */
+html.L #hand.grid .card{transition:none;transform:none}
+html.L #hand .card.press{z-index:5;box-shadow:0 0 0 .1em rgb(var(--isik)/1),0 0 1.2em rgb(var(--isik)/.5)!important}
 html.L #hand .card.sel{box-shadow:0 0 0 .14em rgb(var(--isik)/1),0 .9em 1.2em rgba(0,0,0,.75),0 0 1.4em rgb(var(--isik)/0.6)!important}
 html.L #handWrap{box-shadow:inset 0 3px 0 rgba(255,220,150,.18),inset 0 -6px 10px rgba(0,0,0,.55),0 8px 18px rgba(0,0,0,.6)!important}
 html.L #table{box-shadow:inset 0 2px 0 rgba(255,220,150,.2),inset 0 0 28px rgba(0,0,0,.55),0 14px 26px rgba(0,0,0,.65),0 3px 0 #1a0f06!important}
@@ -745,7 +746,6 @@ html.L #handWrap:after{bottom:5px!important;height:6px!important}
 html.L #pickTip{animation:tipInL .28s cubic-bezier(.22,.61,.36,1) both!important}
 html.L #hcount:empty{display:none!important}
 html.L #hand,html.L #hand.grid{padding-top:14px!important}
-html.L #hand .card.press{transform:perspective(700px) translateY(-5px) scale(1.03) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important}
 html.L #hand.grid .card.sel,html.L #hand .card.psel{transform:translateY(-6px)!important}
 html.L #opps .opp .think{position:absolute!important;top:-9px!important;right:-6px!important;left:auto!important;bottom:auto!important;transform:none!important;height:16px!important;width:auto!important;line-height:14px!important;padding:0 6px!important;font-size:11px!important;letter-spacing:1px!important;border-radius:8px!important;display:block!important;z-index:7}
 /* döndürülmüş mod */
@@ -882,7 +882,6 @@ html.L #handWrap .rdots i{display:block;width:5px;flex:0 0 14px;border-radius:3p
 html.L #handWrap .rdots i.on{background:#f3d27a}
 html.L #hand .card,html.L #hand.grid .card{touch-action:pan-y!important}
 html.L #hand,html.L #hand.grid{top:12px!important;padding:3px 14px 0!important;scroll-padding-top:3px!important}
-html.L #hand .card.press{transform:perspective(700px) translateY(-2px) scale(1.02) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important}
 html.L #handWrap .rdots{top:16px}
 html.L #playTag.topl{transform:translate(-50%,0)!important;padding:1px 7px 1px 3px!important;z-index:7}html.L #playTag.topl svg{width:12px;height:14px}html.L #playTag.topl b{font-size:10px}
 /* şerit */
@@ -1128,7 +1127,7 @@ html.L #info.nar .tx{display:block!important}html.L #info.nar .tx>b{display:inli
 #info.nar .fxs,#zoom .zw:not(:has(>.card)) .fxs{justify-content:center}
 #app:has(#info[style*="display: flex"]) #chainBar{display:none!important}#hand .card.sel .nwb{display:none!important}
 html.L #hud:has(.mst) #passBtn{min-height:22px!important}html.L #hud:has(.mst){gap:4px!important}html.L #hud:has(.mst) .mtx b{line-height:1.15!important}html.L #hud:has(.mst) .mtx span{line-height:1.15}html.L #hud .mel{flex:none}
-html.L #hand .pck.pk2{width:auto;min-width:19px;padding:0 5px;border-radius:10px}html.L #hand .card .pck.pkal{left:4%!important;right:4%!important;top:auto!important;bottom:27%!important;width:auto;height:auto;padding:calc(var(--cw)*.04) 0;border-radius:6px;background:#ffd76e;color:#2a1806;font-size:calc(var(--cw)*.145);line-height:1.1;box-shadow:0 1px 5px #000a;white-space:nowrap;z-index:34}
+html.L #hand .card .pck.pnok{left:2px!important;right:2px!important;top:auto!important;bottom:28.5%!important;width:auto;height:auto;padding:0;background:none;box-shadow:none;border-radius:0;gap:calc(var(--cw)*.05);z-index:34}.pnok i{flex:none;width:calc(var(--cw)*.125);height:calc(var(--cw)*.125);border-radius:50%;box-sizing:border-box;border:1.5px solid #ffd76e;background:#1a120a;box-shadow:0 0 0 1.5px #0b0705}.pnok i.on{border-color:#eafff0;background:#3fbf62}.pnok.cok{gap:calc(var(--cw)*.025)!important}.pnok.cok i{width:calc(var(--cw)*.082);height:calc(var(--cw)*.082);border-width:1px;box-shadow:0 0 0 1px #0b0705}
 html.L #zone.mine .zh .zsec{color:#9be8a6;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 html.L #zone .pc .ck{top:1px!important;right:1px!important;width:22px!important;min-width:0!important;height:22px!important;padding:0!important;border:0!important;border-radius:50%!important;font-size:13px!important;box-shadow:0 0 0 2px #0b0705!important}
 /* kart seçerken yalnız seçilen kart yeşil olsun; YENİ işareti karışmasın */
@@ -1823,7 +1822,7 @@ function renderHand(){renderHand0();postHand();try{passBtn()}catch(e){}}
 function postHand(){const hc=$('#hcount');const m=me();if(isL()&&hc){const n=m.hand.length;const vis=7;hc.textContent=n>vis?n+' KART · '+Math.ceil(n/7)+' SIRA ↕':'';const hh=$('#hand');const hw=$('#handWrap');let fl=hw.querySelector('.hfade.l'),fr=hw.querySelector('.hfade.r');if(!fl){fl=document.createElement('i');fl.className='hfade l';fr=document.createElement('i');fr.className='hfade r';hw.appendChild(fl);hw.appendChild(fr)}
 const rd=()=>{let d=hw.querySelector('.rdots');const rows=hsRows(hh);if(rows<2){if(d)d.remove();return}if(!d){d=document.createElement('div');d.className='rdots';hw.appendChild(d)}if(d.children.length!==rows)d.innerHTML='<i></i>'.repeat(rows);const cur=hh._row|0;[...d.children].forEach((x,i)=>x.classList.toggle('on',i===cur))};rd();hh._rd=rd;
 const upd=()=>{hh._rd&&hh._rd();const L=hh.scrollLeft>4,Rr=hh.scrollLeft+hh.clientWidth<hh.scrollWidth-4;if(fl._v!==L){fl._v=L;fl.classList.toggle('on',L)}if(fr._v!==Rr){fr._v=Rr;fr.classList.toggle('on',Rr)}};upd();if(!hh._sb){hh._sb=1;let q=0;hh.addEventListener('scroll',()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;upd()})},{passive:true})}}
-document.querySelectorAll('#hand .pck').forEach(x=>x.remove());document.querySelectorAll('#hand .card.pdim,#hand .card.psel').forEach(e=>e.classList.remove('pdim','psel'));if(!G.pick||!G.pick.mine)return;const P=G.pick;document.querySelectorAll('#hand .card').forEach(el=>{const id=+el.dataset.id;el.classList.remove('dis','sel');const c=m.hand.find(x=>x.id===id);const sa=stackOf(id),so=sa.filter(x=>P.sel.includes(x));const on=c&&so.length>0;el.classList.toggle('pdim',!P.ids.has(id));el.classList.toggle('psel',!!on);if(on){const b=document.createElement('span');b.className='pck';b.textContent=so.length>1?'✓'+so.length:'✓';if(so.length>1)b.classList.add('pk2');el.appendChild(b);const kal=sa.filter(x=>P.ids.has(x.id)).length-so.length;if(kal>0){const k=document.createElement('span');k.className='pck pkal';k.textContent=kal+' tane daha';el.appendChild(k)}}})}
+document.querySelectorAll('#hand .pck').forEach(x=>x.remove());document.querySelectorAll('#hand .card.pdim,#hand .card.psel').forEach(e=>e.classList.remove('pdim','psel'));if(!G.pick||!G.pick.mine)return;const P=G.pick;document.querySelectorAll('#hand .card').forEach(el=>{const id=+el.dataset.id;el.classList.remove('dis','sel');const c=m.hand.find(x=>x.id===id);const sa=stackOf(id),so=sa.filter(x=>P.sel.includes(x));const on=c&&so.length>0;el.classList.toggle('pdim',!P.ids.has(id));el.classList.toggle('psel',!!on);if(on){const b=document.createElement('span');b.className='pck';b.textContent='✓';el.appendChild(b);/* aynı karttan kaç tane var: her biri bir nokta, seçilenler yeşil */const tp=sa.filter(x=>P.ids.has(x.id)).length;if(tp>1){const k=document.createElement('span');k.className='pck pnok'+(tp>5?' cok':'');k.innerHTML=Array.from({length:tp},(_,q)=>`<i${q<so.length?' class="on"':''}></i>`).join('');el.appendChild(k)}}})}
 function renderHand0(){const m=me();if(G.sel!=null&&!m.hand.some(c=>c.id===G.sel))G.sel=null;
 const n=m.hand.length;if(!n){const H0=$('#hand');H0._k=null;H0.classList.remove('grid','hs');H0.style.height='';H0.style.maxHeight='';H0.innerHTML=`<div class="hempty"><div class="hei">${UI.shield}</div><b>Elinde kart yok</b><span>${G.emptyWhy||'Kartların atıldı ya da verildi.'}</span><small>${G.deck.length?'Sıran gelince desteden kart çekip oyuna devam edeceksin.':'Deste bitti, oyun sonuna kadar kartın yok.'}</small></div>`;return}G.emptyWhy=null;const g=handGeom(n),mid=(n-1)/2;const stk=handStacks(m);const hs=stk.map(x=>x.c);const H=$('#hand');H.classList.toggle('hs',G.sel!=null);H.classList.toggle('grid',!!g.grid);
 if(g.grid){const sT=H.scrollTop;H.style.height='';const hh=hs.map((c,i)=>cardHTML(c,{w:g.w,all:stk[i].all.filter(x=>x===c||!G.hide.has(x.id)),hid:G.hide.has(c.id),sel:G.sel===c.id,nw:!!(G.newIds&&stk[i].all.some(x=>G.newIds.has(x.id))),dis:G.humanTurn&&(G.chain?!G.chain.ids.has(c.id):!canPlay(m,c))})).join('');const hk=hh+(G.pick&&G.pick.mine?'|P':'')+(isL()?'|L':'');if(H._k!==hk){H.innerHTML=isL()?'<div class="hstrip">'+hh+'</div>':hh;H._k=hk;if(isL())hsApply(H,true);if(window.__roId!=null){const gg=H.querySelector(`.card[data-id="${window.__roId}"]`);if(gg)gg.classList.add('rghost')}}else H.querySelectorAll('.card.peek').forEach(e=>e.classList.remove('peek'))
@@ -3247,7 +3246,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-105536';
+const BUILD='20261226-111110';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
@@ -3383,13 +3382,12 @@ z.querySelectorAll('.ztabs button').forEach(b=>b.onclick=()=>{if(tab===b.dataset
 bindTips(z,el=>el.dataset.n?{id:'n',name:el.dataset.n}:null);
 z.querySelectorAll('.znames button').forEach(b=>b.onclick=()=>{if(b._lp)return;sel=sel===b.dataset.n?null:b.dataset.n;sfx(sel?'sel':'tap');P.paint()});
 z.querySelector('#okb').onclick=()=>{if(!sel)return;sfx('tap');const r=sel;endPick();res(r)}};P.paint()})}
-(()=>{let pc=null,cand=null,tm=0,px0=0,py0=0,lastE=null;
-const end=()=>{clearTimeout(tm);tm=0;cand=null;if(pc){pc.classList.remove('press');pc.style.removeProperty('--rx');pc.style.removeProperty('--ry');pc.style.removeProperty('--gx');pc.style.removeProperty('--gy');pc=null}};
-const tilt=e=>{if(!pc||!e)return;const r=pc.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-pc.style.setProperty('--ry',((x-.5)*12).toFixed(1)+'deg');pc.style.setProperty('--rx',((.5-y)*10).toFixed(1)+'deg');pc.style.setProperty('--gx',(x*100).toFixed(0)+'%');pc.style.setProperty('--gy',(y*100).toFixed(0)+'%')};
+/* karta basılı tutunca ışıklanır */
+(()=>{let pc=null,tm=0,px0=0,py0=0;
+const end=()=>{clearTimeout(tm);if(pc){pc.classList.remove('press');pc=null}};
 document.addEventListener('pointerdown',e=>{end();if(!isL()||G?.pick)return;const c=e.target.closest&&e.target.closest('#hand .card');if(!c||c.classList.contains('dis'))return;
-px0=e.clientX;py0=e.clientY;lastE={clientX:e.clientX,clientY:e.clientY};cand=c;tm=setTimeout(()=>{tm=0;if(cand!==c)return;pc=c;cand=null;c.classList.add('press');tilt(lastE)},170)},{passive:true});
-document.addEventListener('pointermove',e=>{if(!cand&&!pc)return;if(Math.abs(e.clientX-px0)>5||Math.abs(e.clientY-py0)>5){end();return}lastE={clientX:e.clientX,clientY:e.clientY};if(pc)tilt(e)},{passive:true});
+px0=e.clientX;py0=e.clientY;tm=setTimeout(()=>{pc=c;c.classList.add('press')},170)},{passive:true});
+document.addEventListener('pointermove',e=>{if(Math.abs(e.clientX-px0)>5||Math.abs(e.clientY-py0)>5)end()},{passive:true});
 ['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,end,{passive:true}));
 document.addEventListener('scroll',end,{passive:true,capture:true})})();
 function askL(title,text,buttons){return new Promise(res=>{G.sel=null;const z=zoneEl();const g=document.getElementById('game');const P={mine:false,ids:new Set(),view:1};G.pick=P;updateInfo();
