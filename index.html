@@ -201,9 +201,6 @@ background:radial-gradient(ellipse 80% 70% at 50% 50%,#3d2715 0%,#2a1a0d 55%,#17
 .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
 .names button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;border-radius:10px;font-size:10.5px;font-weight:700;color:#d8c9a8}
 .names button:active{background:rgba(217,180,90,.15)}
-.rtab{display:flex;gap:8px}
-.rtab button{flex:1;padding:10px;border-radius:10px;background:var(--pan);border:1.5px solid var(--line);font-weight:800;font-size:14px;color:#cdbb95}
-.rtab button.on{border-color:var(--gold);color:var(--gold2)}
 .rules li{font-size:14.5px;line-height:1.5;color:#e2d6bc;list-style:none;padding-left:22px;position:relative;margin-bottom:7px}
 .rules li:before{content:'';position:absolute;left:4px;top:8px;width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
 .rules b{color:var(--gold2)}
@@ -246,7 +243,7 @@ background:radial-gradient(ellipse 80% 70% at 50% 50%,#3d2715 0%,#2a1a0d 55%,#17
 #intro .dots i.on{background:var(--gold);box-shadow:0 0 8px var(--gold)}
 .res .win{font-size:30px;font-weight:800;text-align:center;letter-spacing:.06em;background:linear-gradient(180deg,#fff2c2,#d9b45a 60%,#8f6a1f);-webkit-background-clip:text;background-clip:text;color:transparent}
 .res .lose{background:linear-gradient(180deg,#e8d5c0,#9a7d63);-webkit-background-clip:text;background-clip:text}
-#mBoard .mbox{max-width:560px;padding:14px 12px;gap:8px}#mBoard h3{font-size:16px}#mBoard .btn{padding:10px}
+#mBoard .mbox{max-width:560px}
 .rk{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid #3a2e20}
 .rk.w{border-color:var(--gold);background:linear-gradient(90deg,rgba(217,180,90,.18),rgba(0,0,0,.2))}
 .rk .n{width:24px;font-weight:800;color:var(--mut);font-size:16px;text-align:center}
@@ -478,7 +475,7 @@ html,body{position:fixed!important;inset:0;width:100%;overscroll-behavior:none}
 @keyframes tokHit{50%{filter:brightness(1.8)}}
 #hud.hurt{animation:hudHurt .7s ease-out}@keyframes hudHurt{0%,100%{box-shadow:inset 0 0 0 1.5px #c9a24a,0 8px 18px #000a}30%{box-shadow:inset 0 0 0 2.5px #ff5a40,0 0 22px #ff3a20aa}}
 #game>header{z-index:60!important}
-#mpanel{background:#1c140c!important;box-shadow:0 0 0 1px #000,0 18px 50px #000e!important}
+#mpanel{background:linear-gradient(180deg,var(--p1),var(--p2))!important;box-shadow:0 0 0 1px #000,0 18px 50px #000e!important}
 #opps.x1 .pbadge,#opps.x2 .pbadge{right:auto;left:50%;transform:translateX(-50%);bottom:-6px;padding:0 4px 0 3px}#opps.x1 .pbadge b,#opps.x2 .pbadge b{font-size:10.5px}#opps.x1 .cbadge,#opps.x2 .cbadge{left:-4px;bottom:auto;top:2px;width:17px;height:17px}
 /* ================= YATAY (LANDSCAPE) ================= */
 html.L #app{max-width:none!important;width:100%!important;margin:0!important;left:0!important;right:0!important}
@@ -486,7 +483,7 @@ html.L #sky,html.L #order,html.L #cap{display:none!important}
 html.L #game:not(.hidden){position:absolute!important;inset:0;display:block!important}
 html.L #game>header{position:absolute!important;left:var(--M);right:var(--M);top:calc(var(--T) + 6px);height:36px;padding:0!important;display:flex;align-items:center;justify-content:space-between;z-index:60!important}
 html.L #btnMenu{width:36px!important;height:36px!important}
-html.L #mpanel{top:calc(100% + 4px);right:0}
+html.L #mpanel{top:calc(100% + 4px);right:0;width:min(430px,86vw)}html.L #mpanel.open{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 /* koltuklar */
 html.L #opps{position:absolute!important;inset:0;padding:0!important;display:block!important;pointer-events:none;z-index:8}
 html.L .opp{position:absolute!important;transform:translate(-50%,-50%)!important;max-width:none!important;width:max-content;padding:4px 10px 4px 5px!important;margin:0!important;display:grid!important;grid-template-columns:auto auto;grid-template-rows:auto auto;column-gap:6px;align-items:center;border-radius:12px;background:linear-gradient(180deg,#3a2414,#1c1008);box-shadow:inset 0 0 0 1px #8a6a2c,0 4px 10px rgba(0,0,0,.7);pointer-events:auto;transition:box-shadow .2s,opacity .2s}
@@ -1037,10 +1034,10 @@ html.L #comm .ib{width:36px;height:36px}
 #chatP .cl{max-height:130px}
 .hseg{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:4px}.hseg button{padding:7px 11px;border-radius:10px;border:1px solid #6a4f28;background:#1d130a;color:#f3e6c8;font:700 13px Inter,system-ui}.hseg button.on{background:linear-gradient(180deg,#f3d27a,#b8862c);color:#2a1806;border-color:#f3d27a}.hseg button:disabled{opacity:.35}
 .hpl{display:flex;flex-direction:column;gap:5px;margin:4px 0 10px;max-height:150px;overflow:auto}.hp{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-radius:10px;background:#1a1009;border:1px solid #4d3b26}.hp b{font:700 14px var(--serif)}.hp button{padding:4px 12px;border-radius:9px;border:1px solid #ff8a6a;background:#3a0f06;color:#ffb0a0;font:800 12px Inter,system-ui}.hp span{font-size:12px;color:#ff9a7a}
-.hset{max-height:calc(100% - 16px);overflow-y:auto}.hpl{flex:none}
-html.L .hset{width:min(640px,calc(100% - 24px))!important;max-width:none!important;padding:10px 16px!important}
-html.L .hset h3{margin:0!important}html.L .hset .hcols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
-html.L .hset .hpl{max-height:150px}html.L .hset #okb{margin-top:6px!important;min-height:38px!important;padding:8px!important}
+.hpl{flex:none}
+html.L .hset{width:min(640px,calc(100% - 24px))!important;max-width:none!important}
+html.L .hset .hcols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+html.L .hset .hpl{max-height:150px}
 /* ===== giriş ekranları: hizalama ve boşluk düzeni ===== */
 #seqBar{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);z-index:400;display:none;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:94%;padding:5px 12px;border-radius:999px;background:rgba(12,8,4,.86);box-shadow:inset 0 0 0 1.5px #c9a24a,0 4px 14px #000a;font:600 12.5px Inter,system-ui;color:#e8d6a8;pointer-events:none;white-space:nowrap}
 #seqBar.on{display:flex}#seqBar .sw{font-weight:800;color:#1a1206;background:#e0b74a;border-radius:999px;padding:1px 8px;font-size:11px;letter-spacing:.04em}#seqBar .sq b{color:#ffd86b;letter-spacing:.04em}#seqBar .sq i{font-style:normal;font-weight:800;color:#fff;background:#7a2b1c;border-radius:6px;padding:0 6px;margin:0 2px}#seqBar .sa{color:#c9a24a;font-weight:800}
@@ -1258,7 +1255,6 @@ html.L #zone .zh b.zn1{flex:1;min-width:0;font-size:13.5px!important;line-height
 html.L #zone .zh .ztabs button{padding:6px 9px!important}html.L #zone .zh:has(.zn1) .btn{min-width:58px!important;padding-left:10px!important;padding-right:10px!important;letter-spacing:.06em}
 html.L #zone .znames{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))!important}html.L #zone .znames button{min-height:31px!important;font-size:12px!important;padding:4px 5px!important;gap:4px!important}html.L #zone .znames button svg{width:15px!important;height:15px!important}
 #hud .mel{max-width:100%!important;overflow:hidden}#hud .mtx{overflow:hidden}#hud .mtx b{line-height:1.3!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rtab button{min-height:42px}
 #info .acts #cancelBtn{min-height:34px}
 html:not(.L) #passBtn{min-width:150px;height:44px!important;font-size:15px!important;margin:8px auto 12px!important}
 html:not(.L) .opp .avw.prot{margin-bottom:14px}
@@ -1328,12 +1324,15 @@ html.L .kpk,html.L #gateTxt .kpk,html.L #setup:has(#pMain.hidden) #otSet{display
 html.L #setup .seg button{height:40px}html.L #setup .btn.big{min-height:50px}html.L .kod4 p{height:56px;line-height:56px;font-size:32px}html.L .inp{height:48px}html.L #setup .btn.ghost{min-height:38px}
 html.L #setup #pLobby:not(.hidden){grid-column:1/3;max-width:800px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:34px;align-items:center}html.L #lbLeft{grid-row:1/3}html.L #lbHost,html.L #lbWait{grid-column:2;grid-row:1}html.L .lbf{grid-column:2;grid-row:2}html.L #lbErr{grid-column:1/3}html.L #lbLeft,html.L #lbHost,html.L #invCard{gap:9px}html.L .ot i{height:44px;font-size:21px}html.L .ot{gap:4px}html.L #shareBtn{min-height:40px}
 #joinReq{background:linear-gradient(180deg,var(--p1),var(--p2))!important}
+.ov .mbox.pnc{padding:0!important;gap:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+.pnc .oth{padding:9px 10px 8px;border-bottom:1px solid rgb(var(--isik)/.18)}html.L .pnc .oth h3{font-size:20px}
+.pnc .pic{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px}.pnc .pic>*{flex-shrink:0}.pnc ul{margin:0;padding:0}
 #soloDv{white-space:nowrap;padding-left:6px;padding-right:6px;background:rgba(6,8,14,.5);border-color:#e2bd62;color:#f3dc8c}@media (max-width:700px) and (max-height:360px){#soloDv{font-size:14px;padding-top:9px;padding-bottom:9px}}
 /* sahip yönetim ekranı */
 #otM{padding:0;background:radial-gradient(ellipse 95% 55% at 50% 34%,var(--a1),var(--z1) 55%,var(--z3));backdrop-filter:none;-webkit-backdrop-filter:none}
 #otM .mbox{max-width:480px!important;width:100%;height:100%!important;max-height:none!important;padding:env(safe-area-inset-top) 0 0!important;gap:0;overflow:hidden;background:none;border:0;border-radius:0;box-shadow:none}html.L #otM .mbox{max-width:660px!important}
-#otM .oth{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:12px 12px 6px}#otM .oth h3{margin:0;text-align:center;font:700 25px/1.4 var(--serif);color:#f0d58c;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#otM .oth button{position:relative;width:42px;height:42px;border:0;border-radius:50%;padding:0;color:#f0d58c;font:700 20px/1 Inter,system-ui;background:rgba(8,8,13,.62);box-shadow:0 0 0 1.5px #c9a24a}#otM .oth #otBk{font-size:28px;padding-bottom:4px}#otM .oth button:active{background:rgba(226,189,98,.25)}#otM .oth .sp{visibility:hidden}
+#otM .oth,.pnc .oth{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:12px 12px 6px}#otM .oth h3,.pnc .oth h3{margin:0;text-align:center;font:700 25px/1.4 var(--serif);color:#f0d58c;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#otM .oth button,.pnc .oth button{position:relative;width:42px;height:42px;border:0;border-radius:50%;padding:0;color:#f0d58c;font:700 20px/1 Inter,system-ui;background:rgba(8,8,13,.62);box-shadow:0 0 0 1.5px #c9a24a}#otM .oth #otBk,.pnc .oth .pg{font-size:28px;padding-bottom:4px}#otM .oth button:active,.pnc .oth button:active{background:rgba(226,189,98,.25)}#otM .oth .sp,.pnc .oth .sp{visibility:hidden}
 #otM .otb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 16px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;gap:9px}#otM .otb>*{flex-shrink:0}
 #otM .osum{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#otM .osum button{border:0;padding:10px 4px;border-radius:14px;background:rgba(6,8,14,.55);box-shadow:0 0 0 1.5px #c9a24a;color:#eef1fa}#otM .osum b{display:block;font:700 28px/1.1 var(--serif);color:#ffe08a}#otM .osum small{display:block;margin-top:3px;font:600 12.5px Inter,system-ui}
 #otM .ogt{font:700 13px Inter,system-ui;color:#f0d58c;margin:9px 4px -2px}#otM .og{border-radius:14px;overflow:hidden;background:rgba(6,8,14,.5)}
@@ -1396,7 +1395,7 @@ html.L #setup #pLobby:not(.hidden){grid-column:1/3;max-width:800px;display:grid;
 <rect width="400" height="260" fill="url(#skf)"/></svg></div>
 <header>
 <div id="solik"><button class="ib" id="btnTema" aria-label="Masa rengi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.600-2.200-.5-1.500.4-2.800 2-2.800H18a3 3 0 0 0 3-3.200C20.600 7 16.800 3 12 3z"/><g fill="currentColor" stroke="none"><circle cx="7.500" cy="12" r="1.300"/><circle cx="9.500" cy="7.800" r="1.300"/><circle cx="14.500" cy="7.600" r="1.300"/></g></svg></button><button class="ib" id="btnSkor" aria-label="Skor tablosu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M5.500 19v-6M12 19V5M18.500 19v-9"/></svg><i id="skN"></i></button><small id="sonTur">SON TUR</small></div>
-<button class="ib gear" id="btnMenu" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button><div id="mpanel"><button class="ib on" id="btnSnd" aria-label="Ses"></button><button class="ib" id="btnHost" aria-label="Oda ayarları (kurucu)" style="display:none"></button><button class="ib" id="btnLog" aria-label="Son olaylar"></button><button class="ib" id="btnRules" aria-label="Kurallar"></button><button class="ib" id="btnQuit" aria-label="Oyundan çık"></button></div>
+<button class="ib gear" id="btnMenu" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.6M12 18.9v2.6M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12h2.6M18.9 12h2.6M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/><circle cx="12" cy="12" r="6.6"/></svg></button><div id="mpanel"><button class="ib on" id="btnSnd" aria-label="Ses"></button><button class="ib" id="btnHost" aria-label="Oda ayarları" style="display:none"></button><button class="ib" id="btnLog" aria-label="Son olaylar"></button><button class="ib" id="btnNasil" aria-label="Nasıl oynanır?"></button><button class="ib" id="btnKart" aria-label="Kartlar"></button><button class="ib" id="btnRules" aria-label="Kurallar"></button><button class="ib" id="btnQuit" aria-label="Oyundan çık"></button></div>
 </header>
 <section id="opps"></section>
 <div id="order"></div>
@@ -1527,8 +1526,7 @@ return `<div class="skt${list.length>6?' sm':''}${kisa?' ks':''}" style="--n:${c
 function matchBoard(){if(!G||!MATCH)return;const cols=MATCH.total,cur=MATCH.n-1;
 const rows=G.players.map(p=>{const per=Array.from({length:cols},(_,k)=>{if(k<cur){const h=MATCH.hist[k]||[];const x=h.find(y=>y.n===p.name);return x?x.t:null}if(k===cur){try{return handInfo(p).total}catch(e){return null}}return null});const sum=per.slice(0,cur).reduce((a,b)=>a+(b||0),0);return{p,per,sum}});
 rows.sort((a,b)=>b.sum-a.sum);
-let m=document.getElementById('mBoard');if(!m){m=document.createElement('div');m.id='mBoard';m.className='ov';m.style.zIndex='96';document.getElementById('app').appendChild(m)}m.innerHTML=`<div class="mbox res"><h3>SKOR TABLOSU${cols>1?` · ${MATCH.n}. OYUN / ${cols}`:''}</h3>${skorTablo(rows.map(x=>({name:x.p.name,me:isMe(x.p),sum:x.sum,per:x.per.map((v,k)=>k===cur&&!isMe(x.p)?'?':v)})),cols,cur,Array.from({length:cols},(_,k)=>k<cur?['bt','BİTTİ']:k===cur?['sm','OYNANIYOR']:['yk','SIRADA']),cur>0)}<div class="sub" style="font-size:12px">Toplam, biten oyunların puanıdır. Rakiplerin bu oyundaki puanı oyun bitince görünür.</div><button class="btn primary" id="mbOk">KAPAT</button></div>`;
-m.classList.add('open');m.onclick=ev=>{if(ev.target===m)m.classList.remove('open')};m.querySelector('#mbOk').onclick=()=>m.classList.remove('open')}
+let m=document.getElementById('mBoard');if(!m){m=document.createElement('div');m.id='mBoard';m.className='ov';m.style.zIndex='96';document.getElementById('app').appendChild(m)}pencere(m,`Skor tablosu${cols>1?` · ${MATCH.n}. oyun / ${cols}`:''}`,`${skorTablo(rows.map(x=>({name:x.p.name,me:isMe(x.p),sum:x.sum,per:x.per.map((v,k)=>k===cur&&!isMe(x.p)?'?':v)})),cols,cur,Array.from({length:cols},(_,k)=>k<cur?['bt','BİTTİ']:k===cur?['sm','OYNANIYOR']:['yk','SIRADA']),cur>0)}<div class="sub" style="font-size:12px">Toplam, biten oyunların puanıdır. Rakiplerin bu oyundaki puanı oyun bitince görünür.</div>`,{cls:'res'})}
 
 const CFG={vol:1,total:1,opps:3,diff:'normal',zor:'normal',fast:false,autoHuman:false,speed:.7,sound:true};
 const STATS={played:{},errors:[],turns:0};
@@ -2102,8 +2100,8 @@ d.innerHTML=`<div class="vs"><div class="who v${lost?' me':''}">${shieldOf(from)
 sfx(lost?'hit':'coin');if(lost){try{navigator.vibrate&&navigator.vibrate(90)}catch(e){}}
 G.log.push({msg:lost?`${to.name} senden aldı: ${cards.map(c=>c.name).join(', ')}`:`${to.name} elinden aldın: ${cards.map(c=>c.name).join(', ')}`,tone:lost?'bad':'good'});
 await duelWait(1500*Math.max(.6,CFG.speed)*(behind()?.3:1));d.className='';d.innerHTML='';if(G!==g0)throw new Error('abort')}
-function openLog(){const m=bilgiEl();const L=(G&&G.log||[]).slice(-40).reverse();
-m.innerHTML=`<div class="mbox"><h3>Son olaylar</h3><div id="logBox" style="max-height:60vh;overflow:auto">${L.map(x=>`<div class="li ${x.tone||''} ${x.msg.startsWith('—')?'t':''}">${esc(x.msg)}</div>`).join('')||'<div class="li">Henüz bir şey olmadı</div>'}</div><button class="btn ghost" id="okb">Kapat</button></div>`;m.classList.add('open');m.querySelector('#okb').onclick=closeBilgi}
+function openLog(){const L=(G&&G.log||[]).slice(-40).reverse();
+pencere(bilgiEl(),'Son olaylar',`<div id="logBox">${L.map(x=>`<div class="li ${x.tone||''} ${x.msg.startsWith('—')?'t':''}">${esc(x.msg)}</div>`).join('')||'<div class="li">Henüz bir şey olmadı</div>'}</div>`,{geri:menuAc})}
 async function moveCards(from,to,cards,o={}){
 if(!cards.length)return;
 const srcs=cards.map(c=>anchorOf(from,c));
@@ -2176,10 +2174,10 @@ async function kickPlayer(p){const seat=idxOf(p),tok=tokOfSeat(seat);if(!tok){to
 try{const info=await fb('GET','/rooms/'+code+'/info');let ban=[];try{ban=JSON.parse(info.ban||'[]')}catch(e){}if(!ban.includes(tok))ban.push(tok);
 await fb('PATCH','/rooms/'+code+'/info',{ban:JSON.stringify(ban)});await fb('PUT','/rooms/'+code+'/m/'+r+'_'+seat+'_gone',{r,s:seat,gone:1,kick:1});if(G&&!G.over)await fb('PUT','/rooms/'+code+'/m/'+r+'_kick_'+tok,{r,kk:1,tok,seat,at:(G.tn|0)+1});await fb('DELETE','/rooms/'+code+'/p/'+tok);
 toast(`${p.name} oyundan çıkarılıyor…`);NET.sync()}catch(e){toast('Bağlantı sorunu, tekrar dene')}}
-function hostSettings(){if(!isHost())return;const m=bilgiEl();const rm=NET.room||{};const cur=rm.tsec||40,tot=rm.total||1,mn=(MATCH&&MATCH.n)||1;
+function hostSettings(){if(!isHost())return;const rm=NET.room||{};const cur=rm.tsec||40,tot=rm.total||1,mn=(MATCH&&MATCH.n)||1;
 const seg=(id,vals,v,fmt,dis)=>`<div class="hseg" id="${id}">${vals.map(x=>`<button class="${x===v?'on':''}" data-v="${x}" ${dis&&dis(x)?'disabled':''}>${fmt(x)}</button>`).join('')}</div>`;
-m.innerHTML=`<div class="mbox hset"><h3>Oda ayarları</h3><div class="sub">Sadece kurucu değiştirebilir · hemen geçerli olur</div><div class="hcols"><div class="hc1"><div class="lab" style="margin-top:10px">HAMLE SÜRESİ</div>${seg('hsT',TSECS,cur,x=>x+' sn')}<div class="lab" style="margin-top:10px">MAÇ (OYUN SAYISI)</div>${seg('hsM',TOTS,tot,x=>x===1?'Tek':x+' oyun',x=>x<mn)}<div class="sub" style="margin-top:4px">Şu an ${mn}. oyundasınız</div></div><div class="hc2"><div class="lab" style="margin-top:10px">OYUNCULAR</div><div class="hpl">${G.players.map((q,i)=>q.ai||isMe(q)||q.out?'':`<div class="hp"><b>${esc(q.name)}</b>${NET.kicked&&NET.kicked[i]?'<span>çıkarıldı</span>':`<button data-i="${i}">At</button>`}</div>`).join('')||'<div class="sub">Başka oyuncu yok</div>'}</div></div></div><button class="btn primary" id="okb">Tamam</button></div>`;
-m.classList.add('open');m.querySelector('#okb').onclick=closeBilgi;
+const m=pencere(bilgiEl(),'Oda ayarları',`<div class="sub">Sadece kurucu değiştirebilir · hemen geçerli olur</div><div class="hcols"><div class="hc1"><div class="lab" style="margin-top:10px">HAMLE SÜRESİ</div>${seg('hsT',TSECS,cur,x=>x+' sn')}<div class="lab" style="margin-top:10px">MAÇ (OYUN SAYISI)</div>${seg('hsM',TOTS,tot,x=>x===1?'Tek':x+' oyun',x=>x<mn)}<div class="sub" style="margin-top:4px">Şu an ${mn}. oyundasınız</div></div><div class="hc2"><div class="lab" style="margin-top:10px">OYUNCULAR</div><div class="hpl">${G.players.map((q,i)=>q.ai||isMe(q)||q.out?'':`<div class="hp"><b>${esc(q.name)}</b>${NET.kicked&&NET.kicked[i]?'<span>çıkarıldı</span>':`<button data-i="${i}">At</button>`}</div>`).join('')||'<div class="sub">Başka oyuncu yok</div>'}</div></div></div>`,{geri:menuAc,cls:'hset'});
+
 const put=async o=>{try{await api('settings',Object.assign({code:NET.code,token:NET.token},o));await NET.sync()}catch(e){toast(e.message||'Kaydedilemedi')}};
 m.querySelectorAll('#hsT button').forEach(b=>b.onclick=async()=>{m.querySelectorAll('#hsT button').forEach(x=>x.classList.toggle('on',x===b));await put({tsec:+b.dataset.v})});
 m.querySelectorAll('#hsM button').forEach(b=>b.onclick=async()=>{m.querySelectorAll('#hsM button').forEach(x=>x.classList.toggle('on',x===b));await put({total:+b.dataset.v})});
@@ -2601,25 +2599,32 @@ const INTRO=[
 function showIntro(done){const z=$('#intro');let k=0;
 const paint=()=>{const s=INTRO[k];z.innerHTML=`<div class="mbox"><div class="slide"><div class="il">${s.il()}</div><h4>${s.t}</h4><p>${s.p}</p></div><div class="dots">${INTRO.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</div><button class="btn primary" id="introGo">${k<INTRO.length-1?'İLERİ':'ANLADIM'}</button><button class="btn ghost" id="introSkip">Geç</button></div>`;
 z.classList.add('open');$('#introGo').onclick=()=>{sfx('tap');if(k<INTRO.length-1){k++;paint()}else{z.classList.remove('open');done()}};$('#introSkip').onclick=()=>{z.classList.remove('open');done()}};paint()}
-function openRules(){const r=$('#rules');
-const rows=NAMES.map(n=>{const m=M[n];return `<div class="crow">${cardHTML({id:n,name:n},{w:48})}<div class="t"><b>${n}</b> <i>${m.type==='char'?m.pts+' puan':CATN[m.cat].toLocaleLowerCase('tr')} · ${m.count} adet</i>${fxChips(n)}${m.text}</div></div>`}).join('');
-r.innerHTML=`<div class="mbox rules"><h3>Nasıl oynanır?</h3><div class="rtab"><button class="on" data-t="a">Kurallar</button><button data-t="b">Kartlar</button></div>
-<div id="rtA"><ul>
-<li><b>Amaç:</b> Oyun sonunda en yüksek puanla tahta çık.</li>
+/* üstünde geri ve kapat düğmesi duran pencere: içi uzasa da düğmeler hep görünür */
+function pencere(m,baslik,ic,o={}){m.innerHTML=`<div class="mbox pnc ${o.cls||''}"><div class="oth"><button class="pg${o.geri?'':' sp'}" aria-label="Geri">‹</button><h3>${baslik}</h3><button class="px" aria-label="Kapat">✕</button></div><div class="pic">${ic}</div></div>`;
+const kapa=()=>{m.classList.remove('open');m.innerHTML=''};m.classList.add('open');m.querySelector('.px').onclick=()=>{sfx('tap');kapa()};m.onclick=e=>{if(e.target===m)kapa()};
+m.querySelector('.pg').onclick=e=>{e.stopPropagation();sfx('tap');kapa();if(o.geri)o.geri()};return m}
+const menuAc=()=>document.getElementById('mpanel').classList.add('open');
+const NASIL=`<li><b>Amaç:</b> Oyun sonunda en yüksek puanla tahta çık.</li>
 <li><b>Başlangıç:</b> Herkese 5 kart. Başlayan oyuncu ilk sırasında kart çekmez.</li>
 <li><b>Sıran:</b> 1 kart otomatik çekilir, sonra 1 kart oynarsın. Oynamak istemezsen PAS geçersin. El sınırı yoktur.</li>
-<li><b>Karakter</b> (altın rozetli) oynarsan yeteneği çalışır ve kart atılır. Karakterler <b>oyun sonunda elinde kalırsa</b> puan olur.</li>
+<li><b>Kart oynamak:</b> Karta dokun, bilgisi açılır. Oynamak için <b>OYNA</b>’ya, vazgeçmek için ✕’e bas.</li>
+<li><b>Kart seçerken:</b> Karta basılı tutarsan ne yaptığını görürsün.</li>
+<li><b>Istakayı diz:</b> Bir karta basılı tut, kart kalkınca sürükleyip istediğin yere bırak (okey gibi). Alt/üst kenara götürürsen diğer sıraya geçer.</li>
+<li><b>Kartın çoksa:</b> Elini parmağınla yukarı aşağı kaydır.</li>
+<li><b>Rakibe dokun:</b> Son oynadığı kartları görürsün.</li>
+<li><b>Düğmeler:</b> Sol üstten masa rengini ve skor tablosunu, sağ üstteki ⚙ ayarlardan sesi, son olayları, kartları ve kuralları açarsın.</li>`;
+const KURAL=`<li><b>Karakter</b> (altın rozetli) oynarsan yeteneği çalışır ve kart atılır. Karakterler <b>oyun sonunda elinde kalırsa</b> puan olur.</li>
 <li><b>Aksiyon</b> oynarsan etkisi çalışır ve kart atılır. Aksiyonlar puan getirmez.</li>
 <li><b>Koruma</b> 🛡 rakamı, kaç tur daha dokunulmaz kaldığını gösterir. Dokunulmazlıklar birikir: 3 turun varken 2 tur daha eklersen 5 olur. Rakiplerde de aynı kalkan görünür.</li>
-<li><b>Asker / Kombo:</b> Oynadıktan sonra elinde başka Asker veya Kombo varsa zincirleyebilirsin: Asker ×2, iki Asker ×4, Kombo ×3… Sonunda oynadığın kartın etkisi toplam çarpanla çarpılır.</li><li><b>Çarpan nasıl işler?</b> Sayılı etkilerde sayı katlanır (Hırsız ×2 → 4 kart çal, Kalkan ×2 → 2 tur). Tek seferlik etkiler çarpan kadar tekrarlanır: İntikam ×2 → iki kez İntikam; İhanet, Büyücü, Olta, Yardım, El Değiştir ×2 → iki ayrı oyuncuya; Engel ×2 → seçtiğin oyuncu iki sıra engelli kalır; Yer Değiştir ×2 → iki takas; Ateşkes ×2 → sıra sana iki kez gelene kadar sürer. Kaos, Darbe ve Arınma katlanmaz.</li>
+<li><b>Asker / Kombo:</b> Oynadıktan sonra elinde başka Asker veya Kombo varsa zincirleyebilirsin: Asker ×2, iki Asker ×4, Kombo ×3… Sonunda oynadığın kartın etkisi toplam çarpanla çarpılır.</li>
+<li><b>Çarpan nasıl işler?</b> Sayılı etkilerde sayı katlanır (Hırsız ×2 → 4 kart çal, Kalkan ×2 → 2 tur). Tek seferlik etkiler çarpan kadar tekrarlanır: İntikam ×2 → iki kez İntikam; İhanet, Büyücü, Olta, Yardım, El Değiştir ×2 → iki ayrı oyuncuya; Engel ×2 → seçtiğin oyuncu iki sıra engelli kalır; Yer Değiştir ×2 → iki takas; Ateşkes ×2 → sıra sana iki kez gelene kadar sürer. Kaos, Darbe ve Arınma katlanmaz.</li>
 <li><b>Fedai:</b> Elinde Fedai varsa, sana gelen tek hedefli saldırıyı saldırana yansıtabilirsin.</li>
 <li><b>Oyun sonu:</b> Deste bitince son kartı çeken sırasını bitirir. Ardından herkes kart çekmeden bir hamle daha yapar.</li>
 <li><b>Puan:</b> Elinde kalan karakterlerin puan toplamı. Hazine elindeyse toplam iki katına çıkar. Eşitlikte taht paylaşılır.</li>
-<li><b>Maç:</b> Başlarken 1, 2, 3, 4, 5 veya 7 oyun seçebilirsin. Her oyunun puanı tabloya yazılır, en sonda toplamı en yüksek olan maçı kazanır.</li>
-<li><b>Istakayı diz:</b> Bir karta basılı tut, kart kalkınca sürükleyip istediğin yere bırak (okey gibi). Alt/üst kenara götürürsen diğer sıraya geçer.</li><li><b>İpucu:</b> Kart çoksa elini parmağınla yukarı aşağı kaydır. Karta dokununca bilgisi açılır; oynamak için <b>OYNA</b>’ya, vazgeçmek için ✕’e bas. Kart seçme ekranlarında karta basılı tutarsan ne yaptığını görürsün. Rakibe dokunursan son oynadıklarını görürsün. Sol üstteki düğmelerden masa rengini ve skor tablosunu, sağ üstteki ⚙ menüsünden sesi, son olayları ve kuralları açarsın.</li>
-</ul></div><div id="rtB" class="hidden">${rows}</div><button class="btn primary" id="rx">Kapat</button></div>`;
-r.classList.add('open');$('#rx').onclick=()=>r.classList.remove('open');
-r.querySelectorAll('.rtab button').forEach(b=>b.onclick=()=>{r.querySelectorAll('.rtab button').forEach(x=>x.classList.toggle('on',x===b));$('#rtA').classList.toggle('hidden',b.dataset.t!=='a');$('#rtB').classList.toggle('hidden',b.dataset.t!=='b')})}
+<li><b>Maç:</b> Başlarken 1, 2, 3, 4, 5 veya 7 oyun seçebilirsin. Her oyunun puanı tabloya yazılır, en sonda toplamı en yüksek olan maçı kazanır.</li>`;
+function openNasil(){pencere($('#rules'),'Nasıl oynanır?',`<ul class="rules">${NASIL}</ul>`,{geri:menuAc})}
+function openRules(){pencere($('#rules'),'Kurallar',`<ul class="rules">${KURAL}</ul>`,{geri:menuAc})}
+function openKartlar(){pencere($('#rules'),'Kartlar',NAMES.map(n=>{const m=M[n];return `<div class="crow">${cardHTML({id:n,name:n},{w:48})}<div class="t"><b>${n}</b> <i>${m.type==='char'?m.pts+' puan':CATN[m.cat].toLocaleLowerCase('tr')} · ${m.count} adet</i>${fxChips(n)}${m.text}</div></div>`}).join(''),{geri:menuAc})}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
 const FB='https://taht-savasi-default-rtdb.europe-west1.firebasedatabase.app';
 const nsleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -3170,7 +3175,7 @@ $('#fan').innerHTML='<div>'+[['Şövalye',-19,-116,62,100],['Fedai',19,116,62,10
 $('#myName').value=LS.get('ts_name')||'';
 /* kartlar yazı bitince hemen değil biraz sonra döner; yoksa OYNA'ya basarken düğme parmağın altından kayar */
 {const m=$('#myName'),u=$('#setup');let t;m.onfocus=()=>{clearTimeout(t);u.classList.add('yaz')};m.onblur=()=>{t=setTimeout(()=>u.classList.remove('yaz'),450)};m.onkeydown=e=>{if(e.key==='Enter')m.blur()}}
-$('#btnSnd').innerHTML=UI.snd;$('#btnRules').innerHTML=UI.help;$('#btnQuit').innerHTML=UI.x;
+$('#btnSnd').innerHTML=UI.snd;$('#btnNasil').innerHTML=UI.help;$('#btnKart').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2"/><path d="M9 3.500 L19 5 a2 2 0 0 1 1.700 2.300 L19 18 a1.500 1.500 0 0 1 -1.800 1.200 L16 19"/></svg>';$('#btnRules').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5 a2 2 0 0 1 2-2 h13 v15 H6 a2 2 0 0 0 -2 2 z M4 20 a1.500 1.500 0 0 0 2 1 h13 M8 8 h7 M8 12 h5"/></svg>';$('#btnQuit').innerHTML=UI.x;
 const go=()=>{CFG.diff=CFG.zor;MATCH={total:CFG.total,n:1,hist:[]};NET.on=false;CFG.fast=false;RNG=Math.random;try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}sfx('turn');if(!LS.get('ts_intro')){LS.set('ts_intro','1');showIntro(()=>startGame({}))}else startGame({})};
 $('#startBtn').onclick=go;$('#soloDv').onclick=()=>{const k=soloOku();if(!k){showPanel('pSolo');return}sfx('turn');soloDevam(k)};
 $('#soloBtn').onclick=()=>{sfx('tap');const n=$('#myName').value.trim();if(n)LS.set('ts_name',n);showPanel('pSolo')};
@@ -3222,7 +3227,7 @@ $('#inName').value=LS.get('ts_name')||'';DAVET=code;try{const ps=sortedP(room.p|
 catch(e){LS.set('ts_room','');if(!OWNER){if(MASA&&e.status!==403){masaFlow(MASA);return}if(LS.get('ts_kod')&&e.status!==403){masaFlow(kodTid(LS.get('ts_kod')));return}gate(e.message||'Bu davet artık geçerli değil.')}else showPanel('pMain')}}
 try{if(qs&&!OWNER)history.replaceState(null,'',location.pathname+(MASA?'?masa='+MASA:''))}catch(e){}
 if(!code&&!OWNER){const K=LS.get('ts_kod');if(MASA)masaFlow(MASA);else if(K)masaFlow(kodTid(K));else gateKod()}})();
-$('#setupRules').onclick=()=>showIntro(()=>{});$('#btnRules').onclick=openRules;$('#btnLog').onclick=openLog;$('#btnLog').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>';
+$('#setupRules').onclick=()=>showIntro(()=>{});$('#btnRules').onclick=openRules;$('#btnNasil').onclick=openNasil;$('#btnKart').onclick=openKartlar;$('#btnLog').onclick=openLog;$('#btnLog').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>';
 {const LV=[['Normal',1],['Kısık',.45],['Kapalı',0]];let li=+(LS.get('ts_snd')||0);if(!(li>=0&&li<3))li=0;
 const ap=()=>{const [lab,v]=LV[li];CFG.sound=v>0;CFG.vol=v||1;const b=$('#btnSnd');b.innerHTML=CFG.sound?UI.snd:UI.mute;b.classList.toggle('on',CFG.sound);b.dataset.lv=lab;if(MB&&MB.g)MB.g.gain.value=.42*(CFG.vol||1)};ap();
 $('#btnSnd').onclick=()=>{li=(li+1)%3;LS.set('ts_snd',String(li));ap();if(CFG.sound)sfx('sel')}}
@@ -3239,7 +3244,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-103140';
+const BUILD='20261226-104752';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
