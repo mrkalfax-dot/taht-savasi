@@ -1057,7 +1057,6 @@ html.L .hset .hpl{max-height:150px}
 #otM .vr .vh span{display:inline-flex;align-items:center;gap:4px}
 #otM .vchev{font-style:normal;font-weight:800;color:#c9a24a;opacity:.7;font-size:17px;margin-left:2px}
 #otM .vr:active{filter:brightness(1.15)}
-#otM .otback{position:absolute;left:12px;top:12px;width:auto;height:auto;padding:4px 8px;font:800 13px Inter,system-ui;color:#c9a24a;background:none;border:0}
 #otM .pstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 4px}
 #otM .pstat>div{background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px #3a2e20;border-radius:12px;padding:10px 4px;text-align:center}
 #otM .pstat b{display:block;font:800 22px Cinzel,serif;color:#f3dc8c;line-height:1}
@@ -1090,6 +1089,8 @@ html.L .hset .hpl{max-height:150px}
 #otM .vr .vt em{font-style:normal;color:#e0b74a;font-weight:700}
 #otM .vr .vb{font-size:11.5px;margin-top:4px}
 #otM .vchev{flex:0 0 auto;font-style:normal;font-weight:800;color:#c9a24a;opacity:.55;font-size:21px}
+#otM .oara{display:flex;gap:9px}#otM .oara .btn{flex:1;padding:12px;font-size:14px}#otM .sil{background:linear-gradient(180deg,#8f2c1c,#5e1a10);color:#ffe3d8}#otM .sil:disabled{opacity:.45}
+#otM .osat{display:flex;gap:8px;align-items:stretch}#otM .osat .vr{flex:1;min-width:0}#otM .ocop{flex:0 0 46px;border:0;border-radius:15px;display:grid;place-items:center;color:#ffb0a0;background:rgba(94,26,16,.45);box-shadow:inset 0 0 0 1px #7d3524}#otM .ocop svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.900;stroke-linecap:round;stroke-linejoin:round}#otM .ocop:active{background:#8f2c1c}#otM .ocop:disabled{opacity:.4}
 #otM .vempty{text-align:center;color:#a8977a;font-size:13.5px;padding:26px 10px 8px}
 #otM .btn.ghost{background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px #4a3a22;color:#e0cfa2}
 @keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -1348,7 +1349,8 @@ html.L .sdg.ciftsatir{gap:3px}.sdg.ciftsatir .sdb{font-size:14px;line-height:1}.
 #soloDv{white-space:nowrap;padding-left:6px;padding-right:6px;background:rgba(6,8,14,.5);border-color:#e2bd62;color:#f3dc8c}@media (max-width:700px) and (max-height:360px){html.L #pGate .iks .card{--cw:112px!important;margin-left:auto;margin-right:auto}#soloDv{font-size:14px;padding-top:9px;padding-bottom:9px}}
 /* sahip yönetim ekranı */
 #otM{padding:0;background:linear-gradient(180deg,var(--z2),transparent 110px),radial-gradient(ellipse 95% 55% at 50% 34%,var(--a1),var(--z1) 55%,var(--z3));backdrop-filter:none;-webkit-backdrop-filter:none}
-#otM .mbox{max-width:480px!important;width:100%;height:100%!important;max-height:none!important;padding:env(safe-area-inset-top) 0 0!important;gap:0;overflow:hidden;background:none;border:0;border-radius:0;box-shadow:none}html.L #otM .mbox{max-width:660px!important}
+#otM.open{animation:ovi .12s ease-out}#otM,.pnc{touch-action:pan-y}.pnc{animation-duration:.16s!important}
+#otM .mbox{animation:none;max-width:480px!important;width:100%;height:100%!important;max-height:none!important;padding:env(safe-area-inset-top) 0 0!important;gap:0;overflow:hidden;background:none;border:0;border-radius:0;box-shadow:none}html.L #otM .mbox{max-width:660px!important}
 #otM .oth,.pnc .oth{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:12px 12px 6px}#otM .oth h3,.pnc .oth h3{margin:0;text-align:center;font:700 25px/1.4 var(--serif);color:#f0d58c;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #otM .oth button,.pnc .oth button{position:relative;width:42px;height:42px;border:0;border-radius:50%;padding:0;color:#f0d58c;font:700 20px/1 Inter,system-ui;background:rgba(8,8,13,.62);box-shadow:0 0 0 1.5px #c9a24a}#otM .oth #otBk,.pnc .oth .pg{font-size:28px;padding-bottom:4px}#otM .oth button:active,.pnc .oth button:active{background:rgba(226,189,98,.25)}#otM .oth .sp,.pnc .oth .sp{visibility:hidden}
 #otM .otb{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 16px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;gap:9px}#otM .otb>*{flex-shrink:0}
@@ -2667,6 +2669,17 @@ function showIntro(done){const z=$('#intro');let k=0;
 const paint=()=>{const s=INTRO[k];z.innerHTML=`<div class="mbox"><div class="slide"><div class="il">${s.il()}</div><h4>${s.t}</h4><p>${s.p}</p></div><div class="dots">${INTRO.map((_,i)=>`<i class="${i===k?'on':''}"></i>`).join('')}</div><button class="btn primary" id="introGo">${k<INTRO.length-1?'İLERİ':'ANLADIM'}</button><button class="btn ghost" id="introSkip">Geç</button></div>`;
 z.classList.add('open');$('#introGo').onclick=()=>{sfx('tap');if(k<INTRO.length-1){k++;paint()}else{z.classList.remove('open');done()}};$('#introSkip').onclick=()=>{z.classList.remove('open');done()}};paint()}
 /* üstünde geri ve kapat düğmesi duran pencere: içi uzasa da düğmeler hep görünür */
+/* soldan sağa kaydırma = geri. Geri tuşu olmayan ana sayfada pencereyi kapatır */
+(()=>{let k=null;const acik=()=>{const o=document.getElementById('otM');if(o&&o.classList.contains('open'))return{e:o.querySelector('.mbox'),f:()=>{const b=o.querySelector('#otBk');(b.classList.contains('sp')?o.querySelector('#otX'):b).click()}};
+const v=[...document.querySelectorAll('.ov.open')].pop();if(v){const b=v.querySelector('.pnc');return b?{e:b,f:()=>{const g=b.querySelector('.pg');(g.classList.contains('sp')?b.querySelector('.px'):g).click()}}:null}
+if(document.querySelector('#intro.open,#rules.open'))return null;const g=$('#geri');if(!$('#setup').classList.contains('hidden')&&g.offsetParent&&getComputedStyle(g).visibility!=='hidden')return{e:null,f:()=>g.click()};return null};
+const birak=()=>{const e=k&&k.e;k=null;if(e){e.style.transition='transform .14s ease-out';e.style.transform='';setTimeout(()=>{e.style.transition=''},160)}};
+addEventListener('touchstart',e=>{if(k)birak();if(e.touches.length!==1||e.target.closest('input[type=range]'))return;const t=e.touches[0],a=acik();if(!a||(a.e&&!a.e.contains(e.target)))return;k=Object.assign(a,{x:t.clientX,y:t.clientY,t:Date.now(),d:0,on:false})},{passive:true});
+addEventListener('touchmove',e=>{if(!k)return;const t=e.touches[0],x=t.clientX-k.x,y=Math.abs(t.clientY-k.y);if(!k.on){if(y>10&&y>x||x<-10){k=null;return}if(x<12||x<y*1.500)return;k.on=true}k.d=x;if(e.cancelable)e.preventDefault();if(k.e)k.e.style.transform=`translateX(${Math.max(0,x)}px)`},{passive:false});
+addEventListener('touchend',()=>{if(!k)return;if(!k.on){k=null;return}const d=k.d,hiz=d/Math.max(1,Date.now()-k.t);
+const kes=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',kes,{capture:true,once:true});const birik=()=>removeEventListener('click',kes,{capture:true});
+if(d>90||(d>40&&hiz>.35)){const {e,f}=k;k=null;birik();const son=()=>{if(e){e.style.transition='';e.style.transform=''}f();addEventListener('click',kes,{capture:true,once:true});setTimeout(birik,250)};if(e){e.style.transition='transform .11s ease-in';e.style.transform=`translateX(${e.offsetWidth}px)`;setTimeout(son,110)}else son()}else{birak();setTimeout(birik,250)}});
+addEventListener('touchcancel',()=>birak())})();
 function pencere(m,baslik,ic,o={}){m.innerHTML=`<div class="mbox pnc ${o.cls||''}"><div class="oth"><button class="pg${o.geri?'':' sp'}" aria-label="Geri">‹</button><h3>${baslik}</h3><button class="px" aria-label="Kapat">✕</button></div><div class="pic">${ic}</div></div>`;
 const kapa=()=>{m.classList.remove('open');m.innerHTML=''};m.classList.add('open');m.querySelector('.px').onclick=()=>{sfx('tap');kapa()};m.onclick=e=>{if(e.target===m)kapa()};
 m.querySelector('.pg').onclick=e=>{e.stopPropagation();sfx('tap');kapa();if(o.geri)o.geri()};return m}
@@ -2726,19 +2739,24 @@ if(blocked)o.bl=now;else if(v.bl)o.bl=v.bl;await vPut(o)}catch(e){}}
 const VROOM='/vk/tahtgiris';const VPATHS=[VROOM+'/','/visits/'];
 async function vPut(o,patch){const dg=[];for(const P of VPATHS){try{const r=await fetch(FB+P+UID+'.json',{method:patch?'PATCH':'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(o)});dg.push((P===VROOM+'/'?'kayıt':'visits')+':'+r.status);if(r.ok){LS.set('ts_vdiag',dg.join(' '));return true}}catch(e){dg.push('ağ')}}LS.set('ts_vdiag',dg.join(' '));return false}
 window.__vn=n=>{setTimeout(()=>{vPut({n:String(n).slice(0,16)},true)},800)};
+/* Yönetim kayıtları bellekte durur: sayfa anında çizilir, yenisi arkadan gelir */
+const OTC={},OTYER={};
+async function otVeri(m,k,yukle,ciz){const n=m._n,c=OTC[k];if(c){ciz(c.d);if(Date.now()-c.t<6000)return}
+const y=OTC[k+'?']||(OTC[k+'?']=yukle().then(d=>{OTC[k]={t:Date.now(),d,j:JSON.stringify(d)}}).finally(()=>{delete OTC[k+'?']}));
+const j=c&&c.j;await y;if(m._n===n&&m.classList.contains('open')&&OTC[k]&&OTC[k].j!==j)ciz(OTC[k].d)}
 function otModal(html,opt){opt=opt||{};let m=document.getElementById('otM');if(!m){m=document.createElement('div');m.id='otM';m.className='ov';m.style.zIndex='96';document.getElementById('app').appendChild(m)}
+const yer=()=>['.otb','.vl'].map(q=>{const e=m.querySelector(q);return e?e.scrollTop:0});if(m._k)OTYER[m._k]=yer();const geri=m._geri&&opt.k?OTYER[opt.k]:null;m._geri=0;m._k=opt.k||'';m._n=(m._n|0)+1;
 const back=opt.back;
-let ti='';html=html.replace(/<h3[^>]*>([\s\S]*?)<\/h3>/,(a,t)=>{ti=t;return''}).replace(/<button class="otback"[\s\S]*?<\/button>/,'');
+let ti='';html=html.replace(/<h3[^>]*>([\s\S]*?)<\/h3>/,(a,t)=>{ti=t;return''});
 m.innerHTML=`<div class="mbox"><div class="oth"><button id="otBk" aria-label="Geri" class="${back?'':'sp'}">‹</button><h3>${ti}</h3><button id="otX" aria-label="Kapat">✕</button></div><div class="otb">${html}</div></div>`;
-m.classList.add('open');const cl=()=>m.classList.remove('open');m.onclick=e=>{if(e.target===m)cl()};m.querySelector('#otX').onclick=cl;m.querySelector('#otBk').onclick=()=>back&&back();return m}
+m.classList.add('open');const cl=()=>m.classList.remove('open');m.onclick=e=>{if(e.target===m)cl()};m.querySelector('#otX').onclick=cl;m.querySelector('#otBk').onclick=()=>{if(back){m._geri=1;back()}};if(geri)requestAnimationFrame(()=>['.otb','.vl'].forEach((q,i)=>{const e=m.querySelector(q);if(e&&geri[i])e.scrollTop=geri[i]}));return m}
 let OTROWS=[];
 function otPerson(v){
 const tf=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'–';
 const h=(v.h&&v.h.length?v.h.slice():(v.l?[v.l]:[])).slice().reverse();
 const days=new Set(h.map(t=>new Date(t).toDateString())).size||(v.l?1:0);
 const capped=(v.c|0)>h.length;
-const m=otModal(`<button class="otback" id="otBack">‹ Geri</button>
-<h3 style="margin-top:2px">${esc(v.n||'İsimsiz')}${v.u===UID?' (sen)':''}${v.o?' · kurucu':''}</h3>
+const m=otModal(`<h3 style="margin-top:2px">${esc(v.n||'İsimsiz')}${v.u===UID?' (sen)':''}${v.o?' · kurucu':''}</h3>
 <div class="pstat"><div><b>${v.c|0}</b><small>GİRİŞ</small></div><div><b>${days}</b><small>GÜN</small></div><div><b>${v.b|0}</b><small>GEÇERSİZ</small></div></div>
 <div class="plr"><span>Cihaz</span><b>${esc(v.d||'—')}</b></div>
 ${v.k?`<div class="plr"><span>Oda kodu</span><b>${esc(v.k)}</b></div>`:''}
@@ -2749,7 +2767,6 @@ ${v.b?`<div class="plr red"><span>Geçersiz link denemesi</span><b>${v.b|0} kez$
 <div class="plist">${h.length?h.map(t=>`<div><i>${tf(t)}</i></div>`).join(''):'<div class="sub">Kayıt yok</div>'}</div>
 ${v.gk?`<div class="plr"><span>Kendi oda kodu</span><b>${esc(v.gk)}</b></div>`:''}<div class="plr" id="pOda" style="display:none"></div>
 ${v.u===UID?'':'<button class="btn" id="pBan" style="margin-top:10px;width:100%;padding:12px" disabled>…</button>'}`,{back:()=>otVisits()});
-const bk=m.querySelector('#otBack');if(bk)bk.onclick=()=>otVisits();
 (async()=>{const pb=m.querySelector('#pBan');let on=false;try{on=!!(await fb('GET',BANP+'/'+v.u))}catch(e){}
 const draw=()=>{if(!pb)return;pb.disabled=false;pb.className='btn '+(on?'':'danger');pb.textContent=on?'Engeli kaldır':'Bu cihazı engelle';pb.style.background=on?'':'linear-gradient(180deg,#8f2c1c,#5e1a10)';pb.style.color=on?'':'#ffe3d8'};draw();
 if(pb)pb.onclick=async()=>{const q=on?`${v.n||'Bu cihaz'} için engel kaldırılsın mı?`:`${v.n||'Bu cihaz'} engellensin mi?\n\nBu cihaz oyunu açınca sadece "bağlantı kurulamadı" görür. Oyundaysa hemen düşer. Senden olduğunu anlamaz.`;if(!confirm(q))return;pb.disabled=true;try{await banSet(v,!on);on=!on;toast(on?'Cihaz engellendi':'Engel kaldırıldı')}catch(e){toast('Kaydedilemedi, tekrar dene')}draw()};
@@ -2791,25 +2808,25 @@ const m=otModal(`<h3>Yönetim</h3><div class="osum"><button id="osT"><b>–</b><
 <div class="ogt">Oyuncular ve odalar</div><div class="og">${otRow('otVis2','people','Kişiler','Kim, ne zaman, kaç kez girdi; engelleme')}${otRow('otOda','room','Odalar','Kim kurdu, kimler var, ne konuşuluyor')}</div>
 <div class="ogt">Davet</div><div class="og">${otRow('otKd','code','Oda kodum','',esc(LS.get('ts_kod')||'Yok'))}${otRow('otSh','share','Oyun linkini paylaş','')}</div>
 <div class="ogt">Oyun ve güvenlik</div><div class="og">${otRow('otSn','snd','Ses','',snd(),0)}${otRow('otPn','lock','Panel şifresi','',LS.get('ts_pin')?'Açık':'Kapalı')}${otRow('otOl','key','Sahip linkimi kopyala','Yeni telefonuna geçmek için. Kimseye gönderme.')}</div>
-<div class="oalt">Misafirler için hazır: <span id="otPool">bakılıyor…</span><br>Sürüm ${esc(BUILD)}</div>`);
+<div class="oalt">Misafirler için hazır: <span id="otPool">bakılıyor…</span><br>Sürüm ${esc(BUILD)}</div>`,{k:'ana'});
 const q=(s,f)=>{m.querySelector(s).onclick=()=>{sfx('tap');f()}};
 q('#otVis2',()=>otVisits('all'));q('#osT',()=>otVisits('today'));q('#osB',()=>otVisits('ban'));q('#otOda',otRooms);q('#osR',otRooms);q('#otKd',otKod);q('#otPn',otPin);
 q('#otSh',()=>$('#masaShare').click());q('#otSn',()=>{$('#btnSnd').click();m.querySelector('#otSnV').textContent=snd()});
 q('#otOl',async()=>{if(!confirm('Sahip linkin kopyalansın mı?\n\nBu linki açan herkes senin panelini görür. Sadece kendine sakla.'))return;try{await navigator.clipboard.writeText(location.origin+location.pathname+'?sahip='+encodeURIComponent(OWNER));toast('Kopyalandı. Sadece kendine sakla.')}catch(e){toast('Kopyalanamadı')}});
 const put=(s,v)=>{const e=m.querySelector(s+' b');if(e)e.textContent=v};
-visLoad().then(d=>{put('#osT',d.rows.filter(v=>isToday(v.l)&&!(d.BN[v.u]&&!v.c)).length);put('#osB',Object.keys(d.BN).length)}).catch(()=>{});
-fb('GET',ODAP).then(async r=>{const l=Object.entries(r||{}).filter(([c,v])=>v&&Date.now()-(v.t||0)<12*36e5);const s=await Promise.all(l.map(([c])=>fb('GET','/rooms/'+c+'/info/status').catch(()=>null)));put('#osR',s.filter(x=>x==='play'||x==='lobby').length)}).catch(()=>{});
+otVeri(m,'vis',visLoad,d=>{put('#osT',d.rows.filter(v=>isToday(v.l)&&!(d.BN[v.u]&&!v.c)).length);put('#osB',Object.keys(d.BN).length)}).catch(()=>{});
+otVeri(m,'oda',odaYukle,d=>put('#osR',d.filter(odaCanli).length)).catch(()=>{});
 fb('GET',POOL).then(x=>{const f=o=>Object.entries((x&&x[o])||{}).filter(([c,y])=>y&&!y.u&&(o!=='k'||isK4(c))).length;const e=m.querySelector('#otPool');if(e)e.textContent=`${f('r')} oda, ${f('k')} kod`}).catch(()=>{const e=m.querySelector('#otPool');if(e)e.textContent='Okunamadı'});poolFill()}
 let OTF='all',OTQ='';
-async function otVisits(f){if(!OWN_OK)return;if(f){OTF=f;OTQ=''}const m=otModal(`<h3>Kişiler</h3><input id="vQ" class="oin" placeholder="İsim veya cihaz ara" autocomplete="off" value="${esc(OTQ)}"><div class="ochs">${[['all','Hepsi'],['today','Bugün'],['ban','Engelli']].map(([k,t])=>`<button data-f="${k}">${t}</button>`).join('')}</div><div class="vl"><div class="sub">Yükleniyor…</div></div>`,{back:otSettings});
-const L=m.querySelector('.vl');let D=null;const tf=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
+async function otVisits(f){if(!OWN_OK)return;if(f){OTF=f;OTQ=''}const m=otModal(`<h3>Kişiler</h3><input id="vQ" class="oin" placeholder="İsim veya cihaz ara" autocomplete="off" value="${esc(OTQ)}"><div class="ochs">${[['all','Hepsi'],['today','Bugün'],['ban','Engelli']].map(([k,t])=>`<button data-f="${k}">${t}</button>`).join('')}</div><div class="vl"><div class="sub">Yükleniyor…</div></div>`,{back:otSettings,k:'vis'});
+const L=m.querySelector('.vl');let D=null;if(!m._cok||f)m._cok=40;const tf=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
 const draw=()=>{m.querySelectorAll('.ochs button').forEach(b=>b.classList.toggle('on',b.dataset.f===OTF));if(!D)return;const BN=D.BN,bnD=new Map(Object.values(BN).filter(x=>x&&x.d).map(x=>[x.d,x.n||'?']));const s=OTQ.trim().toLocaleLowerCase('tr');
 const rows=D.rows.filter(v=>(OTF==='ban'?BN[v.u]:OTF==='today'?isToday(v.l):true)&&(!s||(String(v.n||'')+' '+(v.d||'')).toLocaleLowerCase('tr').includes(s)));OTROWS=rows;
 const cn={all:D.rows.length,today:D.rows.filter(v=>isToday(v.l)).length,ban:D.rows.filter(v=>BN[v.u]).length};m.querySelectorAll('.ochs button').forEach(b=>b.textContent=({all:'Hepsi',today:'Bugün',ban:'Engelli'})[b.dataset.f]+' '+cn[b.dataset.f]);
-L.innerHTML=rows.length?rows.map((v,i)=>`<button class="vr" data-i="${i}"><span class="vav ${vPf(v.d)}">${esc(vIni(v.n))}</span><div class="vmain"><div class="vh"><b>${esc(v.n||'İsimsiz')}</b>${BN[v.u]?'<span class="rst off" style="background:#5e1a10;color:#ffcfc2">ENGELLİ</span>':''}<span class="vpill">${v.c|0}<small>giriş</small></span></div><div class="vd">${esc(v.d||'')}</div><div class="vt">Son ${tf(v.l)}${vAgo(v.l)?` · <em>${vAgo(v.l)}</em>`:''}</div>${v.b?`<div class="vb">Geçersiz linkle ${v.b|0} deneme</div>`:''}${!BN[v.u]&&bnD.has(v.d)?`<div class="vb">Engellediğin ${esc(bnD.get(v.d))} ile aynı cihaz modeli ve ekran</div>`:''}</div><i class="vchev">›</i></button>`).join(''):`<div class="vempty">${s?'Aramana uyan kimse yok.':OTF==='ban'?'Engellediğin cihaz yok.':OTF==='today'?'Bugün henüz giren olmadı.':'Senin dışında henüz giriş yapan olmadı.'}</div>`;
-L.querySelectorAll('.vr').forEach(el=>el.onclick=()=>{const v=OTROWS[+el.dataset.i];if(v)otPerson(v)})};
-m.querySelectorAll('.ochs button').forEach(b=>b.onclick=()=>{OTF=b.dataset.f;draw()});m.querySelector('#vQ').oninput=e=>{OTQ=e.target.value;draw()};draw();
-try{D=await visLoad();draw()}catch(e){L.innerHTML=`<div class="vempty">Kayıtlar okunamadı (${esc(e.message)}). İnternetini kontrol edip tekrar aç.</div>`}}
+L.innerHTML=rows.length?rows.slice(0,m._cok).map((v,i)=>`<button class="vr" data-i="${i}"><span class="vav ${vPf(v.d)}">${esc(vIni(v.n))}</span><div class="vmain"><div class="vh"><b>${esc(v.n||'İsimsiz')}</b>${BN[v.u]?'<span class="rst off" style="background:#5e1a10;color:#ffcfc2">ENGELLİ</span>':''}<span class="vpill">${v.c|0}<small>giriş</small></span></div><div class="vd">${esc(v.d||'')}</div><div class="vt">Son ${tf(v.l)}${vAgo(v.l)?` · <em>${vAgo(v.l)}</em>`:''}</div>${v.b?`<div class="vb">Geçersiz linkle ${v.b|0} deneme</div>`:''}${!BN[v.u]&&bnD.has(v.d)?`<div class="vb">Engellediğin ${esc(bnD.get(v.d))} ile aynı cihaz modeli ve ekran</div>`:''}</div><i class="vchev">›</i></button>`).join('')+(rows.length>m._cok?`<button class="btn ghost" id="vCok">Daha fazla göster (${rows.length-m._cok})</button>`:''):`<div class="vempty">${s?'Aramana uyan kimse yok.':OTF==='ban'?'Engellediğin cihaz yok.':OTF==='today'?'Bugün henüz giren olmadı.':'Senin dışında henüz giriş yapan olmadı.'}</div>`;
+L.querySelectorAll('.vr').forEach(el=>el.onclick=()=>{const v=OTROWS[+el.dataset.i];if(v)otPerson(v)});const ck=L.querySelector('#vCok');if(ck)ck.onclick=()=>{m._cok+=60;draw()}};
+m.querySelectorAll('.ochs button').forEach(b=>b.onclick=()=>{OTF=b.dataset.f;m._cok=40;draw()});m.querySelector('#vQ').oninput=e=>{OTQ=e.target.value;draw()};draw();
+try{await otVeri(m,'vis',visLoad,d=>{D=d;draw()})}catch(e){if(!D&&m.contains(L))L.innerHTML=`<div class="vempty">Kayıtlar okunamadı (${esc(e.message)}). İnternetini kontrol edip tekrar aç.</div>`}}
 function otLinkPanel(){const m=otModal(`<h3>Link</h3><button class="oit red" id="otLk"><div><b>Linki sıfırla</b><small>Şu ana kadar paylaştığın bütün linkler çalışmaz hale gelir, yeni linki paylaşırsın. Basınca onay istenir.</small></div></button>`);m.querySelector('#otLk').onclick=()=>{m.classList.remove('open');$('#lkReset').click()}}
 /* ===== Sahiplik, misafir oda havuzu, cihaz engeli, gizli oda izleme ===== */
 const POOL='/vk/tahtpool',BANP='/vk/tahtban',ODAP='/vk/tahtoda';
@@ -2847,18 +2864,41 @@ function banScreen(){BANNED=true;document.documentElement.classList.remove('ghos
 let _pfAt=0;async function guard(){if(OWNER){if(Date.now()-_pfAt>6e5){_pfAt=Date.now();poolFill()}return}const bn=await banGet();if(bn){if(!BANNED)banScreen();return}
 if(!(await lkOK())){if((typeof G!=='undefined'&&G)||NET.code)stopPlay();setTimeout(lkBlock,80)}}
 /* ----- Sahip: gizli oda izleme (yalnızca okur, odaya hiçbir şey yazmaz) ----- */
-const stLabel=(i,t)=>{if(!i)return['Kapandı','off'];const old=Date.now()-(t||0)>12*36e5;if(i.status==='play')return old?['Yarım kaldı','off']:['Oyunda','on'];if(i.status==='lobby')return old?['Boş kaldı','off']:['Lobide','wait'];if(i.done)return['Bitti','off'];if(i.status==='closed')return['Kapandı','off'];return[esc(i.status||'?'),'off']};
-async function otRooms(){if(!OWN_OK)return;const m=otModal('<h3>Odalar</h3><div class="vl"><div class="sub">Yükleniyor…</div></div>',{back:otSettings});let reg={};try{reg=(await fb('GET',ODAP))||{}}catch(e){}
-const L=m.querySelector('.vl');const list=Object.entries(reg).map(([c,v])=>Object.assign({c},v)).filter(x=>x&&Date.now()-(x.t||0)<72*36e5).sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,40);
-if(!list.length){L.innerHTML='<div class="vempty">Son 3 günde kurulan oda yok.</div>';return}
-const det=await Promise.all(list.map(async x=>{let info=null,p=null;try{[info,p]=await Promise.all([fb('GET','/rooms/'+x.c+'/info'),fb('GET','/rooms/'+x.c+'/p')])}catch(e){}return{x,info,p}}));
-L.innerHTML=det.map((d,i)=>{const [lb,cl]=stLabel(d.info,Math.max(d.x.t||0,(d.info&&d.info.t)||0));let names=[];try{names=d.info&&d.info.pl?JSON.parse(d.info.pl).map(q=>q.name):Object.values(d.p||{}).map(q=>q&&q.name)}catch(e){}names=names.filter(Boolean);
-return `<button class="vr" data-i="${i}"><span class="vav ${d.x.o?'':'and'}">${esc(vIni(d.x.n))}</span><div class="vmain"><div class="vh"><b>${esc(d.x.n||'?')}${d.x.o?' (sen)':''}</b><span class="rst ${cl}">${lb}</span></div><div class="vd">${names.length?esc(names.join(', ')):'Henüz kimse yok'}${d.info&&d.info.ai?` · +${d.info.ai|0} yapay zekâ`:''}</div><div class="vt">Kuruldu ${vAgo(d.x.t)}${d.x.k?` · kod <em>${esc(d.x.k)}</em>`:''}</div></div><i class="vchev">›</i></button>`}).join('');
-L.querySelectorAll('.vr').forEach(el=>el.onclick=()=>otRoom(det[+el.dataset.i].x))}
-async function otRoom(x){const m=otModal(`<button class="otback" id="otBack">‹ Geri</button><h3 style="margin-top:2px">${esc(x.n||'?')} · oda</h3><div class="vl"><div class="sub">Yükleniyor…</div></div>`,{back:otRooms});const bk=m.querySelector('#otBack');if(bk)bk.onclick=()=>otRooms();
-let room=null;try{room=await fb('GET','/rooms/'+x.c)}catch(e){}const L=m.querySelector('.vl');if(!room||!room.info){L.innerHTML='<div class="vempty">Oda kapanmış.</div>';return}
-const i=room.info,r=i.round||0,ms=Object.values(room.m||{}).filter(d=>d&&d.r===r);const last=Math.max(i.t||0,...ms.map(d=>d.at||d.t0||0).filter(Number.isFinite));
-let pl=[];try{pl=i.pl?JSON.parse(i.pl):Object.values(room.p||{})}catch(e){}const [lb]=stLabel(i,Math.max(x.t||0,last));
+/* Oda gerçekten açık mı: oyunda son 5 dakikada telefonlardan sinyal gelmişse, oyun başlamadıysa son 1 saatte hareket varsa */
+async function odaSon(x,info,p){let t=Math.max(x.t||0,info.t||0);if(info.status==='lobby')return Math.max(t,...Object.values(p||{}).map(q=>(q&&+q.ts)||0));
+let n=0;try{n=JSON.parse(info.pl||'[]').length}catch(e){}const a=await Promise.all(Array.from({length:Math.min(12,n+2)},(_,k)=>fb('GET','/rooms/'+x.c+'/m/'+(info.round||0)+'_'+k+'_ping/t')));return Math.max(t,...a.map(v=>+v||0))}
+const odaCanli=d=>!!d.canli,odaEt=d=>d.canli?['Açık','on']:['Kapalı','off'];
+const COP='<svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.500h5V7M6.500 7l1 13h9l1-13M10 11v5.500M14 11v5.500"/></svg>';
+/* bitmiş odanın bilgisi bir daha indirilmez */
+const ODAB={};
+async function odaYukle(){const reg=(await fb('GET',ODAP))||{};const list=Object.entries(reg).filter(([c,v])=>v&&typeof v==='object').map(([c,v])=>Object.assign({c},v)).sort((a,b)=>(b.t||0)-(a.t||0));
+return Promise.all(list.map(async x=>{if(ODAB[x.c])return ODAB[x.c];let info=null,p=null;const d={x};try{info=await fb('GET','/rooms/'+x.c+'/info');if(info&&(!info.pl||info.status==='lobby'))p=await fb('GET','/rooms/'+x.c+'/p');
+if(info&&(info.status==='play'||info.status==='lobby')){const gec=Date.now()-await odaSon(x,info,p);d.canli=gec<(info.status==='play'?5*6e4:36e5);
+/* 3 saattir kimse yoksa oda sunucuda da kapanır */
+if(gec>3*36e5){info.status='closed';await fb('PATCH','/rooms/'+x.c+'/info',{status:'closed'}).catch(()=>{})}}}catch(e){d.hata=1}
+d.info=info;d.p=p;if(!d.hata&&!d.canli&&(!info||info.status==='closed'))ODAB[x.c]=d;return d}))}
+/* oda kaydını sil. Açık oda önce kapatılır ki içindekiler düzgünce çıksın */
+async function odaSil(d){const c=d.x.c;if(d.hata||odaCanli(d)){await fb('PATCH','/rooms/'+c+'/info',{status:'closed'}).catch(()=>{});await nsleep(1500)}
+try{await fb('DELETE','/rooms/'+c)}catch(e){for(const k of ['m','p','info'])await fb('DELETE','/rooms/'+c+'/'+k).catch(()=>{})}
+await fb('DELETE',ODAP+'/'+c);delete ODAB[c];const o=OTC.oda;if(o){o.d=o.d.filter(y=>y.x.c!==c);o.j=JSON.stringify(o.d);o.t=0}}
+const odaSor=d=>confirm(d.hata||odaCanli(d)?`${d.x.n||'?'} adlı kişinin odası şu an açık olabilir.\n\nSilersen oda kapanır, içindekiler oyundan çıkar. Silinsin mi?`:`${d.x.n||'?'} adlı kişinin oda kaydı silinsin mi?\n\nGeri getirilemez.`);
+async function otRooms(){if(!OWN_OK)return;const m=otModal('<h3>Odalar</h3><div class="oara"><button class="btn sil" id="odBit" disabled>Kapalı odaları sil</button></div><div class="vl"><div class="sub">Yükleniyor…</div></div>',{back:otSettings,k:'oda'});
+const L=m.querySelector('.vl'),B=m.querySelector('#odBit');let det=[],mesgul=false;
+const ciz=d=>{if(!m.contains(L))return;det=d;const bit=det.filter(y=>!y.hata&&!odaCanli(y));if(!mesgul){B.disabled=!bit.length;B.textContent=bit.length?`Kapalı odaları sil (${bit.length})`:'Kapalı odaları sil'}
+if(!det.length){L.innerHTML='<div class="vempty">Oda kaydı yok.</div>';return}
+L.innerHTML=det.map((d,i)=>{const [lb,cl]=d.hata?['Okunamadı','off']:odaEt(d);let names=[];try{names=d.info&&d.info.pl?JSON.parse(d.info.pl).map(q=>q.name):Object.values(d.p||{}).map(q=>q&&q.name)}catch(e){}names=names.filter(Boolean);
+return `<div class="osat"><button class="vr" data-i="${i}"><span class="vav ${d.x.o?'':'and'}">${esc(vIni(d.x.n))}</span><div class="vmain"><div class="vh"><b>${esc(d.x.n||'?')}${d.x.o?' (sen)':''}</b><span class="rst ${cl}">${lb}</span></div><div class="vd">${names.length?esc(names.join(', ')):'Henüz kimse yok'}${d.info&&d.info.ai?` · +${d.info.ai|0} yapay zekâ`:''}</div><div class="vt">Kuruldu ${vAgo(d.x.t)}${d.x.k?` · kod <em>${esc(d.x.k)}</em>`:''}</div></div><i class="vchev">›</i></button><button class="ocop" data-i="${i}" aria-label="Oda kaydını sil">${COP}</button></div>`}).join('');
+L.querySelectorAll('.vr').forEach(el=>el.onclick=()=>otRoom(det[+el.dataset.i]));
+L.querySelectorAll('.ocop').forEach(el=>el.onclick=async()=>{const d=det[+el.dataset.i];if(mesgul||!d||!odaSor(d))return;el.disabled=true;try{await odaSil(d);toast('Oda kaydı silindi')}catch(e){toast('Silinemedi, tekrar dene')}if(OTC.oda)ciz(OTC.oda.d)})};
+B.onclick=async()=>{const l=det.filter(y=>!y.hata&&!odaCanli(y));if(mesgul||!l.length||!confirm(`Kapalı ${l.length} odanın kaydı silinsin mi?\n\nAçık odalara dokunulmaz. Geri getirilemez.`))return;mesgul=true;B.disabled=true;let ok=0,n=0;
+for(let i=0;i<l.length;i+=6){await Promise.all(l.slice(i,i+6).map(d=>odaSil(d).then(()=>ok++).catch(()=>{})));n=Math.min(l.length,i+6);B.textContent=`Siliniyor… ${n}/${l.length}`}
+mesgul=false;toast(ok===l.length?`${ok} oda kaydı silindi`:`${ok} silindi, ${l.length-ok} silinemedi`);if(OTC.oda)ciz(OTC.oda.d)};
+try{await otVeri(m,'oda',odaYukle,ciz)}catch(e){if(!det.length&&m.contains(L))L.innerHTML='<div class="vempty">Odalar okunamadı. İnternetini kontrol edip tekrar aç.</div>'}}
+async function otRoom(d){const x=d.x,m=otModal(`<h3>${esc(x.n||'?')} · oda</h3><div class="vl"><div class="sub">Yükleniyor…</div></div><button class="btn sil" id="odSil">Bu odanın kaydını sil</button>`,{back:otRooms}),n0=m._n;
+const sb=m.querySelector('#odSil');sb.onclick=async()=>{if(!odaSor(d))return;sb.disabled=true;sb.textContent='Siliniyor…';try{await odaSil(d);toast('Oda kaydı silindi');if(m._n===n0){m._geri=1;otRooms()}}catch(e){toast('Silinemedi, tekrar dene');sb.disabled=false;sb.textContent='Bu odanın kaydını sil'}};
+let room=null;try{room=await fb('GET','/rooms/'+x.c)}catch(e){}if(m._n!==n0)return;const L=m.querySelector('.vl');if(!room||!room.info){L.innerHTML='<div class="vempty">Oda kapalı, başka bilgi kalmamış.</div>';return}
+const i=room.info,r=i.round||0,ms=Object.values(room.m||{}).filter(d=>d&&d.r===r);
+let pl=[];try{pl=i.pl?JSON.parse(i.pl):Object.values(room.p||{})}catch(e){}const lb=d.canli?(i.status==='play'?'Açık · oyun sürüyor':'Açık · oyun başlamadı'):'Kapalı';
 const tf=t=>t?new Date(t).toLocaleString('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'–';
 let hist=[];try{hist=i.hist?JSON.parse(i.hist):[]}catch(e){}
 const chats=Object.entries(room.m||{}).filter(([k,d])=>d&&d.ch&&(d.t||d.e)).sort((a,b)=>a[0]<b[0]?-1:1).slice(-25).map(([k,d])=>`<div><i><b>${esc(d.n||'?')}:</b> ${esc(d.t||d.e||'')}</i></div>`).join('');
@@ -2868,7 +2908,7 @@ ${hist.length?`<div class="plh">SKOR</div><div class="plist">${hist.map((h,k)=>`
 <div class="plh">SOHBET (son 15 dk)</div><div class="plist">${chats||'<div class="sub">Mesaj yok</div>'}</div>
 <div class="sub" style="text-align:center;font-size:11px;opacity:.55;margin-top:8px">Sadece okunur. Odadakiler izlendiğini görmez.</div>`}
 /* ----- Sahip: engel ----- */
-async function banSet(v,on){if(on)await fb('PUT',BANP+'/'+v.u,{n:v.n||'',d:v.d||'',t:TS});else await fb('DELETE',BANP+'/'+v.u)}
+async function banSet(v,on){if(on)await fb('PUT',BANP+'/'+v.u,{n:v.n||'',d:v.d||'',t:TS});else await fb('DELETE',BANP+'/'+v.u);const o=OTC.vis;if(o){if(on)o.d.BN[v.u]={n:v.n||'',d:v.d||'',t:Date.now()};else delete o.d.BN[v.u];o.t=0}}
 async function fb(method,path,body){let last;for(let t=0;t<3;t++){const ac=typeof AbortController!=='undefined'?new AbortController():null;const to=ac?setTimeout(()=>{try{ac.abort()}catch(e){}},12000):0;try{const r=await fetch(FB+path+'.json',{method,signal:ac?ac.signal:undefined,headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw E('Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){last=e;if(e.status&&e.status<500)break;await nsleep(400*(t+1))}finally{clearTimeout(to)}}throw last&&last.status?last:E('Bağlantı sorunu, internetini kontrol et',503)}
 const MY={round:-1,l:[],chain:Promise.resolve()};
 function sortedP(p){return Object.keys(p||{}).map(k=>({tok:k,name:[...String(p[k].name||'?')].slice(0,14).join(''),ts:+p[k].ts||0})).sort((a,b)=>a.ts-b.ts||(a.tok<b.tok?-1:1))}
@@ -3330,7 +3370,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261226-192217';
+const BUILD='20261228-175529';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
