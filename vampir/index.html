@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-2p1gpz05A9iyKy3t8hmUXYvmXaE4QdlQ8UAel/Td4WE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rPEQd8qIWDT0pFcbBfa9pEX5cfwtZ+Rvg/SieExl1I4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -806,6 +806,8 @@ return `<div class="scr">${bg('dusk')}${warn}${reclaimB()}${topBar(esc(vName())+
 <div class="disp" style="font-size:28px;margin-top:6px">Aslında ne oldu?</div><div class="tl">${(e.hist||[]).map(x=>`<div class="${/GECE/.test(x)?'':'d'}"><div class="small">${esc(x.replace(/^(\d+)\. GECE · /,'$1. gece: ').replace(/^(\d+)\. GÜN · /,'$1. gün: '))}</div></div>`).join('')}</div>
 <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${talkInline()}${isHost()?`<div class="grid2"><button class="btn ghost sm" data-a="leave">${SOLO?'Bitir':'Odayı kapat'}</button><button class="btn sm" data-a="rematch">${SOLO?'Tekrar oyna':'Rövanş'}</button></div>`:`<div class="box" style="align-items:center"><span class="small pulse">Ev sahibi rövanşı başlatınca lobiye dönersin.</span></div><button class="chip" data-a="leave" style="border:0;color:var(--mute)">Köyden ayrıl</button>`}</div></div>`}
 
+/* internetsiz açılış: sayfanın bir kopyası telefonda durur */
+if('serviceWorker' in navigator&&(!LOCAL||location.search.includes('sw=1')))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.warn(e)));
 /* test kancası (yalnızca yerel) */
 if(LOCAL)window.__vk={get room(){return room},get MY(){return MY},get HS(){return HS},UID,PK,S,ROLES,autoRoles,rolesFor,DEFCFG};
 /* ---------- sesli mesaj (Taht Savaşı'ndaki gibi bas-konuş) ---------- */
