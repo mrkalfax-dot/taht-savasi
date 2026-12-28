@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-vT1R4TsBeo3/JST0eexSO8/tdinY3V87dH3LdnoNqGU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1LRuqcetKEkzSg3m4ICYujJ0Zxdc+YkucrlUPNxPyZg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -191,7 +191,7 @@ if(r.p&&typeof r.p==='object')for(const k in r.p){const q=r.p[k];if(!q||typeof q
 const s=r.s;if(s&&typeof s==='object'){s.n=int(s.n);s.dl=int(s.dl);s.rev=int(s.rev);s.gid=int(s.gid);if(s.votes!=null)s.votes=int(s.votes);if(!Array.isArray(s.alive))s.alive=s.alive&&typeof s.alive==='object'?Object.values(s.alive):[];s.alive=s.alive.filter(x=>typeof x==='string');if(s.cands!=null&&!Array.isArray(s.cands))s.cands=null;if(!s.dead||typeof s.dead!=='object')s.dead={};
 const a=s.ann;if(a&&typeof a==='object'){a.fl=Math.abs(int(a.fl));if(a.as!=null)a.as=int(a.as);if(a.bi!=null)a.bi=int(a.bi);if(a.deaths!=null&&!Array.isArray(a.deaths))a.deaths=[]}}
 return r}
-function onRoom(){room=normalizeRoom(room);const nk=(room&&room.s&&room.s.nm);if(nk&&typeof nk==='object')for(const k in nk)nk[k]=cleanName(nk[k]);lastMsg=Date.now();schedule();checkReclaim()}
+function onRoom(){room=normalizeRoom(room);const nk=(room&&room.s&&room.s.nm);if(nk&&typeof nk==='object')for(const k in nk)nk[k]=cleanName(nk[k]);lastMsg=Date.now();schedule();checkReclaim();dropGhost()}
 function connect(){disconnect();if(typeof EventSource==='undefined'){startPoll();return}
 es=new EventSource(FB+RP+'.json');
 es.addEventListener('put',ev=>{evN++;try{const d=JSON.parse(ev.data);room=setPath(room,d.path,d.data);onRoom()}catch(e){}});
@@ -266,7 +266,10 @@ function act(fn){return async(...a)=>{if(ui.busy){if(Date.now()-ui.busyT>900)toa
 /* odadan çıkınca önceki odanın hiçbir bilgisi kalmasın */
 function exitRoom(forget=true){disconnect();clearInterval(hbT);clearTimeout(cfgT);CODE=null;RP=null;room=null;cfgL=null;HS=null;MY=null;myPrivRaw=null;lastTick=0;pendS=null;lastMsg=0;lastHostSeen=null;wasIn=null;for(const o of [decA,lastPriv,VCACHE,GONE])for(const k in o)delete o[k];HQ.skip=null;HQ.kick=[];Object.assign(ui,{sel:null,sent:null,setup:false,menu:false,xfer:false,rules:false,peek:false,draft:'',witchSave:false,witchPoison:null});VO.reset();if(forget){LS.del('vk_room');ui.back=''}view='home';keepAwake();render()}
 async function enterRoom(code){const rr=await quickGet('/vk/'+code,9000);if(!rr||!rr.info)throw E('Bu köy kapanmış');ui.back='';lastMsg=Date.now();CODE=code;RP='/vk/'+code;LS.set('vk_room',code);room=rr;connect();await syncClock();schedule();heartbeat()}
-let hbT=null;function heartbeat(){clearInterval(hbT);const beat=()=>{if(CODE&&meIn())fb('PATCH',RP+'/p/'+UID,{on:{'.sv':'timestamp'}}).catch(()=>{})};beat();hbT=setInterval(beat,10000)}
+let hbT=null,hbP=Promise.resolve();function heartbeat(){clearInterval(hbT);const beat=()=>{if(CODE&&meIn())hbP=fb('PATCH',RP+'/p/'+UID,{on:{'.sv':'timestamp'}}).catch(()=>{})};beat();hbT=setInterval(beat,10000)}
+/* silmeden önce yoldaki bağlantı sinyali beklenir; yoksa silinen kayıt geri yazılır */
+async function dropMe(path){clearInterval(hbT);await hbP;try{await fb('DELETE',path)}catch(e){heartbeat();throw e}}
+let ghostT=0;function dropGhost(){const q=room&&room.p&&room.p[UID];if(q&&!q.name&&Date.now()-ghostT>5000){ghostT=Date.now();fb('DELETE',RP+'/p/'+UID).catch(()=>{})}}
 let bootStep='Başlatılıyor';
 function step(t){bootStep=t;const h=document.getElementById('bootHint');if(h)h.textContent=t}
 async function quickGet(path,ms){const ac=new AbortController();const to=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(FB+path+'.json',{signal:ac.signal,cache:'no-store'});if(!r.ok)throw E('Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){if(e.name==='AbortError')throw E('Sunucu yanıt vermedi, internetini kontrol et',504);throw e.tr?e:E('Bağlantı sorunu, internetini kontrol et',503)}finally{clearTimeout(to)}}
@@ -298,8 +301,8 @@ try{if(navigator.share){await navigator.share({title:'Vampir Köylü',text:txt,u
 async function copyCode(){try{await navigator.clipboard.writeText(CODE);toast('Oda kodu kopyalandı: '+CODE)}catch(e){toast('Oda kodu: '+CODE)}}
 const renameVillage=act(async()=>{const cur=vName();const v=prompt('Köyün yeni adı (en fazla 22 harf):',cur);if(v==null)return;const n=v.trim().replace(/\s+/g,' ').slice(0,22);if(!n)throw E('Köy adı boş olamaz');await fb('PATCH',RP+'/info',{name:n});if(room&&room.info)room.info.name=n;toast('Köyün adı: '+n)});
 const leaveRoom=act(async()=>{const s=S();const live=INFO().status==='play'&&s&&s.ph!=='end';if(!confirm(live&&amAlive()?'Oyundan ayrılırsan köyü terk etmiş sayılırsın. Ayrılmak istiyor musun?':'Köyden ayrılmak istiyor musun?'))return;
-if(isHost()&&players().length>1){const nx=bkTok();if(nx&&confirm('Ev sahibi sensin. Yöneticiliği '+nm(nx)+' devralsın mı? (Hayır dersen oda herkes için kapanır.)')){await doXfer(nx,{bk:null});await fb('DELETE',RP+'/p/'+UID);exitRoom();return}if(!confirm('Oda herkes için kapanacak. Emin misin?'))return}
-if(isHost())await fb('DELETE',RP);else await fb('DELETE',RP+'/p/'+UID);exitRoom()});
+if(isHost()&&players().length>1){const nx=bkTok();if(nx&&confirm('Ev sahibi sensin. Yöneticiliği '+nm(nx)+' devralsın mı? (Hayır dersen oda herkes için kapanır.)')){await doXfer(nx,{bk:null});await dropMe(RP+'/p/'+UID);exitRoom();return}if(!confirm('Oda herkes için kapanacak. Emin misin?'))return}
+await dropMe(isHost()?RP:RP+'/p/'+UID);exitRoom()});
 
 /* ---------- ev sahibi: kurulum & başlatma ---------- */
 /* ayarlar önce burada değişir, kısa bir beklemeyle tek seferde kaydedilir; art arda dokunuşlar birbirini ezmez */
