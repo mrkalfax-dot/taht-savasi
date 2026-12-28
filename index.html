@@ -1444,6 +1444,9 @@ html.L .sdg.ciftsatir{gap:3px}.sdg.ciftsatir .sdb{font-size:14px;line-height:1}.
 <script>
 /* ===== Döndürülmüş yatay mod: telefon dikken oyun yan çizilir ===== */
 const ROT={on:false,pw:0,ph:0};
+/* son parmak basma anı. Sürüklemeden sonra gelen artık tıklama yutulur ama arada yeni bir dokunuş başladıysa ona dokunulmaz */
+const DOK={t:0};addEventListener('pointerdown',()=>{DOK.t=performance.now()},{capture:true,passive:true});
+function yutClick(){const t=performance.now(),k=e=>{if(!e.isTrusted)return;removeEventListener('click',k,{capture:true});if(DOK.t<=t){e.stopPropagation();e.preventDefault()}};addEventListener('click',k,{capture:true});setTimeout(()=>removeEventListener('click',k,{capture:true}),350)}
 (()=>{const gb=Element.prototype.getBoundingClientRect;const cv=r=>ROT.on?new DOMRect(r.top,ROT.pw-r.right,r.height,r.width):r;
 Element.prototype.getBoundingClientRect=function(){return cv(gb.call(this))};
 if(window.Range&&Range.prototype.getBoundingClientRect){const rg=Range.prototype.getBoundingClientRect;Range.prototype.getBoundingClientRect=function(){return cv(rg.call(this))}}
@@ -1467,9 +1470,9 @@ const h=s0.hist;let v=0;if(h.length>1){const a=h[0],b=h[h.length-1],dt=b[0]-a[0]
 v=Math.max(-4,Math.min(4,v));let lt=performance.now();const e=s0.e,ax=s0.ax;
 if(e.id==='hand'&&ax==='y'){const rh=(LV.CW||80)*1.42+6;const max=e.scrollHeight-e.clientHeight;const st0=e.scrollTop;let tr=Math.round(st0/rh);const proj=st0+v*140;if(Math.abs(v)>.25)tr=v>0?Math.ceil(st0/rh+.05):Math.floor(st0/rh-.05);else tr=Math.round(proj/rh);const tgt=Math.max(0,Math.min(max,tr*rh));const d=tgt-st0,T=Math.min(380,Math.max(180,Math.abs(d)*2.2)),t0=performance.now();
 const an=t=>{const k=Math.min(1,(t-t0)/T),ez=1-Math.pow(1-k,3);e.scrollTop=st0+d*ez;if(k<1)glide=requestAnimationFrame(an);else e.classList.remove('nosnap')};glide=requestAnimationFrame(an);
-const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350);return}
+yutClick();return}
 const st=t=>{const dt=Math.min(32,t-lt);lt=t;v*=Math.pow(.9965,dt);if(Math.abs(v)<.02)return;const d=v*dt;if(ax==='x')e.scrollLeft+=d;else e.scrollTop+=d;glide=requestAnimationFrame(st)};if(Math.abs(v)>.05)glide=requestAnimationFrame(st);
-const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350)};
+yutClick()};
 addEventListener('pointerup',up,{capture:true,passive:true});addEventListener('pointercancel',up,{capture:true,passive:true})})();
 function rotWant(){const de=document.documentElement;return de.classList.contains('ingame')&&innerHeight>innerWidth&&matchMedia('(pointer:coarse)').matches}
 /* bilgisayarda da telefondaki yatay masa düzeni */
@@ -1675,6 +1678,17 @@ if(net&&long){PERDE.on('Oyuna dönülüyor…',8000);NET.sync().catch(()=>{}).th
 (()=>{const alt=t=>{if(!document.documentElement.classList.contains('ingame'))return false;const b=safeIns0().b||0;return b>10&&(ROT.on?t.clientX:t.clientY)>innerHeight-Math.min(24,b)};
 addEventListener('touchstart',e=>{if(e.touches.length===1&&alt(e.touches[0])){if(e.cancelable)e.preventDefault();e.stopImmediatePropagation()}},{capture:true,passive:false});
 addEventListener('pointerdown',e=>{if(alt(e))e.stopImmediatePropagation()},true)})();
+/* iPhone bazen dokunuşu alır ama tıklamayı göndermez (düğme o sırada yeniden çizildiyse, hızlı ikinci dokunuşta…). Parmak düğmenin üstünde kalktıysa ve tıklama gelmediyse biz basarız */
+(()=>{let gercek=0,biz=0;
+addEventListener('click',e=>{if(!e.isTrusted)return;const n=performance.now();if(biz&&n-biz<450&&DOK.t<biz){e.stopImmediatePropagation();e.preventDefault();return}gercek=n},true);
+const dugme=e=>{const b=e&&e.closest&&e.closest('button,#zone .card');return b&&!b.disabled&&(b.tagName==='BUTTON'||b.onclick)?b:null};
+const kayar=e=>{for(;e&&e!==document.body;e=e.parentElement){const c=getComputedStyle(e);if(/(auto|scroll)/.test(c.overflowX+c.overflowY)&&(e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1))return true}return false};
+addEventListener('touchstart',e=>{if(e.touches.length!==1)return;const b=dugme(e.target);if(!b)return;const t=e.touches[0],x=t.clientX,y=t.clientY,t0=performance.now(),pay=kayar(b)?6:26,id=b.id,im=b.className+'|'+b.textContent,hd=e.target;
+/* dinleyici dokunulan parçanın kendisinde: parça sayfadan silinse bile parmağın kalktığını o duyar */
+const bit=()=>{hd.removeEventListener('touchend',son);hd.removeEventListener('touchcancel',bit)};
+const son=e2=>{bit();const u=e2.changedTouches[0];if(!u||Math.hypot(u.clientX-x,u.clientY-y)>pay||performance.now()-t0>1500)return;const ux=u.clientX,uy=u.clientY;
+setTimeout(()=>{if(gercek>t0||DOK.t>t0+30)return;let h=b;if(!b.isConnected){h=dugme(document.elementFromPoint(ux,uy));if(!h||!(id?h.id===id:h.className+'|'+h.textContent===im))return}else if(b.disabled||!b.offsetParent&&getComputedStyle(b).position!=='fixed')return;biz=performance.now();h.click()},80)};
+hd.addEventListener('touchend',son);hd.addEventListener('touchcancel',bit)},{capture:true,passive:true})})();
 const LS={get(k){try{const r=localStorage.getItem(k);return k==='ts_name'&&r!=null?cleanName(r):r}catch(e){return null}},set(k,v){if(k==='ts_name')v=cleanName(v);let old=null;try{old=localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}if(k==='ts_name'&&v&&v!==old){try{window.__vn&&window.__vn(v)}catch(e){}}}};
 let AC=null;
 let MB=null;
@@ -1884,13 +1898,13 @@ const FXK={d:'kart çek',p:'tur',u:'kaldır',c:'sıra',C:'kaldır',D:'kart'};
 const fxMul=(n,k)=>{const f=CARDFX[n]||'';if(!(k>1))return f;if(CHAIN[n])return `o:1|m:×${CHAIN[n]*k}:toplam etki`;if(n==='Prenses')return `o:${2*k}|m:×${2*k}`;if(n==='Büyü')return `o:${2*k}`;return NODOUBLE.has(n)?f:`m:×${k}:etkiyle|`+f};
 const fxChips=(n,sh,k)=>`<div class="fxs">${fxMul(n,k).split('|').filter(Boolean).map(z=>{const [k,v,l]=z.split(':'),i=FXI[k];return `<span class="fxc ${i[0]}"><svg viewBox="0 0 24 25">${i[2]}</svg>${v?`<em>${v}</em>`:''}<span>${l||(sh&&FXK[k])||i[1]}</span></span>`}).join('')}</div>`;
 const hiNum=t=>esc(t).replace(/(×?\d+)/g,'<em>$1</em>');
-function updateInfo(){const el=$('#info');if(!el||!G)return;if(G.pick){el.style.display='none';el.innerHTML='';return}const m=me();const c=G.sel!=null&&m.hand.find(x=>x.id===G.sel);
-if(!c){el.style.display='none';el.innerHTML='';return}
+function updateInfo(){const el=$('#info');if(!el||!G)return;const kapat=()=>{el.style.display='none';el.innerHTML='';el._k=null};if(G.pick)return kapat();const m=me();const c=G.sel!=null&&m.hand.find(x=>x.id===G.sel);
+if(!c)return kapat();
 const hr=$('#handWrap').getBoundingClientRect(),ar=$('#app').getBoundingClientRect();
 el.style.bottom=(ar.bottom-hr.top+8)+'px';el.style.display='flex';
 const mt=M[c.name];const ch=G.chain;const ok=ch?ch.ids.has(c.id):G.humanTurn&&canPlay(m,c);const why=ch?(ok?'':'Bu kart seçilemez.'):G.humanTurn?whyNot(m,c):'';
 el.style.setProperty('--ac',COL[mt.cat]);
-el.innerHTML=`<div class="ic"><svg viewBox="0 0 64 64">${ICON[c.name]}</svg></div><div class="tx"><b>${c.name}${mt.type==='char'?`<span class="ipp">${mt.pts} puan</span>`:''}</b>${fxChips(c.name,1,ch&&ok?ch.mult:1)}<p>${hiNum(mt.text)}</p>${why&&!ok&&!['Hazine','Fedai'].includes(c.name)?`<div class="w">${why}</div>`:''}</div><div class="acts">${ok?'<button class="btn primary" id="playBtn">OYNA</button>':''}<button class="btn" id="cancelBtn" aria-label="Kapat">✕</button></div>`;
+const ht=`<div class="ic"><svg viewBox="0 0 64 64">${ICON[c.name]}</svg></div><div class="tx"><b>${c.name}${mt.type==='char'?`<span class="ipp">${mt.pts} puan</span>`:''}</b>${fxChips(c.name,1,ch&&ok?ch.mult:1)}<p>${hiNum(mt.text)}</p>${why&&!ok&&!['Hazine','Fedai'].includes(c.name)?`<div class="w">${why}</div>`:''}</div><div class="acts">${ok?'<button class="btn primary" id="playBtn">OYNA</button>':''}<button class="btn" id="cancelBtn" aria-label="Kapat">✕</button></div>`;if(el._c!==c||el._k!==ht){el._c=c;el._k=ht;el.innerHTML=ht}
 const cb=$('#cancelBtn');if(cb)cb.onclick=e=>{e.stopPropagation();G.sel=null;renderHand();updateInfo()};
 const pb=$('#playBtn');if(pb)pb.onclick=e=>{e.stopPropagation();commitPlay(c)};if(isL())fitInfo(el)}
 /* metin sığdırma: kutudan taşan yazıyı taşmayana kadar küçültür */
@@ -1956,7 +1970,7 @@ if(!d.raf)d.raf=requestAnimationFrame(()=>{if(!d)return;d.raf=0;hsSet(d.H,d.ty)}
 const up=e=>{if(!d||e.pointerId!==d.id)return;const s0=d;d=null;cancelAnimationFrame(s0.raf);if(!s0.drag)return;s0.H.classList.remove('drag');hsSet(s0.H,s0.ty);
 const h=s0.hist;let v=0;if(h.length>1){const a=h[0],b=h[h.length-1],dt=b[0]-a[0];if(dt>0&&performance.now()-b[0]<80)v=-(b[1]-a[1])/dt}
 const rh=hsRowH(),r0=Math.round(s0.base/rh),dd=(s0.ty-s0.base)/rh;let r=Math.round(s0.ty/rh);if(r===r0&&(Math.abs(dd)>.25||Math.abs(v)>.12)){const dir=Math.abs(v)>.12?Math.sign(v):Math.sign(dd);r=r0+dir}if(Math.abs(v)>.9)r+=Math.sign(v);hsGoRow(s0.H,r);
-const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350)};
+yutClick()};
 document.addEventListener('pointerup',up,{capture:true,passive:true});document.addEventListener('pointercancel',up,{capture:true,passive:true});
 document.addEventListener('wheel',e=>{if(!isL())return;const H=e.target.closest&&e.target.closest('#hand');if(!H||!H.querySelector('.hstrip'))return;e.preventDefault();if(H._wl&&performance.now()-H._wl<260)return;H._wl=performance.now();hsGoRow(H,(H._row|0)+(e.deltaY>0?1:-1))},{passive:false})})();
 /* ===== Istakada sürükle-bırak sıralama (okey gibi). Sadece görünüm; oyun durumuna dokunmaz ===== */
@@ -1973,14 +1987,14 @@ document.getElementById('app').appendChild(fl);h.fl=fl;h.ox=e.clientX-r.left;h.o
 el.classList.add('rghost');try{navigator.vibrate&&navigator.vibrate(18)}catch(_){}sfx('sel');document.querySelectorAll('#hand .card.press,#hand .card.peek').forEach(c=>c.classList.remove('press','peek'));H.classList.add('reorder')};
 const edge=(y)=>{const H=$('#hand'),hr=H.getBoundingClientRect();const now=performance.now();if(h.et&&now-h.et<520)return;if(y<hr.top+10&&(H._row|0)>0){h.et=now;hsGoRow(H,(H._row|0)-1,260)}else if(y>hr.bottom-6&&(H._row|0)<hsRows(H)-1){h.et=now;hsGoRow(H,(H._row|0)+1,260)}};
 document.addEventListener('pointerdown',e=>{if(!isL()||!G||G.over)return;const el=e.target.closest&&e.target.closest('#hand .card');if(!el||!el.closest('.hstrip'))return;if(G.pick&&G.pick.mine)return;
-clearTimeout(tm);const x0=e.clientX,y0=e.clientY,pid=e.pointerId;let moved=false;
+if(h)end();clearTimeout(tm);const x0=e.clientX,y0=e.clientY,pid=e.pointerId;let moved=false;
 const mv=ev=>{if(ev.pointerId!==pid)return;if(Math.abs(ev.clientX-x0)>7||Math.abs(ev.clientY-y0)>7){moved=true;clearTimeout(tm);document.removeEventListener('pointermove',mv,true)}};
 document.addEventListener('pointermove',mv,true);tm=setTimeout(()=>{document.removeEventListener('pointermove',mv,true);if(!moved)start(e)},HOLD)},{capture:true,passive:true});
 document.addEventListener('pointermove',e=>{if(!h||e.pointerId!==h.pid)return;const a=h.a;h.px=e.clientX-a.left-h.ox-h.l0;h.py=e.clientY-a.top-h.oy-h.t0;if(!h.fr)h.fr=requestAnimationFrame(()=>{if(!h)return;h.fr=0;h.fl.style.transform=`translate3d(${h.px}px,${h.py}px,0) scale(1.12) rotate(-3deg)`});
 edge(e.clientY);const t=target(e.clientX,e.clientY);if(t!==h.idx){const ord=h.ro.filter(x=>x!==h.id);ord.splice(t,0,h.id);h.ro=ord;G.handOrder=expd(ord);h.idx=t;if(!h.raf)h.raf=requestAnimationFrame(()=>{if(!h)return;h.raf=0;flip(()=>moveTo(h.idx))});sfx('tap')}},{capture:true,passive:true});
 const end=e=>{clearTimeout(tm);if(!h||(e&&e.pointerId!==h.pid))return;const s0=h;h=null;const H=$('#hand');H.classList.remove('reorder');
 cancelAnimationFrame(s0.fr);cancelAnimationFrame(s0.raf);window.__roId=null;const g=cards().find(x=>+x.dataset.id===s0.id);if(g){const r=g.getBoundingClientRect();s0.fl.style.transition='transform .16s ease-out';s0.fl.style.transform=`translate3d(${r.left-s0.a.left-s0.l0}px,${r.top-s0.a.top-s0.t0}px,0)`;setTimeout(()=>{s0.fl.remove();g.classList.remove('rghost')},170)}else s0.fl.remove();
-const kill=e2=>{e2.stopPropagation();e2.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350);
+yutClick();
 setTimeout(()=>{window.__ro=false},0)};
 document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#hand'))e.preventDefault()},true)})();
@@ -2044,6 +2058,8 @@ const r=avatarOf(p);return{x:r.x,y:r.y,w:26}}
 
 function mkGhost(c,face,w,x,y){const g=document.createElement('div');g.className='gh';const h=w*1.42;g.style.cssText=`width:${w}px;height:${h}px;left:${x-w/2}px;top:${y-h/2}px`;g.innerHTML=face&&c?cardHTML(c,{w}):backHTML(w);$('#fx').appendChild(g);return g}
 const SOFT='cubic-bezier(.42,0,.28,1)';
+/* telefon animasyonu yarıda keserse ya da hiç bitirmezse oyun onu bekleyip donmasın */
+const animBit=(a,ms)=>Promise.race([a.finished.catch(()=>{}),new Promise(r=>setTimeout(r,ms+500))]);
 async function fly(c,face,from,to,o={}){
 if(!FXON())return;const g0=G;const dur=Math.round((o.dur||560)*CFG.speed*(behind()?.35:1));
 let gh;if(o.flip&&c){gh=document.createElement('div');gh.className='gh gflip';const w=from.w,h=w*1.42;gh.style.cssText=`width:${w}px;height:${h}px;left:${from.x-w/2}px;top:${from.y-h/2}px`;gh.innerHTML=`<div class="gin"><div class="gfa">${cardHTML(c,{w})}</div><div class="gba">${backHTML(w)}</div></div>`;$('#fx').appendChild(gh)}else gh=mkGhost(c,face,from.w,from.x,from.y);
@@ -2056,7 +2072,7 @@ const kf=[
 {transform:`translate(${dx}px,${dy}px) scale(${k}) rotate(${rot}deg)`,opacity:o.fade?0:1,offset:1}];
 const a=gh.animate(kf,{duration:dur,delay:(o.delay||0)*CFG.speed,fill:'both',easing:SOFT});
 let fa=null;if(o.flip){const gi=gh.querySelector('.gin');fa=gi.animate([{transform:'rotateY(180deg)'},{transform:'rotateY(180deg)',offset:.25},{transform:'rotateY(0deg)'}],{duration:dur,delay:(o.delay||0)*CFG.speed,fill:'both',easing:SOFT})}
-await a.finished;gh.remove();if(G!==g0)throw new Error('abort')}
+await animBit(a,dur+(o.delay||0)*CFG.speed);gh.remove();if(G!==g0)throw new Error('abort')}
 
 async function draw(p,n){
 if(p.noDraw)return 0;
@@ -2634,6 +2650,12 @@ async function soloKarar(p,localFn){const g0=G,o=G.solo;if(!o||CFG.autoHuman)ret
 if(o.rep){const x=o.rep[o.log.length];if(x&&x.h===soloIz(p)){o.log.push(x);return x.d}
 if(x){soloSil();CFG.fast=false;showSetup();toast('Yarım kalan oyun açılamadı, yeni oyun başlatabilirsin');throw new Error('abort')}soloCanli()}
 const h=soloIz(p),d=await localFn();if(G!==g0)throw new Error('abort');o.log.push({h,d});soloYaz(o);return d}
+/* Bekçi: tek başına oyunda kimseden hamle beklenmediği hâlde 12 sn hiçbir şey olmuyorsa oyun kaldığı yerden kendini yeniden kurar */
+let _bk={k:'',t:0,g:null,n:0};
+setInterval(()=>{try{const o=G&&G.solo,n=Date.now();if(!o||G.over||o.rep||CFG.autoHuman||document.hidden){_bk.t=n;_bk.k='';return}
+const bekler=(G.waitRes&&G.humanTurn)||G.chainRes||G.targeting||(G.pick&&document.querySelector('#zone.on'))||document.querySelector('#modal.open,#duel.on');
+const k=[G.tn,G.log.length,G.deck.length,G.disc.length,G.players.map(p=>p.hand.length+'.'+p.prot).join()].join('|');if(bekler||k!==_bk.k){_bk.k=k;_bk.t=n;return}
+if(n-_bk.t<12000)return;_bk.t=n;if(_bk.g!==o.seed){_bk.g=o.seed;_bk.n=0}if(++_bk.n>3)return;const s=soloOku();if(!s||s.seed!==o.seed)return;STATS.errors.push('bekçi: '+k);closeModal();toast('Oyun kaldığı yerden devam ediyor');soloDevam(s)}catch(e){}},2000);
 function soloDevam(k){NET.on=false;CFG.opps=k.opps;CFG.diff=CFG.zor=k.diff;CFG.total=k.m.total;MATCH={total:k.m.total,n:k.m.n,hist:k.m.hist};CFG.fast=!!k.b;if(CFG.fast)PERDE.on('Oyuna dönülüyor…',8000);SOLO_DV=k;startGame({})}
 function newGame(spec){
 const so=spec?null:{seed:SOLO_DV?SOLO_DV.seed:Math.floor(Math.random()*2147483646)+1,ad:SOLO_DV?SOLO_DV.ad:LS.get('ts_name'),opps:CFG.opps,diff:CFG.diff,log:[],m:{total:MATCH.total,n:MATCH.n,hist:MATCH.hist},rep:SOLO_DV&&SOLO_DV.b?SOLO_DV.log:null};SOLO_DV=null;
@@ -2682,8 +2704,7 @@ const birak=()=>{const e=k&&k.e;k=null;if(e){e.style.transition='transform .14s 
 addEventListener('touchstart',e=>{if(k)birak();if(e.touches.length!==1||e.target.closest('input[type=range]'))return;const t=e.touches[0],a=acik();if(!a||(a.e&&!a.e.contains(e.target)))return;k=Object.assign(a,{x:t.clientX,y:t.clientY,t:Date.now(),d:0,on:false})},{passive:true});
 addEventListener('touchmove',e=>{if(!k)return;const t=e.touches[0],x=t.clientX-k.x,y=Math.abs(t.clientY-k.y);if(!k.on){if(y>10&&y>x||x<-10){k=null;return}if(x<12||x<y*1.500)return;k.on=true}k.d=x;if(e.cancelable)e.preventDefault();if(k.e)k.e.style.transform=`translateX(${Math.max(0,x)}px)`},{passive:false});
 addEventListener('touchend',()=>{if(!k)return;if(!k.on){k=null;return}const d=k.d,hiz=d/Math.max(1,Date.now()-k.t);
-const kes=e=>{e.stopPropagation();e.preventDefault()};addEventListener('click',kes,{capture:true,once:true});const birik=()=>removeEventListener('click',kes,{capture:true});
-if(d>90||(d>40&&hiz>.35)){const {e,f}=k;k=null;birik();const son=()=>{if(e){e.style.transition='';e.style.transform=''}f();addEventListener('click',kes,{capture:true,once:true});setTimeout(birik,250)};if(e){e.style.transition='transform .11s ease-in';e.style.transform=`translateX(${e.offsetWidth}px)`;setTimeout(son,110)}else son()}else{birak();setTimeout(birik,250)}});
+if(d>90||(d>40&&hiz>.35)){const {e,f}=k;k=null;yutClick();const son=()=>{if(e){e.style.transition='';e.style.transform=''}f()};if(e){e.style.transition='transform .11s ease-in';e.style.transform=`translateX(${e.offsetWidth}px)`;setTimeout(son,110)}else son()}else{birak();yutClick()}});
 addEventListener('touchcancel',()=>birak())})();
 function pencere(m,baslik,ic,o={}){m.innerHTML=`<div class="mbox pnc ${o.cls||''}"><div class="oth"><button class="pg${o.geri?'':' sp'}" aria-label="Geri">‹</button><h3>${baslik}</h3><button class="px" aria-label="Kapat">✕</button></div><div class="pic">${ic}</div></div>`;
 const kapa=()=>{m.classList.remove('open');m.innerHTML=''};m.classList.add('open');m.querySelector('.px').onclick=()=>{sfx('tap');kapa()};m.onclick=e=>{if(e.target===m)kapa()};
@@ -3383,7 +3404,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261228-180616';
+const BUILD='20261228-204104';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
