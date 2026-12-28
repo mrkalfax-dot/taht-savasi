@@ -2,13 +2,13 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rP4W2Vopnnc6D4GfrxA+JXS+yjWKON0yJx3RaXhaKoI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-QxqnwG8MANfYA7e3It3gAlRmm4tHbtsLmpo4Fzn9sG8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vampir Köylü">
-<meta name="theme-color" content="#0E0C0B">
+<meta name="theme-color" content="#1F3B3D">
 <title>Vampir Köylü</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=3">
 <link rel="icon" href="icon-192.png?v=3">
@@ -16,109 +16,116 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-:root{--ink:#0E0C0B;--bone:#EDE6DA;--red:#C8102E;--red2:#FF4D5E;--mute:#A89F92;--line:#2A2522;--night:#07070C;--blue:#2F6FB5;--amber:#E8A33D}
+:root{--ink:#1B2C2B;--bone:#EFE8D2;--day:#D5DDD2;--deep:#142425;--red:#A9544E;--red2:#F1C4B8;--mute:#C9D6CC;--line:#5F7F76;--night:#0E1B1D;--dusk:#1B3132;--blue:#4F7F86;--amber:#E6BD74;--ser:Alegreya,Georgia,serif;--san:'Alegreya Sans','Trebuchet MS',system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--ink);color:var(--bone);font-family:'IBM Plex Sans',system-ui,sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--dusk);color:var(--bone);font-family:var(--san);font-size:17px;font-variant-numeric:lining-nums;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 input,textarea{-webkit-user-select:text;user-select:text}
-button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;border-radius:0}
-button:disabled{opacity:.35;cursor:default}
-#app{min-height:100%;display:flex;flex-direction:column}
-.scr{flex:1;display:flex;flex-direction:column;gap:16px;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);max-width:520px;width:100%;margin:0 auto;position:relative}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#app{min-height:100%;display:flex;flex-direction:column;overflow-x:hidden;overflow-x:clip}
+.scr{flex:1;display:flex;flex-direction:column;gap:14px;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 24px);max-width:520px;width:100%;margin:0 auto;position:relative;isolation:isolate}
 .scr.light{color:var(--ink)}
-html.light,body.light{background:var(--bone)}html.night,body.night{background:var(--night)}html.red,body.red{background:var(--red)}
-.mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase}
-.mute{color:var(--mute)}.light .mute,.sheet .mute{color:#5E564C}
-.disp{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1.08;margin:0;padding-top:.06em;letter-spacing:.3px}
+html.light,body.light{background:var(--day)}html.night,body.night{background:var(--night)}html.red,body.red{background:var(--deep)}html.end,body.end{background:var(--dusk)}
+.bg{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.mono{font-size:16px;line-height:1.3}
+.mute{color:var(--mute)}.light .mute,.sheet .mute{color:#3B524D}
+.disp{font-family:var(--ser);font-weight:800;line-height:1.02;margin:0;letter-spacing:-.3px;overflow-wrap:break-word}
 .row{display:flex;align-items:center;gap:10px}.sp{justify-content:space-between}
-.btn{height:58px;border:0;background:var(--red);color:#fff;font-family:Anton,Impact,sans-serif;font-size:22px;letter-spacing:1px;text-transform:uppercase;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px}
-.btn.ghost{background:transparent;border:2px solid currentColor;color:inherit}
-.btn.ink{background:var(--ink);color:var(--bone)}
-.btn.sm{height:46px;font-size:17px}
-.chip{height:44px;padding:0 14px;background:transparent;border:1px solid currentColor;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase}
-.top{display:flex;justify-content:space-between;align-items:center;min-height:24px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.ini{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;font-family:Anton,Impact,sans-serif;font-size:17px;background:#2A2522;color:var(--bone)}
+.btn{min-height:58px;border:0;border-radius:14px;background:var(--bone);color:#16292A;font-family:var(--san);font-size:20px;font-weight:700;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 18px}
+.btn.kir{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}
+.btn.ink,.light .btn:not(.ghost):not(.kir){background:#1F3837;color:#F3F1E4}
+.btn:disabled{opacity:1;background:#294544;color:#A9BDB4}.light .btn:disabled:not(.ghost):not(.kir){background:#BCCBBE;color:#3B524D}
+.btn.sm{min-height:50px;font-size:19px}
+.chip{min-height:44px;padding:4px 14px;background:transparent;border:1px solid currentColor;border-radius:12px;font-size:17px;font-weight:700}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:24px;font-size:17px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ini{width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--ser);font-weight:800;font-size:18px;background:#2A4645;color:var(--bone)}
 .ini svg{width:20px;height:20px}
-.ptile{min-height:52px;border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:6px 10px;min-width:0;background:transparent;text-align:left}
-.pname{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.small{font-size:13px;line-height:1.45}
-.box{background:#1A1614;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.light .box{background:#E2D9CA}
-.field{height:54px;width:100%;background:transparent;border:0;border-bottom:2px solid currentColor;color:inherit;font-family:Anton,Impact,sans-serif;font-size:28px;padding:0;outline:none;border-radius:0}
+.pname{font-size:18px;font-weight:700;line-height:1.1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:center}
+.small{font-size:16px;line-height:1.4}
+.box{background:#223D3C;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.light .box{background:#E6EBE0}
+.field{height:54px;width:100%;background:#1E3636;border:1px solid var(--line);border-radius:14px;color:var(--bone);font-family:var(--san);font-size:20px;font-weight:500;padding:0 16px;outline:none}
+.field:focus{border-color:var(--amber)}
+input::placeholder{color:#A9BDB4;opacity:1}.light input::placeholder{color:#4C635C}
 .sigs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.sigs button{height:48px;border:1px solid #3A3430;background:transparent;display:flex;align-items:center;justify-content:center}
-.sigs button.on{background:var(--bone);color:var(--ink);border-color:var(--bone)}
+.sigs button{height:48px;border:1px solid var(--line);border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center}
+.sigs button.on{background:var(--bone);color:#16292A;border-color:var(--bone)}
 .sigs svg{width:22px;height:22px}
-.moon{position:absolute;border-radius:50%;pointer-events:none}
-.tgt{min-height:100px;border:1px solid #22202E;background:#0F0E16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;min-width:0}
-.tgt .ini{border-radius:50%;width:42px;height:42px;background:#1C1B26}
-.tgt.sel{border:2px solid var(--red2);background:#2A0A10}
-.tgt .tag{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--red2);min-height:11px;text-align:center}
-.tgt .pname{font-size:14px;max-width:100%}
-.vrow{min-height:60px;position:relative;background:transparent;border:1px solid var(--ink);color:var(--ink);display:flex;align-items:center;gap:10px;padding:6px 12px;text-align:left;overflow:hidden;width:100%}
-.vrow.sel{border:2px solid var(--red)}
-.vrow .bar{position:absolute;left:0;top:0;bottom:0;background:#DCD3C4;transition:width .3s}
-.vrow .bar.hot{background:#F2B8BF}
-.vrow>*:not(.bar){position:relative}
-.vrow .ini{background:var(--ink);color:var(--bone)}
-.cnt{font-family:Anton,Impact,sans-serif;font-size:28px}
-.timer{font-family:Anton,Impact,sans-serif}
+/* köy: her oyuncu bir ev */
+.koy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px}
+.koy.k2{grid-template-columns:repeat(2,minmax(0,1fr))}.koy.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 2px}
+.ev{position:relative;border:0;background:transparent;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;color:inherit;text-align:center}
+.ev:disabled{opacity:1}
+.ev .hs{display:block;width:min(100%,82px);height:auto}
+.k2 .ev .hs{width:92px}.k4 .ev .hs{width:62px}.k4 .pname{font-size:16px}
+.ev .not{font-size:15px;line-height:1.2;color:var(--mute);overflow-wrap:anywhere}.light .ev .not{color:#334B46}
+.ev.sel .not{color:var(--red2)}.light .ev.sel .not{color:#7E3A3A}
+.ev.off .pname{color:#A9BDB4}.light .ev.off .pname{color:#465A55}
+/* seçim düğmesi kalabalık köyde de hep görünür */
+.act{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 80px);z-index:5}.light .act .btn.ghost{background:var(--day)}
+.sabahev .hs{width:min(230px,30vh);height:auto;flex:0 1 auto;min-width:0}
+.ev .say{position:absolute;top:34px;left:calc(50% + 40px);font-family:var(--ser);font-weight:800;font-size:38px;line-height:1}.k2 .ev .say{left:calc(50% + 50px)}.k4 .ev .say{left:auto;right:0;top:0;font-size:26px}
+.ev .say.hot{color:#7E3A3A}
+.ev .kov{position:absolute;right:0;top:-6px;width:44px;height:44px;border:0;background:transparent;color:var(--bone);font-size:24px;line-height:1}
+.hero{position:relative;flex:1 1 auto;min-height:300px;margin:calc(-22px - env(safe-area-inset-top)) calc(50% - 50vw) 0;padding:calc(env(safe-area-inset-top) + 22px) calc(50vw - 50%) 0;overflow:hidden}
+.hero .hv{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1}
+.hero.kisa{min-height:220px}
+.hform{position:relative;display:flex;flex-direction:column;gap:12px}
+.backb{background:var(--amber);color:var(--ink);border-color:var(--amber)}
+.timer{font-family:var(--ser);font-weight:800;font-size:72px;line-height:.95}
 .hold,.mybtn,.rcard{-webkit-touch-callout:none}
-.hold{height:68px;border:0;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;gap:12px;font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:1px;width:100%;touch-action:none}
-.rcard{flex:1;min-height:420px;background:var(--ink);display:flex;flex-direction:column;padding:24px 22px;gap:14px;position:relative;overflow:hidden;color:var(--bone)}
-.rcard.hid{align-items:center;justify-content:center;text-align:center}
-.hostg{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:30;height:48px;padding:0 12px;border:1px solid currentColor;background:rgba(14,12,11,.9);color:var(--bone);display:flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase}
-body.ctl .scr{padding-bottom:calc(env(safe-area-inset-bottom) + 80px)}
-.mybtn{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:30;height:48px;padding:0 14px;border:1px solid currentColor;background:rgba(14,12,11,.9);color:var(--bone);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;touch-action:none}
-.talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:31;height:48px;padding:0 16px;border:0;background:var(--red);color:#fff;display:none;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;touch-action:none;-webkit-touch-callout:none;box-shadow:0 4px 18px rgba(0,0,0,.45)}
-.talk.on{display:flex}body:not(.ctl) .talk{display:none!important}.btalk{height:48px;border:0;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;touch-action:none;-webkit-touch-callout:none;width:100%}.btalk.rec{background:#fff;color:var(--red)}
-@media (max-height:720px){.timer{font-size:64px!important}.tgt{min-height:82px}.tgt .ini{width:34px;height:34px}.scr{gap:12px}}.talk.v{background:#4A0716}.talk.rec{background:#fff;color:var(--red)}.talk.arm{opacity:.7}
-.recTag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 72px);z-index:32;background:var(--ink);color:#fff;border:1px solid var(--red);padding:8px 14px;font-size:13px;display:none}
-
-.peek{position:fixed;inset:0;z-index:40;pointer-events:none;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.92);padding:24px}
-.peek>div{background:var(--ink);border:2px solid var(--red);padding:24px;max-width:340px;width:100%;color:var(--bone)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);z-index:50;background:var(--bone);color:var(--ink);padding:10px 16px;font-size:14px;font-weight:600;max-width:90%;display:none;box-shadow:0 4px 16px rgba(0,0,0,.4)}
-.banner{background:var(--amber);color:var(--ink);padding:8px 12px;font-size:13px;font-weight:600}
-.srow{min-height:44px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #C9BFB0}
-.srow .bar8{width:8px;height:26px;flex:none}
-.pm{width:40px;height:40px;border:1px solid var(--ink);background:transparent;font-size:20px;flex:none}
-.pm.f{background:var(--ink);color:var(--bone)}
-.seg{display:flex;border:1px solid var(--ink);flex-wrap:wrap}
-.seg button{min-height:40px;padding:0 9px;border:0;background:transparent;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.5px;text-transform:uppercase}
-.seg button.on{background:var(--ink);color:var(--bone)}
-.krow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}
-.meter{position:relative;height:10px;background:linear-gradient(90deg,var(--red),var(--ink) 50%,var(--blue))}
-.meter span{position:absolute;top:-5px;width:4px;height:20px;background:var(--ink);outline:2px solid var(--bone);margin-left:-2px}
-.chat{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;-webkit-overflow-scrolling:touch;font-size:14px}
-.chat b{font-weight:700}
-.tl{border-left:2px solid #3A3430;margin-left:6px;display:flex;flex-direction:column}
-.tl>div{position:relative;padding:0 0 12px 16px}
-.tl>div:before{content:'';position:absolute;left:-6px;top:4px;width:10px;height:10px;background:var(--red)}
-.tl>div.d:before{background:var(--bone)}
-.cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.cast>div{min-height:58px;padding:6px 8px;display:flex;flex-direction:column;justify-content:center;background:#1E1A18;min-width:0}
-.cast>div.v{background:var(--red);color:#fff}.cast>div.s{background:var(--amber);color:var(--ink)}.cast>div.dead{opacity:.5}
-.sheet{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
-.sheet>div{background:var(--bone);color:var(--ink);width:100%;max-width:520px;max-height:85vh;overflow:auto;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:12px}
-.dead-badge{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 7px;background:var(--ink);color:var(--bone)}
-.hform{position:relative;margin-top:auto;display:flex;flex-direction:column;gap:14px}.backb{background:var(--bone);color:var(--ink);border-color:var(--bone);font-weight:700}
-.netw{position:fixed;left:0;right:0;top:0;z-index:60;display:none;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;text-align:center}
-@media (max-height:720px){.hp{display:none}.hform{gap:10px}.sigs button{height:42px}.hform .btn{height:52px}.hform .field{height:46px;font-size:24px}.hform .mono{font-size:10px}}
-.sheet>div>*{flex:none}
-#app{overflow-x:hidden;overflow-x:clip}
-.mh{width:340px;height:340px;background:var(--red);right:-150px;top:70px}
-.ptile .pname,.tgt .pname,.cast .pname{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.15}
-.ptile .pname{font-size:14px}.tgt .pname{text-align:center}
+.hold{min-height:64px;border:0;border-radius:14px;background:var(--bone);color:#16292A;display:flex;align-items:center;justify-content:center;gap:12px;font-size:19px;font-weight:700;width:100%;touch-action:none}
+.rcard{flex:1;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;text-align:center;touch-action:none}
+.rcard .kapi,.peek .kapi{overflow:visible;height:0;flex:1 1 0;min-height:150px;max-height:460px;width:100%}
+body.ctl .scr{padding-bottom:calc(env(safe-area-inset-bottom) + 86px)}
+.hostg,.mybtn,.talk{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 12px);height:48px;border-radius:14px;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700}
+.hostg,.mybtn{z-index:30;padding:0 14px;border:1px solid var(--line);background:#1F3837;color:var(--bone)}
+.hostg{left:14px}.mybtn{right:14px;touch-action:none}
+.talk{left:50%;transform:translateX(-50%);z-index:31;padding:0 16px;border:0;background:var(--red);color:#fff;display:none;touch-action:none;-webkit-touch-callout:none}
+.talk.on{display:flex}body:not(.ctl) .talk{display:none!important}
+.btalk{height:52px;border:1px solid var(--line);border-radius:14px;background:#294544;color:var(--bone);display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:700;touch-action:none;-webkit-touch-callout:none;width:100%}
+.talk.v{background:#6B2F2F}.talk.rec,.btalk.rec{background:#fff;color:#8A3B36}.talk.arm{opacity:.7}
+.recTag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 74px);z-index:32;background:var(--deep);color:#fff;border:1px solid var(--red);border-radius:12px;padding:8px 14px;font-size:16px;display:none}
 /* alt düğmeler tek sırada durur, altlarından yazı geçmez */
-body.ctl::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 70px);background:var(--ink);z-index:29;pointer-events:none}
-body.ctl.light::after{background:var(--bone)}body.ctl.night::after{background:var(--night)}
+body.ctl::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 72px);background:var(--dusk);z-index:29;pointer-events:none}
+body.ctl.light::after{background:var(--day)}body.ctl.night::after{background:var(--night)}
 body.hastalk .mybtn .hx{display:none}
-@media (max-height:720px){.mh{width:230px;height:230px;right:-110px;top:60px}}
-@media (max-width:350px){.tgt .pname,.cast .pname{font-size:12px!important}.hold{font-size:11px}.ptile{padding:6px 7px;gap:7px}.ptile .ini{width:30px;height:30px}}
+.peek{position:fixed;inset:0;z-index:40;pointer-events:none;display:flex;justify-content:center;background:var(--deep);padding:calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 24px)}
+.peek>div{max-width:420px;width:100%;color:var(--bone);display:flex;flex-direction:column;gap:10px;justify-content:center}
+.peek .kapi{flex:0 1 330px;height:330px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 12px);z-index:50;background:var(--bone);color:#16292A;border-radius:12px;padding:10px 16px;font-size:17px;font-weight:700;width:max-content;max-width:90%;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.banner{background:var(--amber);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:16px;font-weight:700}
+.netw{position:fixed;left:0;right:0;top:0;z-index:60;display:none;border-radius:0;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;text-align:center}
+.srow{min-height:52px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #B4C5BB}
+.srow .bar8{width:10px;height:26px;border-radius:4px;flex:none}
+.pm{width:44px;height:44px;border:1.5px solid #1F3837;border-radius:12px;background:transparent;font-size:22px;line-height:1;flex:none;padding:0}
+.pm.f{background:#1F3837;color:#F3F1E4}
+.seg{display:flex;flex-wrap:wrap;gap:2px;background:#C3CFC3;border-radius:12px;padding:3px}
+.seg button{min-height:40px;padding:0 11px;border:0;border-radius:9px;background:transparent;font-size:16px;font-weight:500}
+.seg button.on{background:#1F3837;color:#F3F1E4;font-weight:700}
+.krow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}
+.meter{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,#A9544E,#C3CFC3 50%,#4F7F86)}
+.meter span{position:absolute;top:-6px;width:6px;height:22px;border-radius:3px;background:var(--ink);outline:2px solid var(--day);margin-left:-3px}
+.chat{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;-webkit-overflow-scrolling:touch;font-size:17px;line-height:1.35}
+.tl{border-left:2px solid var(--line);margin-left:6px;display:flex;flex-direction:column}
+.tl>div{position:relative;padding:0 0 14px 18px}
+.tl>div:before{content:'';position:absolute;left:-7px;top:5px;width:12px;height:12px;border-radius:50%;background:#C97468}
+.tl>div.d:before{background:var(--bone)}
+.sheet{position:fixed;inset:0;z-index:35;background:rgba(10,20,21,.72);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--day);color:var(--ink);border-radius:22px 22px 0 0;width:100%;max-width:520px;max-height:85vh;overflow:auto;padding:20px 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:12px}
+.sheet>div>*{flex:none}
+.dead-badge{display:inline-block;font-size:16px;font-weight:700;padding:4px 12px;border-radius:10px;background:#1F3837;color:var(--bone)}
 a{color:inherit}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}.pulse{animation:pulse 1.6s infinite}
-@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}.rise{animation:rise .5s ease both}
+@media (max-height:720px){.timer{font-size:52px}.ev .hs{width:min(100%,64px)}.k2 .ev .hs{width:72px}.ev .say{top:22px}.scr{gap:10px}.hform{gap:9px}.hform .btn,.hform .field{height:50px;min-height:50px}.sigs button{height:42px}.hp{display:none}.koy{gap:8px 4px}}
+@media (max-height:600px){.hm{display:none}}
+@media (max-height:480px){.act{position:static}.hero{isolation:isolate;min-height:150px;background:linear-gradient(#1F3B3D,#1B3132)}.hero .hv{left:auto;right:0;width:55%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}}
+@media (max-width:350px){.hostg,.mybtn,.talk{padding:0 10px}.hostg{left:10px}.mybtn{right:10px}.pname{font-size:16px}.seg button{padding:0 8px;font-size:15px}.hold{font-size:17px}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}.pulse{animation:pulse 1.6s infinite}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.rise{animation:rise .5s ease both}
+@media (prefers-reduced-motion:reduce){.pulse,.rise{animation:none}}
 </style>
 </head>
 <body>
@@ -128,7 +135,7 @@ a{color:inherit}
 'use strict';
 const $=s=>document.querySelector(s);
 /* yazı tipleri sayfanın açılışını bekletmesin */
-(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap';document.head.appendChild(l)})();
+(()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Alegreya:wght@800&family=Alegreya+Sans:wght@400;500;700&display=swap';document.head.appendChild(l)})();
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const Q=new URLSearchParams(location.search);
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -146,14 +153,14 @@ const OWNER=!!(LS.get('vk_owner')||LS.get('ts_owner'));
 
 /* ---------- roller ---------- */
 const ROLES={
-vampir:{ad:'Vampir',tk:'v',c:'#C8102E',w:-6,y:'Her gece diğer vampirlerle birlikte bir kurban seçersin. Gündüz köylüymüş gibi davran.',k:'Vampir sayısı diğerlerine eşitlenince.'},
-kahin:{ad:'Kahin',tk:'k',c:'#2F6FB5',w:7,y:'Her gece bir kişiye bakar, vampir olup olmadığını öğrenirsin. Sonuç sabah sadece sana görünür.',k:'Bütün vampirler ölünce.'},
-doktor:{ad:'Doktor',tk:'k',c:'#2F6FB5',w:5,y:'Her gece bir kişiyi korursun; o gece ölmez. Aynı kişiyi iki gece üst üste koruyamazsın.',k:'Bütün vampirler ölünce.'},
-avci:{ad:'Avcı',tk:'k',c:'#2F6FB5',w:3,y:'Nasıl ölürsen öl, son bir atışla istediğin bir kişiyi yanında götürürsün.',k:'Bütün vampirler ölünce.'},
-muhtar:{ad:'Muhtar',tk:'k',c:'#2F6FB5',w:2,y:'Gündüz istediğin an muhtar olduğunu açıklayabilirsin. Açıkladıktan sonra oyun iki sayılır, ama herkes seni bilir.',k:'Bütün vampirler ölünce.'},
-cadi:{ad:'Cadı',tk:'k',c:'#2F6FB5',w:4,y:'Bir hayat iksirin (vampirlerin kurbanını kurtarır) ve bir ölüm iksirin (birini zehirler) var. Her biri oyunda bir kez.',k:'Bütün vampirler ölünce.'},
-soytari:{ad:'Soytarı',tk:'s',c:'#E8A33D',w:-1,y:'Kimsenin tarafında değilsin. Köyü kendinden şüphelendir: gündüz asılırsan oyunu tek başına kazanırsın.',k:'Gündüz oylamayla asılınca.'},
-koylu:{ad:'Köylü',tk:'k',c:'#8F877C',w:1,y:'Özel gücün yok ama oyun senin. Konuş, dinle, çelişkileri yakala ve doğru kişiyi as.',k:'Bütün vampirler ölünce.'}};
+vampir:{ad:'Vampir',tk:'v',c:'#A9544E',w:-6,y:'Her gece diğer vampirlerle birlikte bir kurban seçersin. Gündüz köylüymüş gibi davran.',k:'Vampir sayısı diğerlerine eşitlenince.'},
+kahin:{ad:'Kahin',tk:'k',c:'#4F7F86',w:7,y:'Her gece bir kişiye bakar, vampir olup olmadığını öğrenirsin. Sonuç sabah sadece sana görünür.',k:'Bütün vampirler ölünce.'},
+doktor:{ad:'Doktor',tk:'k',c:'#4F7F86',w:5,y:'Her gece bir kişiyi korursun; o gece ölmez. Aynı kişiyi iki gece üst üste koruyamazsın.',k:'Bütün vampirler ölünce.'},
+avci:{ad:'Avcı',tk:'k',c:'#4F7F86',w:3,y:'Nasıl ölürsen öl, son bir atışla istediğin bir kişiyi yanında götürürsün.',k:'Bütün vampirler ölünce.'},
+muhtar:{ad:'Muhtar',tk:'k',c:'#4F7F86',w:2,y:'Gündüz istediğin an muhtar olduğunu açıklayabilirsin. Açıkladıktan sonra oyun iki sayılır, ama herkes seni bilir.',k:'Bütün vampirler ölünce.'},
+cadi:{ad:'Cadı',tk:'k',c:'#4F7F86',w:4,y:'Bir hayat iksirin (vampirlerin kurbanını kurtarır) ve bir ölüm iksirin (birini zehirler) var. Her biri oyunda bir kez.',k:'Bütün vampirler ölünce.'},
+soytari:{ad:'Soytarı',tk:'s',c:'#C99A4B',w:-1,y:'Kimsenin tarafında değilsin. Köyü kendinden şüphelendir: gündüz asılırsan oyunu tek başına kazanırsın.',k:'Gündüz oylamayla asılınca.'},
+koylu:{ad:'Köylü',tk:'k',c:'#7F968C',w:1,y:'Özel gücün yok ama oyun senin. Konuş, dinle, çelişkileri yakala ve doğru kişiyi as.',k:'Bütün vampirler ölünce.'}};
 const RORDER=['vampir','kahin','doktor','avci','muhtar','cadi','soytari','koylu'];
 const TEAM={v:'Vampir takımı',k:'Köy takımı',s:'Tarafsız'};
 function autoRoles(n){if(n<=3)return {vampir:1,kahin:n>=3?1:0,doktor:0,avci:0,muhtar:0,cadi:0,soytari:0,koylu:n>=3?1:Math.max(0,n-1)};const r={vampir:1,kahin:1,doktor:1,avci:0,muhtar:0,cadi:0,soytari:0,koylu:0};
@@ -230,7 +237,7 @@ const pmap=()=>{const m={};for(const p of players())m[p.tok]=p;return m};
 
 /* Türkçe ek: ek(ad,'i') belirtme, ek(ad,'e') yönelme */
 function ek(n,t){n=String(n||'?');const DG={0:'sıfır',1:'bir',2:'iki',3:'üç',4:'dört',5:'beş',6:'altı',7:'yedi',8:'sekiz',9:'dokuz'};let low=n.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]+$/,'');if(/[0-9]$/.test(low))low=low+DG[low.slice(-1)];const vs=low.match(/[aeıioöuü]/g);const lv=vs?vs[vs.length-1]:'e';const endV=/[aeıioöuü]$/.test(low);
-if(t==='e')return n+"'"+(endV?'y':'')+('aıou'.includes(lv)?'a':'e');const m={a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'}[lv]||'i';return n+"'"+(endV?'y':'')+m}
+if(t==='e')return n+"'"+(endV?'y':'')+('aıou'.includes(lv)?'a':'e');const m={a:'ı',ı:'ı',e:'i',i:'i',o:'u',u:'u',ö:'ü',ü:'ü'}[lv]||'i';if(t==='in')return n+"'"+(endV?'n':'')+m+'n';return n+"'"+(endV?'y':'')+m}
 const VNAMES=['Karanlıkdere','Kurtpınar','Sisliova','Kuzgunköy','Ayyıldız Köyü','Çakaltepe','Gölgeli','Yarasalı','Ölüdere','Karaağaç'];
 const vName=()=>{const n=(room&&room.info&&room.info.name)||'';return n?String(n).slice(0,22):'Köy '+(CODE||'')};
 const nm=t=>{const p=room&&room.p&&room.p[t];if(p&&p.name)return cleanName(p.name)||'?';const o=room&&room.s&&room.s.nm;return (o&&o[t]&&cleanName(o[t]))||'?'};
@@ -455,13 +462,13 @@ if(a.nodeType!==1){if(a.nodeValue!==b.nodeValue)a.nodeValue=b.nodeValue;continue
 for(const x of [...a.attributes])if(!b.hasAttribute(x.name))a.removeAttribute(x.name);for(const x of b.attributes)if(a.getAttribute(x.name)!==x.value)a.setAttribute(x.name,x.value);
 if(a.nodeName==='INPUT'){if(b.hasAttribute('value')&&document.activeElement!==a&&a.value!==b.getAttribute('value'))a.value=b.getAttribute('value')}
 morph(a,b)}while(from.childNodes.length>n)from.removeChild(from.lastChild)}
-function roleCardHTML(){if(!MY)return '<div class="mono mute">Rol yükleniyor…</div>';const R=ROLES[MY.role];
+function roleCardHTML(){if(!MY)return '<div>Rol yükleniyor…</div>';const R=ROLES[MY.role];
 let extra='';if(MY.role==='vampir'&&MY.allies&&MY.allies.length)extra=`<div class="row" style="margin-top:6px">${MY.allies.map(a=>ini(a)).join('')}<span class="small">Kan kardeşin: <b>${esc(nNames(MY.allies))}</b></span></div>`;else if(MY.role==='vampir')extra='<div class="small mute">Bu gece yalnızsın, tek vampir sensin.</div>';
-if(MY.role==='kahin'&&MY.seen&&MY.seen.length)extra=MY.seen.map(x=>`<div class="small">${x.n}. gece: <b>${esc(nm(x.t))}</b> → ${x.v?'<b style="color:var(--red2)">VAMPİR</b>':'vampir değil'}</div>`).join('');
+if(MY.role==='kahin'&&MY.seen&&MY.seen.length)extra=MY.seen.map(x=>`<div class="small">${x.n}. gece: <b>${esc(nm(x.t))}</b> → ${x.v?'<b style="color:var(--red2)">vampir</b>':'vampir değil'}</div>`).join('');
 if(MY.role==='cadi')extra=`<div class="small mute">Hayat iksiri: ${MY.heal?'var':'kullanıldı'} · Ölüm iksiri: ${MY.poison?'var':'kullanıldı'}</div>`;
-return `<div class="mono mute">Senin rolün</div><h2 class="disp" style="font-size:64px;color:${R.tk==='v'?'var(--red2)':R.tk==='s'?'var(--amber)':'var(--bone)'}">${R.ad}</h2>${svg(RICO[MY.role],52)}<p style="margin:0;font-size:15px;line-height:1.5">${R.y}</p><div style="border-top:1px solid #3A3430;padding-top:10px"><div class="mono mute">Kazanma</div><div class="small">${R.k}</div></div>${extra}`}
+return `${door(R.tk)}<h2 class="disp" style="font-size:60px;color:${R.tk==='v'?'var(--red2)':R.tk==='s'?'var(--amber)':'#BFE0DC'}">${R.ad}</h2><p style="margin:0;font-size:19px;line-height:1.4">${R.y}</p><p style="margin:0;font-size:17px;color:var(--mute)">Kazanman için: ${R.k.charAt(0).toLocaleLowerCase('tr')+R.k.slice(1)}</p>${extra}`}
 function showPeek(){let p=$('#peek');if(!ui.peek){if(p)p.remove();return}if(!p){p=document.createElement('div');p.id='peek';p.className='peek';document.body.appendChild(p)}p.innerHTML=`<div>${roleCardHTML()}</div>`}
-function topBar(l,r){return `<div class="top mono"><span>${l}</span><span>${r||''}</span></div>`}
+function topBar(l,r){return `<div class="top"><span>${l}</span><span>${r||''}</span></div>`}
 function hostBar(){return INGAME()?`<button class="hostg" data-a="menu" aria-label="${isHost()?'Ev sahibi menüsü':'Oyun menüsü'}">${svg(ICO.gear,18)}<span>${isHost()?'Yönet':'Menü'}</span></button>`:''}
 const FLAV=['Sabah ezanından önce kapısı açık bulundu.','Kuyunun başında, soğuk ve solgun bulundu.','Fırının arkasında, boynunda iki iz ile bulundu.','Kahvehanenin önünde, şafakta bulundu.','Değirmen yolunda bulundu. Köpekler bütün gece havladı.','Ahırın samanları arasında bulundu.'];
 const HANGF=['Meydanda ip gerildi.','Köy kararını verdi.','Güneş batarken hüküm infaz edildi.','Kimse sesini çıkarmadı.'];
@@ -470,7 +477,7 @@ function deadList(){const s=S();const d=s.dead||{};const ks=Object.keys(d);if(!k
 let wasIn=null;
 function render(){const app=$('#app');const ae=document.activeElement;const fid=ae&&ae.id;const sel=ae&&ae.selectionStart;
 let h='',bc='';
-if(view==='load'&&!CODE){h=`<div class="scr" style="align-items:center;justify-content:center"><div class="disp pulse" style="font-size:40px">Köy uyanıyor…</div><div class="small mute" id="bootHint" style="margin-top:12px">${esc(bootStep)}</div></div>`}
+if(view==='load'&&!CODE){h=`<div class="scr" style="align-items:center;justify-content:center">${bg('dusk')}<div class="disp pulse" style="font-size:40px">Köy uyanıyor…</div><div class="small mute" id="bootHint" style="margin-top:12px">${esc(bootStep)}</div></div>`}
 else if(!CODE){h=view==='gone'?goneV():homeV()}
 else if(!room||!room.info){h=goneV(true)}
 else{const me=meIn();const st=INFO().status;if(me)wasIn=CODE;else if(wasIn===CODE){wasIn=null;toast('Ev sahibi seni köyden çıkardı')}
@@ -509,35 +516,55 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='msg')
 let lastHostSeen=null;setInterval(()=>{const h=INFO().host;if(lastHostSeen&&h&&h!==lastHostSeen){const s=S();if(ui.sent&&s&&ui.sent.k===PK(s)&&(s.ph==='night'||s.ph==='hunter')){const x=ui.sent;ui.sent=null;setTimeout(()=>sendAct(x.t,x.x),1500)}const mv=s&&room.v&&room.v[UID];if(mv&&mv.k===PK(s)&&(s.ph==='vote'||s.ph==='verdict')){setTimeout(async()=>{try{const r=await voteRec(mv.t);if(r.k===mv.k)await fb('PUT',RP+'/v/'+UID,r)}catch(e){}},1500)}if(h===UID)toast('Artık bu köyün yöneticisisin')}lastHostSeen=h||lastHostSeen},700);
 let lastK='';setInterval(()=>{const s=S();const k=PK(s);if(k!==lastK){lastK=k;/* yeni aşamada yapılmış seçimlere dokunma */if(ui.selK!==k){ui.sel=null;ui.witchSave=false;ui.witchPoison=null}if(ui.sent&&ui.sent.k!==k)ui.sent=null;if(s&&s.ph!=='end')schedule();keepAwake()}},300);
 
+/* ---------- çizimler: köy, evler, kapı ---------- */
+const HC={lit:['#33514E','#274240','#1A2F2F','#E6BD74','#E6BD74','#0A1516','#A9BDB4'],ally:['#33514E','#274240','#1A2F2F','#C97468','#C97468','#0A1516','#A9BDB4'],sel:['#7A3F3C','#5E302F','#4A2526','#F1C4B8','#F1C4B8','#2B1415','#F1C4B8'],dead:['#172A2A','#122223','#0F1E1F','#0A1516','#0A1516','#0A1516','#5F7F76'],
+day:['#6E8A7F','#5C776D','#3F5A53','#E9DDB4','#E9DDB4','#2B433E','#DCE4DA'],away:['#294544','#203837','#152829','#0F1D1E','#0F1D1E','#0F1D1E','#7F9A92'],dday:['#5D736C','#4C615B','#3B4F4A','#22332F','#22332F','#14211F','#A9BDB4']};
+function house(t,k){const [w,sd,r,a,b,d,m]=HC[k]||HC.lit;const p=room&&room.p&&room.p[t];const sg=p&&p.sig!=null?SIG[(+p.sig||0)%6]:'';const win=(x,c)=>`<path d="M${x} 41h11v17h-11z" fill="${c}"></path><path d="M${x} 49h11M${x+5.5} 41v17" stroke="${w}" stroke-width="1.4"></path>`;
+return `<svg class="hs" viewBox="0 0 100 100" aria-hidden="true"><path d="M24 62h52v34H24z" fill="${w}"></path><path d="M62 62h14v34H62z" fill="${sd}"></path><path d="M14 33h72v31H14z" fill="${w}"></path><path d="M14 60h72v4H14z" fill="${sd}"></path><path d="M24 64l-7 0 7 8zM76 64h7l-7 8z" fill="${sd}"></path><path d="M72 4h9v18h-9z" fill="${r}"></path><path d="M5 34L21 10h58l16 24z" fill="${r}"></path><g transform="translate(41.5 13) scale(.71)" fill="none" stroke="${m}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${sg}</g>${win(21,a)}${win(44.5,b)}${win(68,a)}<path d="M42 74q7-7 14 0v22H42z" fill="${d}"></path>${k==='dday'?`<path d="M46 73q5-3 10 1v22l-10 2z" fill="#6E857D"></path>`:''}</svg>`}
+const emptyHouse=()=>'<svg class="hs" viewBox="0 0 100 100" fill="none" stroke="#8FA99F" stroke-width="2" stroke-dasharray="5 5" aria-hidden="true"><path d="M5 34L21 10h58l16 24zM14 34v30h72V34M24 64v32h52V64"></path></svg>';
+const villagers=s=>{const ks=new Set([...Object.keys(s.nm||{}),...s.alive,...Object.keys(s.dead||{})]);const ts=t=>+(((room&&room.p)||{})[t]||{}).ts||9e15;return [...ks].sort((a,b)=>ts(a)-ts(b)||(a<b?-1:1))};
+const koyCls=(n,two)=>'koy'+(two&&n<=6?' k2':n>12?' k4':'');
+const evB=(t,k,o={})=>`<${o.a?'button':'div'} class="ev ${o.sel?'sel':''} ${o.off?'off':''}" ${o.a?`data-a="${o.a}" data-v="${esc(t)}" ${o.dis?'disabled':''}`:''}>${house(t,k)}${o.n?`<span class="say ${o.hot?'hot':''}">${o.n}</span>`:''}<span class="pname">${esc(nm(t))}</span>${o.x||''}<span class="not">${o.note?esc(o.note):'&nbsp;'}</span></${o.a?'button':'div'}>`;
+const HP=(c,y,i)=>`<path d="${i%2?`M0 ${y}c80 26 130-22 200-14s120 30 190-4v900H0z`:`M0 ${y}c60-34 120-34 180-10s130 12 210-20v900H0z`}" fill="${c}"></path>`;
+function bg(k){const g=(a,b,h)=>`<defs><linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"></stop><stop offset="1" stop-color="${b}"></stop></linearGradient></defs><rect width="390" height="${h}" fill="url(#g${k})"></rect>`;let c='';
+if(k==='dusk')c=g('#24403F','#5F7F76',420)+'<circle cx="334" cy="58" r="26" fill="#E9E2C9"></circle><path d="M350 38a26 26 0 0 1-29 43 29 29 0 0 0 29-43z" fill="#D3CDB4"></path>'+HP('#4F6F67',215,0)+HP('#3A5854',262,1)+HP('#294544',420,0)+HP('#1B3132',690,1);
+else if(k==='night')c=g('#0E1B1D','#28413F',430)+'<g fill="#C9D6CC"><circle cx="150" cy="54" r="1.5"></circle><circle cx="206" cy="92" r="1.2"></circle><circle cx="232" cy="46" r="1.6"></circle><circle cx="262" cy="136" r="1.2"></circle><circle cx="352" cy="170" r="1.4"></circle></g><path transform="translate(92 -20) scale(.78)" d="M334 52a36 36 0 1 0 18 62 42 42 0 0 1-18-62z" fill="#E9E2C9"></path>'+HP('#25403E',222,0)+HP('#1C3332',300,1)+HP('#152829',470,0)+HP('#0E1B1D',650,1);
+else if(k==='morn')c=g('#B9C8BF','#E3E7DA',480)+'<circle cx="84" cy="338" r="40" fill="#F2EBD2"></circle>'+HP('#B4C5BB',370,0)+HP('#9DB2A7',424,1)+HP('#B7C8B9',520,0)+HP('#D5DDD2',640,1);
+else if(k==='day')c=g('#DDE5DA','#BCCBBE',300)+HP('#A9BDAE',150,0)+HP('#B7C8B9',196,1)+HP('#C6D2C6',330,0)+HP('#D5DDD2',560,1);
+else if(k==='room')c='<rect width="390" height="844" fill="#1B3132"></rect><path d="M0 84h390M0 168h390M0 252h390M0 336h390M0 420h390M60 0v84M250 0v84M20 84v84M330 84v84M52 168v84M350 252v84M24 252v84M340 336v84" stroke="#142425" stroke-width="2" opacity=".7"></path>';
+return `<svg class="bg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${c}</svg>`}
+/* giriş manzarası: alttan hizalı, her ekran boyunda köy formun üstünde kalır */
+const heroArt=()=>`<svg class="hv" viewBox="0 0 390 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3B3D"></stop><stop offset="1" stop-color="#7C978C"></stop></linearGradient><linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C4A49"></stop><stop offset="1" stop-color="#1B3132"></stop></linearGradient></defs><rect width="390" height="560" fill="url(#h1)"></rect><circle class="hm" cx="300" cy="372" r="52" fill="#E9E2C9"></circle><g transform="translate(0 74)"><path d="M0 330c60-40 104-52 150-30s88-34 138-28 70 30 102 22v266H0z" fill="#64827A"></path><path d="M0 396c70-30 120-10 176-14s130-36 214-8v186H0z" fill="#3A5854"></path><path d="M22 404l14-46 14 46zM42 408l11-36 11 36zM334 398l13-44 13 44zM356 404l10-34 10 34z" fill="#2B4644"></path><path d="M70 392h58v44H70zM176 366h74v66h-74zM282 394h54v42h-54z" fill="#1D3435"></path><path d="M110 392h18v44h-18zM228 366h22v66h-22zM320 394h16v42h-16z" fill="#152829"></path><path d="M58 394l16-20h50l16 20zM162 368l19-24h64l19 24zM232 334h9v16h-9zM271 396l14-18h48l14 18z" fill="#122223"></path><path d="M82 401h9v13h-9zM97 401h9v13h-9zM186 378h11v16h-11zM292 402h9v13h-9z" fill="#E6BD74"></path><path d="M205 378h11v16h-11zM196 408h14v24h-14zM307 402h9v13h-9z" fill="#0F1D1E"></path><path d="M0 430c80-22 130 6 200 0s120-22 190-6v136H0z" fill="url(#h2)"></path><path d="M196 432c-6 16 10 28-4 54h34c10-24-10-36-8-54z" fill="#5C7A70" opacity=".45"></path></g></svg>`;
+/* kapı: kapalıyken herkeste aynı, yalnızca basılı tutunca rolün ışığı görünür */
+function door(open){const L=open==='v'?['#B9615A','#7E3A3A']:open==='s'?['#D9B26A','#8A6A35']:['#6FA3A3','#355F63'];return `<svg class="kapi" viewBox="60 40 270 440" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M-6000 470h12000v3000H-6000z" fill="#142425"></path><path d="M88 470V160q107-104 214 0v310z" fill="#0F1D1E"></path>${open?`<path d="M102 470V168q93-90 186 0v302z" fill="${L[1]}"></path><path d="M102 470V168q36-36 82-46v348z" fill="${L[0]}"></path><path d="M288 470V168q-46-44-104-48v350z" fill="#2E4B49"></path><path d="M184 120v350l10-2V121z" fill="#3F605B"></path><path d="M206 146q36 6 66 34v116l-66 8zM206 326l66-8v126l-66 14z" fill="#223B3A"></path><circle cx="203" cy="316" r="6" fill="#E6BD74"></circle>`:`<path d="M102 470V168q93-90 186 0v302z" fill="#2E4B49"></path><path d="M102 470V168l8-7v309z" fill="#E6BD74"></path><path d="M126 176q30-26 62-30v150h-62zM202 146q32 4 62 30v120h-62zM126 316h62v134h-62zM202 316h62v134h-62z" fill="#223B3A"></path><circle cx="276" cy="312" r="6" fill="#E6BD74"></circle>`}</svg>`}
+
 /* ---------- ekranlar ---------- */
 function talkInline(){const m=VO.mode();if(!m||LS.get('vk_vmsg')==='0')return '';return `<button class="btalk" data-talk="1" aria-label="Basılı tut, konuş">${svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',16)} Basılı tut, konuş</button>`}
 function sigPicker(){return `<div class="sigs">${SIG.map((p,i)=>`<button data-a="sig" data-v="${i}" class="${ui.sig===i?'on':''}" aria-label="Mühür ${i+1}">${svg(p)}</button>`).join('')}</div>`}
-function stuckV(){const H=CODE&&isHost();return `<div class="scr" style="justify-content:center"><h1 class="disp" style="font-size:44px">Köy hazırlanıyor</h1><p class="small mute">${H?'Oyun düzgün başlatılamamış görünüyor. Lobiye dönüp yeniden başlatabilirsin.':'Ev sahibi oyunu hazırlıyor. Birkaç saniye bekle; uzun sürerse baştan başla.'}</p>${H?'<button class="btn" data-a="rematch">Lobiye dön</button>':''}<button class="btn ghost sm" data-a="reset">Baştan başla</button></div>`}
-function goneV(inRoom){return `<div class="scr" style="justify-content:center"><h1 class="disp" style="font-size:56px">Kapı<br>kapalı</h1><p class="small mute">${inRoom?'Ev sahibi bu köyü kapattı.':'Bu davetin köyü artık açık değil.'} Yeni bir köy kurabilir ya da yeni bir oda koduyla katılabilirsin.</p><button class="btn" data-a="home">Ana ekrana dön</button></div>`}
-function homeV(){return `<div class="scr"><div class="moon mh"></div>${topBar('Köy kur ya da katıl','<button class="chip" data-a="rules" style="height:32px">Kurallar</button>')}
-<h1 class="disp" style="position:relative;margin-top:16px;font-size:clamp(44px,11vh,100px)">Vampir<br>Köylü<span style="color:var(--red)">.</span></h1><p class="hp" style="position:relative;margin:0 0 18px;font-size:15px;line-height:1.5;color:#CFC6B8;max-width:270px">Kendi köyünü kur ve oda kodunu arkadaşlarına söyle ya da bir arkadaşının oda koduyla katıl.</p>
-<div class="hform">${ui.back?`<button class="chip backb" data-a="back">Kaldığın köye dön · ${esc(ui.back)}</button>`:''}<label class="mono mute" for="nm">Köydeki adın</label><input id="nm" class="field" maxlength="14" autocomplete="off" value="${esc(ui.name)}" placeholder="Adın"><span class="mono mute">Mührünü seç</span>${sigPicker()}<button class="btn" data-a="create">Köyü kur <span>→</span></button><div class="mono mute" style="text-align:center">ya da oda koduyla katıl</div><div style="display:flex;gap:10px"><input id="gcode" class="field" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="ODA KODU" aria-label="Oda kodu" value="${esc(ui.code||'')}" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:4px"><button class="chip" data-a="gjoin" style="height:52px;padding:0 18px">Katıl →</button></div></div></div>`}
-function joinV(){const ps=players();const host=nm(INFO().host);return `<div class="scr"><div class="moon mh"></div>${topBar('Davetiye','No. '+esc(CODE))}
-<h1 class="disp" style="position:relative;margin-top:16px;font-size:clamp(44px,11vh,100px)">Vampir<br>Köylü<span style="color:var(--red)">.</span></h1><p style="position:relative;margin:0 0 18px;font-size:15px;line-height:1.5;color:#CFC6B8;max-width:280px"><b>${esc(host)}</b> seni bu geceye çağırdı. Köy: <b>${esc(vName())}</b>.${ps.length>1?' Köyde: '+esc(ps.map(p=>p.name).join(', ')):''}</p>
-<div class="hform"><label class="mono mute" for="nm">Köydeki adın</label><input id="nm" class="field" maxlength="14" autocomplete="off" value="${esc(ui.name)}" placeholder="Adın"><span class="mono mute">Mührünü seç</span>${sigPicker()}<button class="btn" data-a="join">Köye gir <span>→</span></button><button class="chip" data-a="rules" style="color:var(--bone)">Nasıl oynanır?</button><button class="chip" data-a="home" style="border:0;color:var(--mute)">Ana ekrana dön</button></div></div>`}
-function lateV(spect){if(spect)return `<div class="scr" style="justify-content:center"><h1 class="disp" style="font-size:52px">Sıradaki<br>oyundasın</h1><p class="small mute">Bu köyde oyun sürüyor. Bitince ev sahibi lobiye döndüğünde otomatik olarak yeni oyuna dahil olacaksın. Bu ekranı açık bırakabilirsin.</p><button class="btn ghost sm" data-a="leave">Ayrıl</button></div>`;
-return `<div class="scr" style="justify-content:center;gap:16px"><h1 class="disp" style="font-size:52px">Oyun<br>sürüyor</h1><p class="small mute">${esc(nm(INFO().host))} şu an bir oyun yönetiyor. Adını yaz, bu oyun biter bitmez sıradaki oyuna dahil ol.</p><label class="mono mute" for="nm">Köydeki adın</label><input id="nm" class="field" maxlength="14" autocomplete="off" value="${esc(ui.name)}" placeholder="Adın"><span class="mono mute">Mührünü seç</span>${sigPicker()}<button class="btn" data-a="join">Sıradaki oyuna katıl</button><button class="chip" data-a="home" style="border:0;color:var(--mute)">Ana ekrana dön</button></div>`}
+function stuckV(){const H=CODE&&isHost();return `<div class="scr" style="justify-content:center">${bg('dusk')}<h1 class="disp" style="font-size:44px">Köy hazırlanıyor</h1><p class="small mute">${H?'Oyun düzgün başlatılamamış görünüyor. Lobiye dönüp yeniden başlatabilirsin.':'Ev sahibi oyunu hazırlıyor. Birkaç saniye bekle; uzun sürerse baştan başla.'}</p>${H?'<button class="btn" data-a="rematch">Lobiye dön</button>':''}<button class="btn ghost sm" data-a="reset">Baştan başla</button></div>`}
+function goneV(inRoom){return `<div class="scr" style="justify-content:center">${bg('room')}${door()}<h1 class="disp" style="font-size:52px">Kapı kapalı</h1><p class="small mute">${inRoom?'Ev sahibi bu köyü kapattı.':'Bu davetin köyü artık açık değil.'} Yeni bir köy kurabilir ya da yeni bir oda koduyla katılabilirsin.</p><button class="btn" data-a="home">Ana ekrana dön</button></div>`}
+function homeV(){return `<div class="scr"><div class="hero">${heroArt()}${topBar('','<button class="chip" data-a="rules">Kurallar</button>')}<h1 class="disp" style="font-size:clamp(44px,8vh,60px)">Vampir<br>Köylü</h1><p class="hp" style="margin:8px 0 0;font-size:18px;line-height:1.35;color:#DCE4DA;max-width:200px">Işığı yanan her evde biri var. Sabaha kaçı yanacak?</p></div>
+<div class="hform">${ui.back?`<button class="chip backb" data-a="back">Kaldığın köye dön: ${esc(ui.back)}</button>`:''}${nameForm()}<button class="btn" data-a="create">Yeni köy kur</button><div style="display:flex;gap:10px"><input id="gcode" class="field" maxlength="8" autocomplete="off" autocapitalize="characters" placeholder="Oda kodu" aria-label="Oda kodu" value="${esc(ui.code||'')}" style="flex:1;min-width:0"><button class="chip" data-a="gjoin" style="padding:0 24px;border-radius:14px;font-size:18px">Katıl</button></div></div></div>`}
+const nameForm=()=>`<label for="nm">Köydeki adın</label><input id="nm" class="field" maxlength="14" autocomplete="off" value="${esc(ui.name)}" placeholder="Adın"><span>Evinin mührü</span>${sigPicker()}`;
+function joinV(){const ps=players();return `<div class="scr"><div class="hero">${heroArt()}${topBar('Davetiye',esc(CODE))}<h1 class="disp" style="font-size:clamp(38px,7vh,52px);margin-top:12px">${esc(vName())}</h1><p style="margin:8px 0 0;font-size:18px;line-height:1.35;color:#EFE8D2;max-width:300px"><b>${esc(nm(INFO().host))}</b> seni bu geceye çağırdı.${ps.length>1?' Köyde: '+esc(ps.map(p=>p.name).join(', ')):''}</p></div>
+<div class="hform">${nameForm()}<button class="btn" data-a="join">Köye gir</button><div class="row" style="justify-content:center"><button class="chip" data-a="rules" style="border:0">Nasıl oynanır?</button><button class="chip" data-a="home" style="border:0">Ana ekrana dön</button></div></div></div>`}
+function lateV(spect){if(spect)return `<div class="scr" style="justify-content:center">${bg('dusk')}<h1 class="disp" style="font-size:52px">Sıradaki<br>oyundasın</h1><p class="small mute">Bu köyde oyun sürüyor. Bitince ev sahibi lobiye döndüğünde otomatik olarak yeni oyuna dahil olacaksın. Bu ekranı açık bırakabilirsin.</p><button class="btn ghost sm" data-a="leave">Ayrıl</button></div>`;
+return `<div class="scr" style="justify-content:center;gap:16px">${bg('dusk')}<h1 class="disp" style="font-size:52px">Oyun<br>sürüyor</h1><p class="small mute">${esc(nm(INFO().host))} şu an bir oyun yönetiyor. Adını yaz, bu oyun biter bitmez sıradaki oyuna dahil ol.</p>${nameForm()}<button class="btn" data-a="join">Sıradaki oyuna katıl</button><button class="chip" data-a="home" style="border:0;color:var(--mute)">Ana ekrana dön</button></div>`}
 function lobbyV(){const ps=players();const c=CFG();const r=rolesFor(c,ps.length);const ok=sumR(r)===ps.length&&ps.length>=2;const H=isHost();const now=srvNow();
-return `<div class="scr">${topBar('Lobi · oyuncular geliyor','<span style="color:var(--red2)">● canlı</span>')}<div><div class="mono mute">Bu gecenin köyü</div><div class="row" style="align-items:flex-end;margin-top:6px;flex-wrap:wrap"><h1 class="disp" style="font-size:${vName().length>14?30:vName().length>9?38:48}px;flex:1 1 150px;min-width:0;overflow-wrap:break-word">${esc(vName())}</h1>${isHost()?`<button class="chip" data-a="rename" aria-label="Köyün adını değiştir" style="height:40px;flex:none">Adını değiştir</button>`:''}</div></div>
-<div class="row" style="border-top:2px solid var(--bone);border-bottom:1px solid #3A3430;padding:12px 0;flex-wrap:wrap"><span style="flex:1 1 104px"><span class="mono mute" style="display:block">Oda kodu</span><span class="disp" style="font-size:36px;letter-spacing:3px">${esc(CODE)}</span></span><button class="chip" data-a="copy" style="padding:0 10px">Kopyala</button><button class="chip" data-a="share" style="padding:0 10px">${svg(ICO.share,14)} Davet et</button></div>
-<div class="row" style="gap:8px;align-items:baseline"><span class="disp" style="font-size:30px">${ps.length}</span><span class="small mute">kişi köyde</span></div>
-<div class="grid2">${ps.map(p=>{const off=now-p.on>30000;return `<div class="ptile">${ini(p.tok)}<span style="display:flex;flex-direction:column;min-width:0;flex:1"><span class="pname">${esc(p.name)}</span><span class="mono" style="font-size:10px;letter-spacing:1px;color:${p.tok===INFO().host?'var(--red2)':off?'var(--mute)':'#7FD49A'}">${p.tok===INFO().host?'Ev sahibi':off?'Bağlantı yok':'Hazır'}</span></span>${H&&p.tok!==UID?`<button data-a="kickl" data-v="${p.tok}" aria-label="${esc(p.name)} çıkar" style="width:36px;height:44px;margin:0 -8px;flex:none;border:0;background:transparent;color:var(--mute);font-size:20px">×</button>`:''}</div>`}).join('')}</div>
-<div class="box"><div class="mono mute">Bu oyunda</div><div style="font-size:15px;line-height:1.5">${ok?roleSummary(r).replace(/^(\d+ )?Vampir/,m=>'<b style="color:var(--red2)">'+m+'</b>'):'<span class="mute">'+(ps.length<2?'En az 2 kişi gerekli ('+ps.length+'/2)':'Rol sayısı oyuncu sayısına uymuyor ('+sumR(r)+'/'+ps.length+')')+'</span>'}</div>
+return `<div class="scr">${bg('dusk')}<div><h1 class="disp" style="font-size:${vName().length>14?34:44}px;padding-right:70px">${esc(vName())}</h1>${H?`<button class="chip" data-a="rename" aria-label="Köyün adını değiştir" style="border:0;padding:0;text-decoration:underline;text-underline-offset:4px;font-weight:500">Adını değiştir</button>`:''}</div>
+<div class="row" style="flex-wrap:wrap"><span style="flex:1 1 130px"><span style="display:block;line-height:1.1">Oda kodu</span><span class="disp" style="font-size:36px;letter-spacing:3px">${esc(CODE)}</span></span><button class="chip" data-a="copy" style="background:#294544">Kopyala</button><button class="chip" data-a="share" style="background:#294544">Davet et</button></div>
+<div class="${koyCls(ps.length+1)}" style="margin-top:6px">${ps.map(p=>{const h=p.tok===INFO().host,off=!h&&now-p.on>30000;return evB(p.tok,off?'away':'lit',{note:h?'ev sahibi':off?'bağlantı yok':'evinde',x:H&&p.tok!==UID?`<button class="kov" data-a="kickl" data-v="${p.tok}" aria-label="${esc(p.name)} çıkar">×</button>`:''})}).join('')}${ps.length<16?`<div class="ev">${emptyHouse()}<span class="pname" style="font-weight:500">boş ev</span></div>`:''}</div>
+<div class="box"><div style="font-size:18px;line-height:1.35"><b>${ps.length} kişi.</b> ${ok?roleSummary(r).replace(/^(\d+ )?Vampir/,m=>'<b style="color:var(--red2)">'+m+'</b>'):'<span class="mute">'+(ps.length<2?'En az 2 kişi gerekli ('+ps.length+'/2)':'Rol sayısı oyuncu sayısına uymuyor ('+sumR(r)+'/'+ps.length+')')+'</span>'}</div>
 ${ps.length>=2&&ps.length<4?'<div class="small" style="color:var(--amber)">'+ps.length+' kişi: deneme oyunu. Gerçek oyun için 5–6 kişi önerilir.</div>':''}<div class="small mute">Ölünün rolü: ${{tam:'açıklanır',takim:'sadece takımı',gizli:'gizli'}[c.reveal]} · Eşitlikte: ${{kimse:'kimse ölmez',tur2:'2. tur',muhtar:'muhtar bozar'}[c.tie]} · ${c.mode==='masa'?'Masa modu (aynı oda)':'Uzak mod (sohbetli)'} · Gece ${c.night} sn · Gündüz ${fmt(c.day)}</div></div>
-<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${H?`<button class="btn" data-a="start" ${ok?'':'disabled'}>Geceyi başlat</button><button class="chip" data-a="setup" style="height:46px">Kurulumu düzenle</button>`:`<div class="box" style="align-items:center"><span class="pulse small">Ev sahibinin başlatması bekleniyor…</span></div>${reclaimB()}`}
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${H?`<button class="btn" data-a="start" ${ok?'':'disabled'}>Geceyi başlat</button><button class="chip" data-a="setup">Rolleri ve süreleri ayarla</button>`:`<div class="box" style="align-items:center"><span class="pulse small">Ev sahibinin başlatması bekleniyor…</span></div>${reclaimB()}`}
 ${!H?`<div id="lobbyWarn" class="banner" style="display:none">Ev sahibi bağlantıda değil. <button id="takeBtn" data-a="take" style="display:none;border:0;background:var(--ink);color:var(--bone);font-weight:700;padding:4px 8px">Yönetici ol</button></div>`:''}${H&&ps.length>1?`<button class="chip" data-a="xfer" style="height:44px">Yöneticiliği devret</button>`:''}${talkInline()}<div class="row sp"><button class="chip" data-a="rules" style="border:0">Kurallar</button><button class="chip" data-a="vmsg" style="border:0">Sesli mesaj: ${LS.get('vk_vmsg')==='0'?'kapalı':'açık'}</button><button class="chip" data-a="leave" style="border:0;color:var(--mute)">${H?'Odayı kapat':'Ayrıl'}</button></div></div></div>`}
 function setupV(){const ps=players();const n=ps.length;const c=CFG();const r=rolesFor(c,n);const tot=sumR(r);const bal=balance(r);const pos=Math.max(4,Math.min(96,50+bal*3));
 const seg=(k,opts)=>`<span class="seg">${opts.map(([v,t])=>`<button data-a="cfg" data-v="${k}:${v}" class="${String(c[k])===String(v)?'on':''}">${t}</button>`).join('')}</span>`;
 return `<div class="scr light">${topBar(`<button data-a="setupBack" aria-label="Geri" style="width:44px;height:44px;border:0;background:transparent;display:flex;align-items:center;padding:0">${svg(ICO.back,22)}</button>`,`${n} oyuncu · <b style="color:${tot===n?'inherit':'var(--red)'}">${tot} rol</b>`)}
-<h1 class="disp" style="font-size:44px">Köyü kur</h1><div class="row" style="gap:6px;flex-wrap:wrap">${[['klasik','Klasik'],['hizli','Hızlı'],['kaos','Kaos']].map(([k,t])=>`<button class="chip" data-a="preset" data-v="${k}" style="height:36px;${c.auto&&c.preset===k?'background:var(--ink);color:var(--bone)':''}">${t}</button>`).join('')}</div><div class="small mute" style="margin-top:-4px">${c.auto?({klasik:'Klasik: dengeli, bilinen roller. Kişi arttıkça Avcı ve Muhtar eklenir.',hizli:'Hızlı: sadece temel roller, kısa süreler (gece 20 sn, tartışma 2 dk, oylama 30 sn).',kaos:'Kaos: Cadı, Soytarı, Avcı, Muhtar erken girer; sürprizli oyun.'}[c.preset]||'')+(n<6?' Şablonlar arasındaki fark 6+ kişide belirginleşir.':''):'Elle düzenlendi. Bir şablona basarak geri dönebilirsin.'}</div>
-<div style="border-top:2px solid var(--ink)">${RORDER.map(k=>`<div class="srow"><span class="bar8" style="background:${ROLES[k].c}"></span><span style="flex:1;min-width:0"><span style="font-size:15px;font-weight:600">${ROLES[k].ad}</span> <span class="small mute">${{v:'gece',k:'köy',s:'tarafsız'}[ROLES[k].tk]}</span></span><button class="pm" data-a="pm" data-v="${k}:-1" aria-label="${ROLES[k].ad} azalt">−</button><span class="disp" style="width:26px;text-align:center;font-size:22px">${r[k]||0}</span><button class="pm f" data-a="pm" data-v="${k}:1" aria-label="${ROLES[k].ad} artır">+</button></div>`).join('')}</div>
+<h1 class="disp" style="font-size:44px">Rolleri ayarla</h1><div class="row" style="gap:6px;flex-wrap:wrap">${[['klasik','Klasik'],['hizli','Hızlı'],['kaos','Kaos']].map(([k,t])=>`<button class="chip" data-a="preset" data-v="${k}" style="${c.auto&&c.preset===k?'background:#1F3837;color:#F3F1E4':''}">${t}</button>`).join('')}</div><div class="small mute" style="margin-top:-4px">${c.auto?({klasik:'Klasik: dengeli, bilinen roller. Kişi arttıkça Avcı ve Muhtar eklenir.',hizli:'Hızlı: sadece temel roller, kısa süreler (gece 20 sn, tartışma 2 dk, oylama 30 sn).',kaos:'Kaos: Cadı, Soytarı, Avcı, Muhtar erken girer; sürprizli oyun.'}[c.preset]||'')+(n<6?' Şablonlar arasındaki fark 6+ kişide belirginleşir.':''):'Elle düzenlendi. Bir şablona basarak geri dönebilirsin.'}</div>
+<div>${RORDER.map(k=>`<div class="srow"><span class="bar8" style="background:${ROLES[k].c}"></span><span style="flex:1;min-width:0"><span style="font-size:18px;font-weight:600">${ROLES[k].ad}</span> <span class="small mute">${{v:'gece',k:'köy',s:'tarafsız'}[ROLES[k].tk]}</span></span><button class="pm" data-a="pm" data-v="${k}:-1" aria-label="${ROLES[k].ad} azalt">−</button><span class="disp" style="width:26px;text-align:center;font-size:22px">${r[k]||0}</span><button class="pm f" data-a="pm" data-v="${k}:1" aria-label="${ROLES[k].ad} artır">+</button></div>`).join('')}</div>
 ${tot!==n&&(!c.auto||n>=2)?`<div class="banner">Rol sayısı ${tot}, oyuncu ${n}. ${tot>n?(tot-n)+' rol azalt':(n-tot)+' rol ekle'} ya da hazır bir şablon seç.</div>`:''}
-<div style="display:flex;flex-direction:column;gap:6px"><div class="mono row sp" style="font-size:10px;letter-spacing:1px"><span>Vampir lehine</span><span>Dengeli</span><span>Köy lehine</span></div><div class="meter"><span style="left:${pos}%"></span></div><div class="small mute">Denge puanı ${bal>0?'+':''}${bal} · ${Math.abs(bal)<=3?'dengeli':bal>0?'köy avantajlı':'vampir avantajlı'}</div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><div class="mono row sp" ><span>Vampir lehine</span><span>Dengeli</span><span>Köy lehine</span></div><div class="meter"><span style="left:${pos}%"></span></div><div class="small mute">Denge puanı ${bal>0?'+':''}${bal} · ${Math.abs(bal)<=3?'dengeli':bal>0?'köy avantajlı':'vampir avantajlı'}</div></div>
 <div style="display:flex;flex-direction:column;gap:6px">
 <div class="krow"><span class="small">Ölünün rolü</span>${seg('reveal',[['tam','Tam'],['takim','Takım'],['gizli','Gizli']])}</div>
 <div class="krow"><span class="small">Eşit oy</span>${seg('tie',[['kimse','Kimse'],['tur2','2. tur'],['muhtar','Muhtar']])}</div>${c.tie==='muhtar'&&!(r.muhtar>0)?'<div class="small" style="color:var(--red)">Bu oyunda Muhtar rolü yok; eşitlikte kimse asılmaz. Muhtar ekle ya da başka seçenek seç.</div>':c.tie==='muhtar'?'<div class="small mute">Muhtar ancak kendini açıkladıysa eşitliği bozar.</div>':''}
@@ -553,7 +580,7 @@ ${tot!==n&&(!c.auto||n>=2)?`<div class="banner">Rol sayısı ${tot}, oyuncu ${n}
 <button class="btn ink" data-a="setupBack" style="margin-top:8px">Kaydet</button></div>`}
 function xferV(){const ps=players().filter(p=>p.tok!==UID);const now=srvNow();const bk=bkTok();return `<div class="sheet" data-k="xfer" data-a="xferBg"><div><div class="row sp"><h2 class="disp" style="font-size:30px">Yöneticiliği devret</h2><button class="chip" data-a="xfer">Kapat</button></div>
 <div class="small mute">Seçtiğin kişi oyunu yönetir: süreleri, gece sonuçlarını ve rövanşı o başlatır. Sen normal oyuncu olarak devam edersin. Oyun ortasında da devredebilirsin, kaldığı yerden sürer.</div>
-${ps.map(p=>{const off=now-p.on>30000;return `<div class="row sp" style="border-bottom:1px solid #C9BFB0;min-height:52px"><span class="row">${ini(p.tok)}<span><b>${esc(p.name)}</b><br><span class="small mute">${off?'bağlantı yok':'çevrimiçi'}${p.tok===bk?' · yedek':''}</span></span></span><button class="chip" data-a="xferTo" data-v="${p.tok}" ${off?'disabled':''} style="height:36px">Yönetici yap</button></div>`}).join('')}
+${ps.map(p=>{const off=now-p.on>30000;return `<div class="row sp" style="border-bottom:1px solid #B4C5BB;min-height:52px"><span class="row">${ini(p.tok)}<span><b>${esc(p.name)}</b><br><span class="small mute">${off?'bağlantı yok':'çevrimiçi'}${p.tok===bk?', yedek':''}</span></span></span><button class="chip" data-a="xferTo" data-v="${p.tok}" ${off?'disabled':''} style="height:36px">Yönetici yap</button></div>`}).join('')}
 <div class="mono mute" style="margin-top:8px">Yedek yönetici</div><div class="small mute">Senin bağlantın 1 dakikadan uzun koparsa oyunu yedek devralabilir. Bunun için yedeğin telefonunda oyun bilgisi şifreli olarak saklanır.</div>
 <div class="row" style="flex-wrap:wrap;gap:6px">${ps.map(p=>`<button class="chip" data-a="bk" data-v="${p.tok}" style="height:36px;${p.tok===bk?'background:var(--ink);color:var(--bone)':''}">${esc(p.name)}</button>`).join('')}</div></div></div>`}
 const vmsgB=()=>`<button class="chip" data-a="vmsg" style="height:44px">Sesli mesaj: ${LS.get('vk_vmsg')==='0'?'kapalı':'açık'}</button>`;
@@ -561,82 +588,84 @@ function menuV(){const s=S();if(!isHost())return `<div class="sheet" data-k="men
 return `<div class="sheet" data-k="menu" data-a="menuBg"><div><div class="row sp"><h2 class="disp" style="font-size:30px">Ev sahibi</h2><button class="chip" data-a="menu">Kapat</button></div>
 <div class="small mute">Oyunu sen yönetiyorsun: zamanlayıcılar ve gece sonuçları senin telefonunda hesaplanıyor. Uygulamayı kapatma; kapatırsan oyun sen dönene kadar bekler.</div>
 <button class="chip" data-a="xfer" style="height:44px">Yöneticiliği devret / yedek seç</button><button class="chip" data-a="mute" style="height:44px">Sesli anlatıcı: ${LS.get('vk_mute')==='1'?'kapalı':'açık'}</button>${vmsgB()}<button class="chip" data-a="rules" style="height:44px">Kurallar</button>
-<div class="mono mute" style="margin-top:6px">Oyundan çıkar (bağlantısı kopan)</div>${s.alive.map(t=>`<div class="row sp" style="border-bottom:1px solid #C9BFB0;min-height:48px"><span class="row">${ini(t)}<b>${esc(nm(t))}</b>${t===UID?' <span class="small mute">(sen)</span>':''}</span>${t!==UID?`<button class="chip" data-a="kick" data-v="${t}" style="height:36px">Çıkar</button>`:''}</div>`).join('')}
+<div class="mono mute" style="margin-top:6px">Oyundan çıkar (bağlantısı kopan)</div>${s.alive.map(t=>`<div class="row sp" style="border-bottom:1px solid #B4C5BB;min-height:48px"><span class="row">${ini(t)}<b>${esc(nm(t))}</b>${t===UID?' <span class="small mute">(sen)</span>':''}</span>${t!==UID?`<button class="chip" data-a="kick" data-v="${t}" style="height:36px">Çıkar</button>`:''}</div>`).join('')}
 <button class="btn ink sm" data-a="endnow" style="margin-top:8px">Oyunu bitir, lobiye dön</button><button class="chip" data-a="leave" style="height:44px;color:var(--red)">Oyundan ayrıl</button></div></div>`}
 function rulesV(){return `<div class="sheet" data-k="rules" data-a="rulesBg"><div><div class="row sp"><h2 class="disp" style="font-size:30px">Nasıl oynanır?</h2><button class="chip" data-a="rules">Kapat</button></div>
 <div class="small" style="display:flex;flex-direction:column;gap:8px"><p style="margin:0">Herkese gizli bir rol verilir. <b>Vampirler</b> birbirini bilir ve her gece bir kişiyi öldürür. <b>Köy</b> vampirlerin kim olduğunu bilmez; gündüz tartışıp oylamayla birini asar.</p>
 <p style="margin:0"><b>Gece:</b> Herkes telefonuna bakar ve seçimini yapar. Rolü olmayanlar da "şüphelendiğin kişiyi" işaretler; böylece kimin rolü olduğu dokunuştan anlaşılmaz. Gece herkes için aynı sürer.</p>
 <p style="margin:0"><b>Sabah:</b> Gece ölen açıklanır. <b>Gündüz:</b> Tartışın, sonra oy verin. En çok oyu alan asılır. Oyu, "Çekimser" diyenlerden fazla olmalı; 5 ve daha kalabalık köyde en az 2 oy gerekir. Süre bitene kadar oy vermeyenler sayılmaz. Eşitlikte ayara göre kimse ölmez, ikinci tur yapılır ya da muhtar bozar. Savunma açıksa sanığı asmak için, sanık dışında hayatta olanların yarısından fazlası "As" demelidir; karar vermeyenler "Bırak" sayılır.</p>
 <p style="margin:0"><b>Kazanma:</b> Bütün vampirler ölürse köy kazanır. Vampir sayısı diğerlerine eşitlenirse vampirler kazanır. Soytarı asılırsa tek başına kazanır.</p>
-${RORDER.map(k=>`<div class="row" style="align-items:flex-start"><span class="bar8" style="width:6px;height:36px;background:${ROLES[k].c};flex:none"></span><span><b>${ROLES[k].ad}:</b> ${ROLES[k].y}</span></div>`).join('')}
+${RORDER.map(k=>`<div class="row" style="align-items:flex-start"><span class="bar8" style="width:6px;background:${ROLES[k].c};flex:none"></span><span><b>${ROLES[k].ad}:</b> ${ROLES[k].y}</span></div>`).join('')}
 <p style="margin:0"><b>Sesli mesaj:</b> Kırmızı düğmeye basılı tut, konuş, bırak; herkes duyar (en fazla 15 sn). Uzak modda oyun sırasında da açıktır; gece sadece vampirler birbirine fısıldayabilir, köylüler duymaz. Masa modunda herkes aynı odada olduğu için sadece lobide ve oyun sonunda açıktır.</p><p style="margin:0" class="mute">İpucu: Rolünü unuttuysan sağ alttaki "Rolüm" düğmesine basılı tut. Ekranı kimseye gösterme.</p></div></div></div>`}
 
 function gameV(s){const ph=s.ph;const me=UID;const dead=!amAlive()&&ph!=='end';const c=CFG();
-const myBtn=(ph!=='roles'&&ph!=='end'&&MY)?`<button class="mybtn" data-hold="1" aria-label="Rolümü görmek için basılı tut">Rolüm<span class="hx"> · basılı tut</span></button>`:'';
+const myBtn=(ph!=='roles'&&ph!=='end'&&MY)?`<button class="mybtn" data-hold="1" aria-label="Rolümü görmek için basılı tut">Rolüm<span class="hx">basılı tut</span></button>`:'';
 const warn=`<div id="hostWarn" class="banner" style="display:none">Ev sahibinin bağlantısı koptu. ${ph==='end'?'':'Oyun o dönene kadar bekliyor. '}<button id="takeBtn" data-a="take" style="display:none;border:0;background:var(--ink);color:var(--bone);font-weight:700;padding:4px 8px;margin-left:4px">Yöneticiliği devral</button> <button data-a="leave" style="border:0;background:transparent;text-decoration:underline;font-weight:700;color:inherit;padding:0 0 0 4px">Çık</button></div>`;
 const H=hostBar();
 if(ph==='roles'){const rd=(room.rd||{})[me]===PK(s);const cnt=Object.values(room.rd||{}).filter(x=>x===PK(s)).length;
-return [`<div class="scr" style="color:#fff">${warn}${reclaimB()}${topBar('Gizli · sadece sen','<span data-tm></span>')}<div class="rcard hid" data-hold="1" style="touch-action:none">${svg(ICO.finger,64)}<div class="disp" style="font-size:40px">Rolün<br>burada</div><div class="small mute" style="max-width:240px">Aşağıdaki düğmeye basılı tut. Bırakınca kapanır. Kimseye gösterme.</div></div>
-<button class="hold" data-hold="1">${svg(ICO.finger,26)} Basılı tut · bırakınca kapanır</button><button class="btn ghost sm" data-a="ready" ${rd?'disabled':''}>${rd?'Hazırsın · '+cnt+'/'+s.alive.length:'Gördüm'}</button></div>`,'red']}
-if(ph==='night'){const pre=dead?ghostV(s,'Gece'):nightV(s);return [`<div class="scr">${warn}${reclaimB()}<div class="moon" style="left:50%;top:30px;margin-left:-110px;width:220px;height:220px;background:#E9E4D8;opacity:.07"></div>${topBar(s.n+'. gece',s.alive.length+' hayatta · '+Object.keys(s.dead||{}).length+' ölü')}<div style="text-align:center;position:relative"><span class="timer" data-tm style="font-size:88px;line-height:1;color:#fff"></span><div class="mono" style="color:#8E8AA3">Gece herkes için ${c.night} sn sürer</div></div>${pre}${H}</div>${myBtn}`,'night']}
-if(ph==='morning'){const d=s.ann.deaths||[];return [`<div class="scr light">${warn}${reclaimB()}${topBar('Köy gazetesi · '+s.n+'. sabah','<span data-tm></span>')}<div style="border-top:4px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 0" class="rise">${d.length?d.map(t=>`<h1 class="disp" style="font-size:54px">${esc(nm(t))}</h1><p style="margin:6px 0 10px;font-size:16px">${FLAV[(s.ann.fl+d.indexOf(t))%FLAV.length]}</p>${s.dead[t]&&s.dead[t].r?`<span class="dead-badge">Rolü: ${esc(revealText(s.dead[t]))}</span>`:'<span class="dead-badge">Rolü gizli</span>'}`).join('<div style="height:14px"></div>'):`<h1 class="disp" style="font-size:54px">Bu gece kimse ölmedi</h1><p style="margin:8px 0 0;font-size:16px">Köy bütün gece nefesini tuttu. Biri birini korudu… ya da vampirler anlaşamadı.</p>`}</div>
-${d.includes(me)?'<div class="box"><b>Bu gece öldün.</b><span class="small">Artık konuşamazsın ama oyunu izlemeye devam edebilirsin. Masada sessiz kal, kimseye ipucu verme.</span></div>':''}${MY&&MY.role==='kahin'&&MY.seen&&MY.seen.length&&MY.seen[MY.seen.length-1].n===s.n&&amAlive()?`<div class="box" style="background:var(--ink);color:var(--bone)"><div class="mono mute">Sadece sana · kahin görüsü</div><div style="font-size:18px"><b>${esc(nm(MY.seen[MY.seen.length-1].t))}</b> ${MY.seen[MY.seen.length-1].v?'<b style="color:var(--red2)">VAMPİR!</b>':'vampir değil.'}</div></div>`:''}
-<div style="margin-top:auto" class="small mute">Gündüz birazdan başlıyor…</div>${H}</div>${myBtn}`,'light']}
+return [`<div class="scr">${bg('room')}${warn}${reclaimB()}${topBar('Yalnızca sen gör','<b data-tm></b>')}<div class="rcard" data-hold="1">${door()}<h1 class="disp" style="font-size:40px">Rolün bu kapının ardında</h1><p style="margin:0;font-size:18px;color:#DCE4DA">Basılı tut, kapı aralansın. Bırakınca kapanır.</p></div>
+<button class="hold" data-hold="1">${svg(ICO.finger,24)} Basılı tut, rolünü gör</button><button class="btn ghost sm" data-a="ready" ${rd?'disabled':''}>${rd?'Hazırsın · '+cnt+'/'+s.alive.length:'Gördüm'}</button></div>`,'red']}
+if(ph==='night'){const pre=dead?ghostV(s,'Gece'):nightV(s);return [`<div class="scr">${bg('night')}${warn}${reclaimB()}<div style="padding-right:90px"><div style="color:#DCE4DA">${s.n}. gece, ${s.alive.length} ev yanıyor</div><div class="timer" data-tm></div></div>${pre}</div>${H}${myBtn}`,'night']}
+if(ph==='morning'){const d=s.ann.deaths||[];const ns=d.map(nm);const who=ns.length>1?ns.slice(0,-1).join(', ')+' ve '+ns[ns.length-1]:ns[0];return [`<div class="scr light">${bg('morn')}${warn}${reclaimB()}${topBar(s.n+'. sabah','<b data-tm></b>')}<div class="rise" style="display:flex;flex-direction:column;gap:10px">${d.length?`<h1 class="disp" style="font-size:${d.length>1?36:44}px">${esc(ek(who,'in'))} ışığı bu sabah yanmadı</h1>${d.map((t,i)=>`<p style="margin:0;font-size:18px;line-height:1.35">${d.length>1?'<b>'+esc(nm(t))+':</b> ':''}${FLAV[(s.ann.fl+i)%FLAV.length]} ${s.dead[t]&&s.dead[t].r?'<span class="dead-badge">Rolü: '+esc(revealText(s.dead[t]))+'</span>':'<span class="dead-badge">Rolü gizli</span>'}</p>`).join('')}`:`<h1 class="disp" style="font-size:44px">Bu sabah bütün ışıklar yanıyor</h1><p style="margin:0;font-size:18px;line-height:1.35">Bu gece kimse ölmedi. Biri birini korudu ya da vampirler anlaşamadı.</p>`}</div>
+${d.includes(me)?'<div class="box"><b>Senin ışığın söndü.</b><span class="small">Artık konuşamazsın ama oyunu izleyebilirsin. Masada sessiz kal, kimseye ipucu verme.</span></div>':''}${MY&&MY.role==='kahin'&&MY.seen&&MY.seen.length&&MY.seen[MY.seen.length-1].n===s.n&&amAlive()?`<div class="box" style="background:#1F3837;color:var(--bone)"><span class="small">Yalnızca sana, kahin görüsü</span><div style="font-size:20px"><b>${esc(nm(MY.seen[MY.seen.length-1].t))}</b> ${MY.seen[MY.seen.length-1].v?'<b style="color:var(--red2)">vampir!</b>':'vampir değil.'}</div></div>`:''}
+<div class="sabahev" style="margin:auto 0;display:flex;justify-content:center;gap:10px">${d.length?d.map(t=>house(t,'dday')).join(''):s.alive.slice(0,3).map(t=>house(t,'day')).join('')}</div>
+<div class="row" style="gap:26px"><span><span class="disp" style="font-size:40px;display:block">${s.alive.length}</span>ev yanıyor</span><span><span class="disp" style="font-size:40px;display:block">${Object.keys(s.dead||{}).length}</span>ev söndü</span></div></div>${H}${myBtn}`,'light']}
 if(ph==='day'||ph==='vote'||ph==='defense'||ph==='verdict')return [dayV(s,warn,H)+myBtn,'light'];
 if(ph==='exec'||ph==='shot'){const a=s.ann||{};let t='',sub='';
 if(a.t==='hang'){t=nm(a.who)+' asıldı';sub=HANGF[a.fl%HANGF.length]+(s.dead[a.who]&&s.dead[a.who].r?' Rolü: <b>'+esc(revealText(s.dead[a.who]))+'</b>':' Rolü gizli kaldı.')}
 else if(a.t==='none'){t='Bugün ip gerilmedi';sub=a.tie?'Oylar eşit çıktı. Kimse asılmadı.':a.low?'Yeterli oy çıkmadı. Birini asmak için en az '+esc(a.low)+' oy gerekir.':a.abst?'Çekimserler ağır bastı. Köy karar veremedi.':'Kimse oy toplamadı.'}
 else if(a.t==='spared'){t=nm(a.who)+' kurtuldu';sub='Köy ikna oldu: '+a.as+' as, '+a.bi+' bırak.'}
 else if(a.t==='shot'){t=a.tg?'Avcı '+ek(nm(a.tg),'i')+' vurdu':'Avcının silahı sustu';sub=a.tg?(s.dead[a.tg]&&s.dead[a.tg].r?'Rolü: <b>'+esc(revealText(s.dead[a.tg]))+'</b>':'Rolü gizli.'):esc(nm(a.who))+' kimseyi vurmadı.'}
-return [`<div class="scr" style="justify-content:center;background:linear-gradient(#0E0C0B,#2A0A10)">${warn}${reclaimB()}${topBar(ph==='shot'?'Son atış':(s.n||1)+'. gün sonu','<span data-tm></span>')}<div class="rise" style="margin:auto 0;display:flex;flex-direction:column;gap:14px"><h1 class="disp" style="font-size:58px">${esc(t)}</h1><p style="margin:0;font-size:16px;color:#CFC6B8">${sub}</p>${deadList()}</div><div class="small mute">Birazdan gece çöküyor…</div>${H}</div>${myBtn}`,'']}
+return [`<div class="scr">${bg('dusk')}${warn}${reclaimB()}${topBar(ph==='shot'?'Son atış':(s.n||1)+'. gün sonu','')}<div class="rise" style="margin:auto 0;display:flex;flex-direction:column;gap:14px">${s.ann&&(s.ann.tg||(s.ann.t!=='shot'&&s.ann.who))?`<div style="width:150px">${house(s.ann.tg||s.ann.who,s.ann.t==='spared'?'lit':'dead')}</div>`:''}<h1 class="disp" style="font-size:48px">${esc(t)}</h1><p style="margin:0;font-size:19px;line-height:1.4">${sub}</p>${deadList()}</div><div class="small mute">Birazdan gece çöküyor… <b data-tm></b></div></div>${H}${myBtn}`,'']}
 if(ph==='hunter'){const mine=s.hunter===me;const tg=s.alive.filter(t=>t!==me);
-if(mine)return [`<div class="scr">${warn}${topBar('Son atış','<span data-tm></span>')}<h1 class="disp" style="font-size:46px;color:var(--red2)">Avcı, son atışın</h1><p class="small">Öldün. Ama tetiği çekebilirsin: yanına kimi alacaksın?</p><div class="grid3">${tg.map(t=>tgtB(t,ui.selK===PK(s)&&ui.sel===t,'')).join('')}</div><button class="btn" data-a="confirm" ${ui.selK===PK(s)&&ui.sel?'':'disabled'} style="margin-top:auto">Ateş et</button></div>`,'night'];
-return [`<div class="scr" style="justify-content:center">${warn}${reclaimB()}<h1 class="disp" style="font-size:54px">${esc(nm(s.hunter))} avcıydı</h1><p class="small mute">Son atışını yapıyor… <span data-tm></span></p>${H}</div>${myBtn}`,'night']}
-if(ph==='end')return [endV(s,warn),''];
+if(mine)return [`<div class="scr">${bg('night')}${warn}${topBar('Son atış','<span data-tm></span>')}<h1 class="disp" style="font-size:46px;color:var(--red2)">Avcı, son atışın</h1><p class="small">Öldün. Ama tetiği çekebilirsin: yanına kimi alacaksın?</p><div class="${koyCls(tg.length)}">${tg.map(t=>tgtB(t,ui.selK===PK(s)&&ui.sel===t,'')).join('')}</div><button class="btn act" data-a="confirm" ${ui.selK===PK(s)&&ui.sel?'':'disabled'} style="margin-top:auto;background:var(--red);color:#fff">Ateş et</button></div>`,'night'];
+return [`<div class="scr" style="justify-content:center">${bg('night')}${warn}${reclaimB()}<h1 class="disp" style="font-size:48px">${esc(nm(s.hunter))} avcıydı</h1><p class="small mute">Son atışını yapıyor… <span data-tm></span></p></div>${H}${myBtn}`,'night']}
+if(ph==='end')return [endV(s,warn),'end'];
 return ['<div class="scr"></div>','']}
-function tgtB(t,sel,tag,dis){return `<button class="tgt ${sel?'sel':''}" data-a="pick" data-v="${esc(t)}" ${dis?'disabled':''}>${ini(t)}<span class="pname">${esc(nm(t))}</span><span class="tag">${tag?esc(tag):'&nbsp;'}</span></button>`}
-function ghostV(s,what){return `<div class="box" style="background:#12111A;position:relative"><b>Ruhlar diyarındasın</b><span class="small" style="color:#B9B5CC">${what} sürüyor. Sen artık izleyicisin; masada konuşma, ipucu verme.</span></div>${deadList()}`}
+function tgtB(t,sel,tag,dis){return evB(t,sel?'sel':'lit',{a:'pick',sel,dis,note:tag||(sel?'seçtin':'')})}
+/* gecenin köyü: seçilebilen evler düğme, diğerleri (sen, kan kardeşin, sönenler) yalnızca görünür */
+function nightKoy(s,cands,mk){const vs=villagers(s);const al=(MY&&MY.role==='vampir'&&MY.allies)||[];return `<div class="${koyCls(vs.length)}">${vs.map(t=>cands.includes(t)?mk(t):!s.alive.includes(t)?evB(t,'dead',{off:true,note:'ışığı söndü'}):evB(t,al.includes(t)||(t===UID&&MY&&MY.role==='vampir')?'ally':'lit',{note:t===UID?'sen':al.includes(t)?'kan kardeşin':''})).join('')}</div>`}
+function ghostV(s,what){return `<h1 class="disp" style="font-size:32px">Senin ışığın söndü</h1><p style="margin:0;font-size:18px;color:#DCE4DA">${what} sürüyor. Artık izleyicisin; masada konuşma, ipucu verme.</p>${nightKoy(s,[],()=>'')}${Object.values(s.dead||{}).some(d=>d.r)?deadList():''}`}
 function nightV(s){if(!MY)return '<div class="small mute pulse" style="text-align:center">Rolün yükleniyor…</div>';const r=MY.role;const K=PK(s);const sel=ui.selK===K?ui.sel:null;const sent=ui.sent&&ui.sent.k===K?ui.sent:null;const me=UID;
-let title='Şüphelendiğin kişiyi işaretle',note='Rolün olmasa da herkes gibi seçim yap; böylece kimse kimin rolü olduğunu anlayamaz. Bu seçim oyunu etkilemez.',cands=s.alive.filter(t=>t!==me),tag=()=>'',btn='İşaretle',extra='',color='#EDE6DA',dis=()=>false;
-if(r==='vampir'){if(MY.noKill){title=MY.allies.length?'Kan kardeşinle tanış':'İlk gecen';note='İlk gece kimse ölmez. '+(MY.allies.length?'Diğer vampir: '+nNames(MY.allies)+'.':'Bu oyunda tek vampir sensin.')+' Yine de birini işaretle.'}else{title='Kurbanını seç';color='var(--red2)';btn='Isır';cands=s.alive.filter(t=>t!==me&&!MY.allies.includes(t));
+let title='Şüphelendiğin kişiyi işaretle',note='Rolün olmasa da herkes gibi seçim yap; böylece kimse kimin rolü olduğunu anlayamaz. Bu seçim oyunu etkilemez.',cands=s.alive.filter(t=>t!==me),tag=()=>'',btn='İşaretle',extra='',color='#EFE8D2',dis=()=>false;
+if(r==='vampir'){if(MY.noKill){title=MY.allies.length?'Kan kardeşinle tanış':'İlk gecen';note='İlk gece kimse ölmez. '+(MY.allies.length?'Diğer vampir: '+nNames(MY.allies)+'.':'Bu oyunda tek vampir sensin.')+' Yine de birini işaretle.'}else{title='Kimin ışığı sönsün?';color='var(--red2)';btn='Seç';cands=s.alive.filter(t=>t!==me&&!MY.allies.includes(t));
 const picks=MY.picks||{};tag=t=>{const by=Object.keys(picks).filter(v=>picks[v]===t);return by.length?(by.length+'/'+s.alive.filter(x=>x===me||MY.allies.includes(x)).length+' · '+by.map(v=>v===me?'sen':nm(v)).join(', ')):''};
 const others=MY.allies.filter(a=>s.alive.includes(a));note=others.length?'Diğer vampirlerin seçimini canlı görüyorsun. Anlaşamazsanız kura çekilir.':'Tek başınasın, seçimin kesin.';
-extra=MY.allies.length?`<div class="small" style="color:#B9B5CC;position:relative">Kan kardeşlerin: ${MY.allies.map(a=>esc(nm(a))+(s.alive.includes(a)?'':' ✕')).join(', ')}</div>`:''}}
-else if(r==='doktor'){title='Kimi koruyacaksın?';color='#8DB8F0';btn='Koru';cands=s.alive.filter(t=>CFG().docSelf||t!==me);dis=t=>t===MY.lastProt;tag=t=>t===MY.lastProt?'dün korundu':(t===me?'sen':'');note='Koruduğun kişi bu gece ölmez. Aynı kişiyi iki gece üst üste koruyamazsın.'}
-else if(r==='kahin'){title='Kime bakacaksın?';color='#8DB8F0';btn='Bak';note='Sonuç sabah sadece sana görünür.';const seen=MY.seen||[];tag=t=>{const x=seen.filter(y=>y.t===t).pop();return x?(x.v?'VAMPİR':'temiz'):''}}
-else if(r==='cadi'){title='İksirlerin';color='#C9A2F2';btn='Onayla';note='Zehir için bir kişi seç. İksir kullanmak istemiyorsan boş bırakıp onayla.';
-const vt=MY.vt;extra=`<div class="box" style="background:#12111A;position:relative"><div class="mono" style="color:#8E8AA3">Vampirlerin hedefi</div><div style="font-size:17px"><b>${vt?esc(nm(vt)):(MY.noKill?'İlk gece saldırı yok':'Henüz seçmediler…')}</b></div>${MY.heal&&vt?`<button class="chip" data-a="wsave" style="color:#fff;${ui.selK===K&&ui.witchSave?'background:#7A1FA2;border-color:#7A1FA2':''}">${ui.selK===K&&ui.witchSave?'✓ Hayat iksiri kullanılacak':'Hayat iksiriyle kurtar'}</button>`:`<span class="small" style="color:#8E8AA3">${MY.heal?'Hedef belli olunca kurtarabilirsin.':'Hayat iksirin kullanıldı.'}</span>`}${sent&&sent.x&&sent.x.save&&sent.x.for!==vt?'<b class="small" style="color:var(--amber)">Vampirler hedef değiştirdi. Kurtarmak istiyorsan yeniden onayla.</b>':''}<div class="small" style="color:#8E8AA3">Ölüm iksiri: ${MY.poison?'var · aşağıdan zehirleyeceğin kişiye dokun':'kullanıldı'}</div></div>`;
+extra=MY.allies.length?`<div class="small" style="color:#DCE4DA;position:relative">Kan kardeşlerin: ${MY.allies.map(a=>esc(nm(a))+(s.alive.includes(a)?'':' ✕')).join(', ')}</div>`:''}}
+else if(r==='doktor'){title='Kimi koruyacaksın?';color='#BFE0DC';btn='Koru';cands=s.alive.filter(t=>CFG().docSelf||t!==me);dis=t=>t===MY.lastProt;tag=t=>t===MY.lastProt?'dün korundu':(t===me?'sen':'');note='Koruduğun kişi bu gece ölmez. Aynı kişiyi iki gece üst üste koruyamazsın.'}
+else if(r==='kahin'){title='Kime bakacaksın?';color='#BFE0DC';btn='Bak';note='Sonuç sabah sadece sana görünür.';const seen=MY.seen||[];tag=t=>{const x=seen.filter(y=>y.t===t).pop();return x?(x.v?'vampir':'temiz'):''}}
+else if(r==='cadi'){title='İksirlerin';color='#D9CFE6';btn='Onayla';note='Zehir için bir kişi seç. İksir kullanmak istemiyorsan boş bırakıp onayla.';
+const vt=MY.vt;extra=`<div class="box" ><div class="mono" style="color:#C9D6CC">Vampirlerin hedefi</div><div style="font-size:17px"><b>${vt?esc(nm(vt)):(MY.noKill?'İlk gece saldırı yok':'Henüz seçmediler…')}</b></div>${MY.heal&&vt?`<button class="chip" data-a="wsave" style="${ui.selK===K&&ui.witchSave?'background:var(--bone);color:#16292A;border-color:var(--bone)':''}">${ui.selK===K&&ui.witchSave?'✓ Hayat iksiri kullanılacak':'Hayat iksiriyle kurtar'}</button>`:`<span class="small" style="color:#C9D6CC">${MY.heal?'Hedef belli olunca kurtarabilirsin.':'Hayat iksirin kullanıldı.'}</span>`}${sent&&sent.x&&sent.x.save&&sent.x.for!==vt?'<b class="small" style="color:var(--amber)">Vampirler hedef değiştirdi. Kurtarmak istiyorsan yeniden onayla.</b>':''}<div class="small" style="color:#C9D6CC">Ölüm iksiri: ${MY.poison?'var · aşağıdan zehirleyeceğin kişiye dokun':'kullanıldı'}</div></div>`;
 cands=MY.poison?s.alive.filter(t=>t!==me):[];tag=t=>ui.selK===K&&ui.witchPoison===t?'ZEHİR':'';
-return `<h1 class="disp" style="font-size:34px;color:${color};position:relative">${title}</h1>${extra}<div class="grid3" style="position:relative">${cands.map(t=>`<button class="tgt ${ui.selK===K&&ui.witchPoison===t?'sel':''}" data-a="wpoison" data-v="${t}">${ini(t)}<span class="pname">${esc(nm(t))}</span><span class="tag">${tag(t)||'&nbsp;'}</span></button>`).join('')}</div>
-${sentNote(sent)}<button class="btn" data-a="confirm" style="margin-top:auto;position:relative;background:#7A1FA2">${sent?'Güncelle':btn}</button><div class="small" style="color:#9A96AE;text-align:center;position:relative">${note}</div>`}
-return `<h1 class="disp" style="font-size:34px;color:${color};position:relative">${title}</h1>${extra}<div class="grid3" style="position:relative">${cands.map(t=>tgtB(t,sel===t,tag(t),dis(t))).join('')}</div>
-${sentNote(sent)}<button class="btn" data-a="confirm" ${sel?'':'disabled'} style="margin-top:auto;position:relative;${r==='vampir'?'':'background:#2A2740'}">${sent?'Değiştir: ':''}${sel?esc(btn+' · '+nm(sel)):btn}</button><div class="small" style="color:#9A96AE;text-align:center;position:relative">${note}</div>`}
-function sentNote(sent){if(!sent)return '';const t=sent.t?nm(sent.t):null;return `<div class="small" style="color:#7FD49A;position:relative;text-align:center">✓ Seçimin gönderildi${t?': '+esc(t):''}. Süre bitene kadar değiştirebilirsin.</div>`}
+return `<h1 class="disp" style="font-size:34px;color:${color}">${title}</h1>${extra}${nightKoy(s,cands,t=>{const on=ui.selK===K&&ui.witchPoison===t;return evB(t,on?'sel':'lit',{a:'wpoison',sel:on,note:on?'zehirlenecek':''})})}
+${sentNote(sent)}<button class="btn act" data-a="confirm" style="margin-top:auto">${sent?'Güncelle':btn}</button><div class="small" style="color:#C9D6CC;text-align:center;position:relative">${note}</div>`}
+return `<h1 class="disp" style="font-size:34px;color:${color}">${title}</h1>${extra}${nightKoy(s,cands,t=>tgtB(t,sel===t,tag(t),dis(t)))}
+${sentNote(sent)}<button class="btn act" data-a="confirm" ${sel?'':'disabled'} style="margin-top:auto;${r==='vampir'&&sel?'background:var(--red);color:#fff':''}">${sel?esc(ek(nm(sel),btn==='Bak'?'e':'i')+' '+btn.toLocaleLowerCase('tr')):btn}</button><div class="small" style="color:#C9D6CC;text-align:center;position:relative">${note}</div>`}
+function sentNote(sent){if(!sent)return '';const t=sent.t?nm(sent.t):null;return `<div class="small" style="color:#BFE0DC;position:relative;text-align:center">✓ Seçimin gönderildi${t?': '+esc(t):''}. Süre bitene kadar değiştirebilirsin.</div>`}
 function dayV(s,warn,H){const ph=s.ph;const c=CFG();const K=PK(s);const me=UID;const alive_=amAlive();const last=s.ann;
 const head=ph==='day'?'Tartışma':ph==='vote'?(s.rev?'İkinci tur':'Kim asılsın?'):ph==='defense'?'Savunma':'Karar: as mı, bırak mı?';
 let body='';
-if(ph==='day'){body=`<div class="mono mute">Hayatta olanlar · ${s.alive.length}</div><div class="grid2">${s.alive.map(t=>`<div class="ptile" style="border-color:#C9BFB0">${ini(t)}<span class="pname">${esc(nm(t))}</span>${s.mu===t?'<span class="dead-badge" style="margin-left:auto">MUHTAR</span>':''}</div>`).join('')}</div>${deadList()}
+if(ph==='day'){body=`<div class="${koyCls(villagers(s).length)}">${villagers(s).map(t=>s.alive.includes(t)?evB(t,'day',{note:s.mu===t?'muhtar':t===me?'sen':''}):evB(t,'dday',{off:true,note:'söndü'+(s.dead[t]&&s.dead[t].r?', '+revealText(s.dead[t]).toLocaleLowerCase('tr'):'')})).join('')}</div>
 ${c.mode==='uzak'?chatV(alive_):`<div class="small mute">Masa modu: tartışma yüz yüze. Kim ne dedi, kim sustu, dikkat et.</div>`}`}
 else if(ph==='vote'){const T=voteTally(s);const v=room.v||{};const mine=v[me]&&v[me].k===K?v[me].t:null;const cands=s.cands||s.alive;const maxc=Math.max(1,...Object.values(T.cnt));
-body=`<div class="row sp"><span class="mono mute">${T.voted}/${s.alive.length} oy verdi</span><span class="mono mute">En çok oy alan asılır</span></div><div style="display:flex;flex-direction:column;gap:8px">${cands.filter(t=>s.alive.includes(t)).map(t=>{const n=T.cnt[t]||0;const sel=(ui.selK===K?ui.sel:mine)===t;const by=(T.by[t]||[]).map(x=>nm(x)+(s.mu===x?' ×2':''));return `<button class="vrow ${sel?'sel':''}" data-a="vote" data-v="${t}" ${!alive_||t===me||mine?'disabled':''} style="opacity:1"><span class="bar ${n>=maxc&&n>0?'hot':''}" style="width:${Math.round(n/maxc*100)}%"></span>${ini(t)}<span style="flex:1;display:flex;flex-direction:column;min-width:0"><span style="font-size:16px;font-weight:600">${esc(nm(t))}${t===me?' (sen)':''}${s.mu===t?' · muhtar':''}</span><span class="mono" style="font-size:10px;letter-spacing:0;color:#5E564C;text-transform:none">${by.length?esc(by.join(' · ')):'oy yok'}</span></span><span class="cnt">${n}</span></button>`}).join('')}</div>
+body=`<div>Oy veren: ${T.voted}/${s.alive.length}. En çok oy alan asılır.</div><div class="${koyCls(cands.length,1)}">${cands.filter(t=>s.alive.includes(t)).map(t=>{const n=T.cnt[t]||0;const sel=(ui.selK===K?ui.sel:mine)===t;const by=(T.by[t]||[]).map(x=>nm(x)+(s.mu===x?' ×2':''));return evB(t,sel?'sel':'day',{a:'vote',sel,dis:!alive_||t===me||mine,n:n||'',hot:n>=maxc&&n>0,note:[t===me?'sen':'',s.mu===t?'muhtar':'',by.length?by.join(', '):'oy yok'].filter(Boolean).join(' · ')})}).join('')}</div>
 ${T.abst?`<div class="small mute">Çekimser: ${T.abst}</div>`:''}
-${alive_?(mine?`<div class="box" style="align-items:center"><b>Oyun kilitlendi${mine==='_'?': çekimser':': '+esc(nm(mine))}</b><span class="small mute">Diğerleri bekleniyor…</span></div>`:`<div class="grid2"><button class="btn ghost sm" data-a="abstain" style="color:var(--ink)">Çekimser</button><button class="btn ink sm" data-a="lockvote" ${ui.selK===K&&ui.sel&&ui.sel!=='_'?'':'disabled'}>Oyumu kilitle</button></div>`):''}`}
-else if(ph==='defense'){body=`<div class="box rise" style="align-items:center;text-align:center;padding:24px">${ini(s.cand)}<h2 class="disp" style="font-size:48px">${esc(nm(s.cand))}</h2><div class="small">${s.votes||''} oyla sanık sandalyesinde. ${s.cand===me?'<b>Şimdi konuş. Kendini savun.</b>':'Sadece o konuşuyor. Dinle.'}</div></div>${isHost()?`<button class="chip" data-a="skip" style="height:44px">Savunmayı bitir</button>`:''}${c.mode==='uzak'?chatV(alive_&&s.cand===me):''}`}
+${alive_?(mine?`<div class="box" style="align-items:center"><b>Oyun kilitlendi${mine==='_'?': çekimser':': '+esc(nm(mine))}</b><span class="small mute">Diğerleri bekleniyor…</span></div>`:`<div class="grid2 act"><button class="btn ghost sm" data-a="abstain">Çekimser</button><button class="btn ink sm" data-a="lockvote" ${ui.selK===K&&ui.sel&&ui.sel!=='_'?'':'disabled'}>${ui.selK===K&&ui.sel&&ui.sel!=='_'?esc(ek(nm(ui.sel),'e'))+' oy ver':'Oy ver'}</button></div>`):''}`}
+else if(ph==='defense'){body=`<div class="box rise" style="align-items:center;text-align:center;padding:20px"><div style="width:120px">${house(s.cand,'day')}</div><h2 class="disp" style="font-size:48px">${esc(nm(s.cand))}</h2><div class="small">${s.votes||''} oyla sanık sandalyesinde. ${s.cand===me?'<b>Şimdi konuş. Kendini savun.</b>':'Sadece o konuşuyor. Dinle.'}</div></div>${isHost()?`<button class="chip" data-a="skip" style="height:44px">Savunmayı bitir</button>`:''}${c.mode==='uzak'?chatV(alive_&&s.cand===me):''}`}
 else if(ph==='verdict'){const v=room.v||{};const mine=v[me]&&v[me].k===K?v[me].t:null;const cnt={as:0,birak:0};let n=0;for(const t of s.alive){if(t===s.cand)continue;const x=v[t];if(x&&x.k===K){n++;cnt[x.t]=(cnt[x.t]||0)+(s.mu===t?2:1)}}
-body=`<div class="box" style="align-items:center;text-align:center">${ini(s.cand)}<h2 class="disp" style="font-size:44px">${esc(nm(s.cand))}</h2><div class="mono mute">${n}/${s.alive.length-1} karar verdi · as ${cnt.as} · bırak ${cnt.birak}</div></div>
-${alive_&&s.cand!==me?(mine?`<div class="box" style="align-items:center"><b>Kararın: ${mine==='as'?'AS':'BIRAK'}</b></div>`:`<div class="grid2"><button class="btn ink" data-a="verd" data-v="birak">Bırak</button><button class="btn" data-a="verd" data-v="as">As</button></div>`):'<div class="small mute">Köy karar veriyor…</div>'}`}
+body=`<div class="box" style="align-items:center;text-align:center"><div style="width:110px">${house(s.cand,'day')}</div><h2 class="disp" style="font-size:44px">${esc(nm(s.cand))}</h2><div class="mono mute">${n}/${s.alive.length-1} karar verdi · as ${cnt.as} · bırak ${cnt.birak}</div></div>
+${alive_&&s.cand!==me?(mine?`<div class="box" style="align-items:center"><b>Kararın: ${mine==='as'?'AS':'BIRAK'}</b></div>`:`<div class="grid2"><button class="btn ink" data-a="verd" data-v="birak">Bırak</button><button class="btn kir" data-a="verd" data-v="as">As</button></div>`):'<div class="small mute">Köy karar veriyor…</div>'}`}
 const mu=MY&&MY.role==='muhtar'&&alive_&&!s.mu&&(ph==='day'||ph==='vote');
-return `<div class="scr light">${warn}${reclaimB()}<div class="top mono" style="border-bottom:2px solid var(--ink);padding-bottom:8px"><span>Köy gazetesi · ${s.n||1}. gün</span><span style="color:var(--red)">${ph==='day'?'':'⏱ '}<span data-tm></span></span></div>
-<h1 class="disp" style="font-size:40px">${head}</h1>${!alive_?'<div class="box"><b>Öldün.</b><span class="small">Oy veremez, konuşamazsın. İzlemeye devam et.</span></div>':''}${body}
-<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">${mu?`<button class="chip" data-a="mu" style="height:44px">${svg(ICO.seal,14)} Muhtar olduğumu açıkla</button>`:''}${ph==='day'&&isHost()?`<button class="btn ink sm" data-a="skip">Oylamaya geç</button>`:''}${H}</div></div>`}
+return `<div class="scr light">${bg('day')}${warn}${reclaimB()}<div class="row sp" style="align-items:flex-end"><div><div>${s.n||1}. gün, meydan</div><h1 class="disp" style="font-size:38px">${head}</h1></div><span class="disp" style="font-size:38px;color:#7E3A3A;flex:none" data-tm></span></div>${!alive_?'<div class="box"><b>Senin ışığın söndü.</b><span class="small">Oy veremez, konuşamazsın. İzlemeye devam et.</span></div>':''}${body}
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">${mu?`<button class="chip" data-a="mu" style="height:44px">${svg(ICO.seal,14)} Muhtar olduğumu açıkla</button>`:''}${ph==='day'&&isHost()?`<button class="btn ink sm" data-a="skip">Oylamaya geç</button>`:''}</div></div>${H}`}
 function chatV(alive_){const msgs=Object.values(room.c||{}).filter(m=>m&&m.g===S().gid).sort((a,b)=>(a.t||0)-(b.t||0)).slice(-60);
-return `<div class="box" style="gap:10px"><div class="mono mute">Köy meydanı</div><div class="chat">${msgs.length?msgs.map(m=>`<div><b>${esc(nm(m.u))}:</b> ${esc(m.m)}</div>`).join(''):'<span class="small mute">Henüz kimse konuşmadı.</span>'}</div>${alive_?`<div class="row"><input id="msg" maxlength="240" autocomplete="off" placeholder="Bir şey yaz…" value="${esc(ui.draft)}" style="flex:1;min-width:0;height:44px;border:1px solid var(--ink);background:transparent;padding:0 10px;font-size:16px;color:var(--ink);border-radius:0"><button class="chip" data-a="chat" style="height:44px">Gönder</button></div>`:''}</div>`}
-function endV(s,warn){const e=s.end||{};const R=e.roles||{};const w=s.winner;const win=w==='v'?'Vampirler<br><span style="color:var(--red2)">kazandı</span>':w==='k'?'Köy<br><span style="color:#8DB8F0">kazandı</span>':'Soytarı<br><span style="color:var(--amber)">kazandı</span>';
+return `<div class="box" style="gap:10px"><div class="mono mute">Köy meydanı</div><div class="chat">${msgs.length?msgs.map(m=>`<div><b>${esc(nm(m.u))}:</b> ${esc(m.m)}</div>`).join(''):'<span class="small mute">Henüz kimse konuşmadı.</span>'}</div>${alive_?`<div class="row"><input id="msg" maxlength="240" autocomplete="off" placeholder="Bir şey yaz…" value="${esc(ui.draft)}" style="flex:1;min-width:0;height:48px;border:1px solid #7F968C;background:#F3F5EE;padding:0 12px;font-size:17px;font-family:inherit;color:var(--ink);border-radius:12px"><button class="chip" data-a="chat" style="height:44px">Gönder</button></div>`:''}</div>`}
+function endV(s,warn){const e=s.end||{};const R=e.roles||{};const w=s.winner;const win=w==='v'?'Vampirler<br><span style="color:var(--red2)">kazandı</span>':w==='k'?'Köy<br><span style="color:#BFE0DC">kazandı</span>':'Soytarı<br><span style="color:var(--amber)">kazandı</span>';
 const mine=R[UID];const iWon=mine&&((w==='v'&&mine==='vampir')||(w==='k'&&ROLES[mine].tk==='k')||(w==='s'&&s.jester===UID));
 const order=Object.keys(R).sort((a,b)=>RORDER.indexOf(R[a])-RORDER.indexOf(R[b]));
-return `<div class="scr">${warn}${reclaimB()}${topBar(esc(vName())+' · oyun bitti',iWon?'<span style="color:#7FD49A">Kazandın</span>':'')}<h1 class="disp" style="font-size:72px">${win}</h1>
-<div class="cast">${order.map(t=>`<div class="${ROLES[R[t]].tk==='v'?'v':ROLES[R[t]].tk==='s'?'s':''} ${s.alive.includes(t)?'':'dead'}"><span class="pname" style="font-size:14px">${esc(nm(t))}${s.alive.includes(t)?'':' ✕'}</span><span class="mono" style="font-size:9px;letter-spacing:1px">${ROLES[R[t]].ad}</span></div>`).join('')}</div>
-<div class="disp" style="font-size:22px;margin-top:4px">Aslında ne oldu?</div><div class="tl">${(e.hist||[]).map(x=>`<div class="${/GECE/.test(x)?'':'d'}"><div class="small">${esc(x)}</div></div>`).join('')}</div>
+return `<div class="scr">${bg('dusk')}${warn}${reclaimB()}${topBar(esc(vName())+', oyun bitti','')}<h1 class="disp" style="font-size:56px;padding-right:60px">${win}</h1>${mine?`<p style="margin:0;font-size:19px">${iWon?'Sen de kazandın.':'Bu sefer olmadı.'} Rolün ${ROLES[mine].ad.toLocaleLowerCase('tr')} idi.</p>`:''}
+<div class="cast ${koyCls(order.length)}">${order.map(t=>evB(t,s.alive.includes(t)?(R[t]==='vampir'?'ally':'lit'):'dead',{off:!s.alive.includes(t),note:ROLES[R[t]].ad.toLocaleLowerCase('tr')})).join('')}</div>
+<div class="disp" style="font-size:28px;margin-top:6px">Aslında ne oldu?</div><div class="tl">${(e.hist||[]).map(x=>`<div class="${/GECE/.test(x)?'':'d'}"><div class="small">${esc(x.replace(/^(\d+)\. GECE · /,'$1. gece: ').replace(/^(\d+)\. GÜN · /,'$1. gün: '))}</div></div>`).join('')}</div>
 <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">${talkInline()}${isHost()?`<div class="grid2"><button class="btn ghost sm" data-a="leave">Odayı kapat</button><button class="btn sm" data-a="rematch">Rövanş</button></div>`:`<div class="box" style="align-items:center"><span class="small pulse">Ev sahibi rövanşı başlatınca lobiye dönersin.</span></div><button class="chip" data-a="leave" style="border:0;color:var(--mute)">Köyden ayrıl</button>`}</div></div>`}
 
 /* test kancası (yalnızca yerel) */
