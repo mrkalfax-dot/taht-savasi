@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1LRuqcetKEkzSg3m4ICYujJ0Zxdc+YkucrlUPNxPyZg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rP4W2Vopnnc6D4GfrxA+JXS+yjWKON0yJx3RaXhaKoI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src data: blob:; connect-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com wss://*.firebasedatabase.app; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -492,11 +492,11 @@ case 'preset':{const c=CFG();c.preset=v;c.auto=true;c.roles=null;if(v==='hizli')
 case 'pm':{const c=CFG();const n=players().length;const r=rolesFor(c,n);const [k,d]=v.split(':');r[k]=Math.min(16,Math.max(0,(r[k]||0)+(+d)));if(k==='vampir'&&r.vampir<1)r.vampir=1;c.roles=r;c.auto=false;saveCfg(c);break}
 case 'cfg':{const c=CFG();const [k,val]=v.split(':');c[k]=val==='true'?true:val==='false'?false:isNaN(+val)?val:+val;saveCfg(c);break}
 case 'pick':ui.sel=v;ui.selK=PK(s);render();break;
-case 'confirm':if(s.ph==='night'){const x=MY&&MY.role==='cadi'?{save:ui.witchSave,for:ui.witchSave?(MY.vt||null):null,poison:ui.witchPoison}:null;sendAct(ui.selK===PK(s)?ui.sel:null,x)}else if(s.ph==='hunter')sendAct(ui.selK===PK(s)?ui.sel:null);break;
-case 'wsave':ui.witchSave=!ui.witchSave;ui.selK=PK(s);render();break;
-case 'wpoison':ui.witchPoison=ui.witchPoison===v?null:v;ui.selK=PK(s);render();break;
+case 'confirm':if(s.ph==='night'){const x=MY&&MY.role==='cadi'?(w=>({save:w&&ui.witchSave,for:w&&ui.witchSave?(MY.vt||null):null,poison:w?ui.witchPoison:null}))(ui.selK===PK(s)):null;sendAct(ui.selK===PK(s)?ui.sel:null,x)}else if(s.ph==='hunter')sendAct(ui.selK===PK(s)?ui.sel:null);break;
+case 'wsave':if(ui.selK!==PK(s)){ui.witchSave=false;ui.witchPoison=null;ui.sel=null}ui.witchSave=!ui.witchSave;ui.selK=PK(s);render();break;
+case 'wpoison':if(ui.selK!==PK(s)){ui.witchSave=false;ui.witchPoison=null;ui.sel=null}ui.witchPoison=ui.witchPoison===v?null:v;ui.selK=PK(s);render();break;
 case 'vote':ui.sel=v;ui.selK=PK(s);render();break;
-case 'lockvote':sendVote(ui.selK===PK(s)&&ui.sel?ui.sel:'_');break;
+case 'lockvote':if(ui.selK===PK(s)&&ui.sel)sendVote(ui.sel);else toast('Önce bir kişi seç');break;
 case 'abstain':ui.sel='_';ui.selK=PK(s);sendVote('_');break;
 case 'verd':sendVote(v);break;
 case 'ready':ready();break;case 'mu':revealMu();break;case 'skip':skipPhase();break;
@@ -507,7 +507,7 @@ document.addEventListener('input',e=>{if(e.target.id==='nm')ui.name=e.target.val
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='msg'){e.preventDefault();sendChat()}if(e.key==='Enter'&&e.target.id==='gcode'){e.preventDefault();openCode(e.target.value)}if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();(CODE?joinRoom:createRoom)()}});
 /* resetler: aşama değişince seçim temizlenir */
 let lastHostSeen=null;setInterval(()=>{const h=INFO().host;if(lastHostSeen&&h&&h!==lastHostSeen){const s=S();if(ui.sent&&s&&ui.sent.k===PK(s)&&(s.ph==='night'||s.ph==='hunter')){const x=ui.sent;ui.sent=null;setTimeout(()=>sendAct(x.t,x.x),1500)}const mv=s&&room.v&&room.v[UID];if(mv&&mv.k===PK(s)&&(s.ph==='vote'||s.ph==='verdict')){setTimeout(async()=>{try{const r=await voteRec(mv.t);if(r.k===mv.k)await fb('PUT',RP+'/v/'+UID,r)}catch(e){}},1500)}if(h===UID)toast('Artık bu köyün yöneticisisin')}lastHostSeen=h||lastHostSeen},700);
-let lastK='';setInterval(()=>{const s=S();const k=PK(s);if(k!==lastK){lastK=k;ui.sel=null;ui.witchSave=false;ui.witchPoison=null;ui.sent=null;if(s&&s.ph!=='end')schedule();keepAwake()}},300);
+let lastK='';setInterval(()=>{const s=S();const k=PK(s);if(k!==lastK){lastK=k;/* yeni aşamada yapılmış seçimlere dokunma */if(ui.selK!==k){ui.sel=null;ui.witchSave=false;ui.witchPoison=null}if(ui.sent&&ui.sent.k!==k)ui.sent=null;if(s&&s.ph!=='end')schedule();keepAwake()}},300);
 
 /* ---------- ekranlar ---------- */
 function talkInline(){const m=VO.mode();if(!m||LS.get('vk_vmsg')==='0')return '';return `<button class="btalk" data-talk="1" aria-label="Basılı tut, konuş">${svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',16)} Basılı tut, konuş</button>`}
