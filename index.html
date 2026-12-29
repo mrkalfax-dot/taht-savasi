@@ -2950,6 +2950,8 @@ ${hist.length?`<div class="plh">SKOR</div><div class="plist">${hist.map((h,k)=>`
 <div class="sub" style="text-align:center;font-size:11px;opacity:.55;margin-top:8px">Sadece okunur. Odadakiler izlendiğini görmez.</div>`}
 /* ----- Sahip: engel ----- */
 async function banSet(v,on){if(on)await fb('PUT',BANP+'/'+v.u,{n:v.n||'',d:v.d||'',t:TS});else await fb('DELETE',BANP+'/'+v.u);const o=OTC.vis;if(o){if(on)o.d.BN[v.u]={n:v.n||'',d:v.d||'',t:Date.now()};else delete o.d.BN[v.u];o.t=0}}
+/* internet kısa süre koparsa birkaç kez daha dener; sunucunun açık cevabında (oda yok vb.) beklemez */
+async function tekrarDene(f){for(let i=0;;i++){try{return await f()}catch(e){if((e&&e.status)||i>=4)throw e;PERDE.on('Bağlantı bekleniyor…',15000);await nsleep(2500)}}}
 async function fb(method,path,body){let last;for(let t=0;t<3;t++){const ac=typeof AbortController!=='undefined'?new AbortController():null;const to=ac?setTimeout(()=>{try{ac.abort()}catch(e){}},12000):0;try{const r=await fetch(FB+path+'.json',{method,signal:ac?ac.signal:undefined,headers:body===undefined?{}:{'content-type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});if(!r.ok)throw E('Sunucu hatası '+r.status,r.status);return await r.json()}catch(e){last=e;if(e.status&&e.status<500)break;await nsleep(400*(t+1))}finally{clearTimeout(to)}}throw last&&last.status?last:E('Bağlantı sorunu, internetini kontrol et',503)}
 const MY={round:-1,l:[],chain:Promise.resolve()};
 function sortedP(p){return Object.keys(p||{}).map(k=>({tok:k,name:[...String(p[k].name||'?')].slice(0,14).join(''),ts:+p[k].ts||0})).sort((a,b)=>a.ts-b.ts||(a.tok<b.tok?-1:1))}
@@ -3007,7 +3009,7 @@ ingest(moves){for(const m of moves){const a=(this.q[m.seat]=this.q[m.seat]||[]);
 try{if(this.on&&G&&!G.over&&!this.replay){let bk=0;for(const i in this.q){const pl=G.players[i];if(pl)bk+=Math.max(0,this.q[i].length-(pl.ni||0))}if(bk>0)rush();if(bk>2){this.replay=true;CFG.fast=true;PERDE.on('Oyuna yetişiliyor…',8000)}}}catch(e){}},
 live(){if(this.replay){this.replay=false;CFG.fast=false;if(G){render();renderStage(null,null)}if(!document.hidden)PERDE.off()}},
 async post(seat,n,data){const c=this.code;let warned=false;for(let t=0;;t++){if(this.code!==c)return;try{await api('move',{code:this.code,token:this.token,n,data});if(warned)toast('Bağlantı geri geldi');return}catch(e){if(e.status===403){toast(e.message);return}if(t===2&&!warned){warned=true;toast('Bağlantı zayıf — hamlen gönderiliyor…')}await new Promise(r=>setTimeout(r,Math.min(8000,800*(t+1))))}}},
-async sync(){if(!this.code)return;try{const st=await api('state?code='+this.code+'&since='+(this.round===null?0:this.last)+'&round='+this.round);this.apply(st)}catch(e){if(e.status===404){leaveRoom();toast('Oda kapandı');showSetup()}}},
+async sync(){if(!this.code)return;try{const st=await api('state?code='+this.code+'&since='+(this.round===null?0:this.last)+'&round='+this.round);this._yok=0;this.apply(st)}catch(e){if(e.status!==404)return;this._yok=(this._yok|0)+1;if(this._yok<3){const c=this.code;setTimeout(()=>{if(this.code===c)this.sync()},1200);return}this._yok=0;leaveRoom();toast('Oda kapandı');showSetup()}},
 apply(st){const pr=this.room;if(st.room.status==='play'&&st.room.v&&st.room.v>BUILD&&!this._vr&&LS.get('ts_vtry')!==st.room.v){this._vr=1;LS.set('ts_vtry',st.room.v);try{window.__chkVer&&window.__chkVer()}catch(e){}setTimeout(()=>location.replace(location.pathname+'?_v='+st.room.v),1500)}this.room=st.room;this.players=st.players;this.ban=st.ban||[];
 if(st.room.status==='play'&&this.on&&((this.kicked&&this.kicked[this.seat])||this.ban.includes(UID))&&st.room.host!==UID){kickedOut();return}
 if(pr&&G&&this.on&&st.room.status==='play'){if(pr.tsec!==st.room.tsec)toast(`Kurucu hamle süresini ${st.room.tsec} sn yaptı`);if(pr.total!==st.room.total&&MATCH&&st.room.total>=MATCH.n){MATCH.total=st.room.total;toast(`Kurucu maçı ${st.room.total} oyun yaptı`)}}try{CHAT.feed(st.chats||[])}catch(e){}if(st.room.status==='play'&&st.room.round===this.round){const js=st.joins||[],ks=st.kicks||[];if(G&&this.on&&G.tn&&(js.some(j=>!(G.jdone&&G.jdone.has(j.tok))&&j.at<=G.tn)||ks.some(k=>!(G.kdone&&G.kdone.has(k.tok))&&k.at<=G.tn))){setTimeout(()=>location.reload(),200)}this.joins=js;this.kicks=ks;if(st.son)this.son=st.son}
@@ -3376,13 +3378,14 @@ if(!OWNER)ilkEkran()
 const code=qs?qs.trim():(sv&&sv.code);if(sv&&sv.code&&code===sv.code)PERDE.on('Oyuna dönülüyor…',8000);
 if(!OWNER){/* link anahtarı adreste kalır: iPhone ana ekran uygulamasının hafızası ayrıdır, anahtarı ancak adresten öğrenir */
 try{const k=LS.get('ts_lk'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent);if(k&&ios){const l=document.querySelector('link[rel=manifest]');if(l)l.remove()}history.replaceState(null,'',location.pathname+(k&&ios?'?k='+encodeURIComponent(k):''))}catch(e){}
-if(code){try{const room=await fb('GET','/rooms/'+code);if(room&&room.info){let bn=[];try{bn=JSON.parse(room.info.ban||'[]')}catch(e){}if(bn.includes(UID)){LS.set('ts_room','');gateAna('Kurucu seni bu odadan çıkardı.');return}
-const st=room.info.status;let fin=(room.info.done!=null&&room.info.done===room.info.round&&Date.now()-(room.info.dt||0)>30*6e4)||Date.now()-(room.info.t||0)>3*36e5;try{const K=LS.get('ts_kod');if(!fin&&K){const ti=await fb('GET','/rooms/'+kodTid(K)+'/info');if(ti&&ti.cur&&ti.cur!==code)fin=true}}catch(e){}let pl=[];try{pl=JSON.parse(room.info.pl||'[]')}catch(e){}
+if(code){let kop=false;try{const room=await tekrarDene(()=>fb('GET','/rooms/'+code));if(room&&room.info){let bn=[];try{bn=JSON.parse(room.info.ban||'[]')}catch(e){}if(bn.includes(UID)){LS.set('ts_room','');gateAna('Kurucu seni bu odadan çıkardı.');return}
+const st=room.info.status;let fin=(room.info.done!=null&&room.info.done===room.info.round&&Date.now()-(room.info.dt||0)>30*6e4)||Date.now()-(room.info.t||0)>3*36e5;/* başka bir kod kayıtlı diye süren oyundan çıkarılmaz; yalnız biten oyunda yeni odaya bakılır */
+try{const K=LS.get('ts_kod');if(!fin&&K&&room.info.host!==UID&&room.info.status==='play'&&room.info.done===room.info.round){const ti=await fb('GET','/rooms/'+kodTid(K)+'/info');if(ti&&ti.cur&&ti.cur!==code)fin=true}}catch(e){}let pl=[];try{pl=JSON.parse(room.info.pl||'[]')}catch(e){}
 const member=st==='play'&&!fin&&(pl.some(x=>x.tok===UID)||joinsOf(room).some(x=>x.tok===UID));const inLobby=st==='lobby'&&room.p&&room.p[UID];
-if(member||inLobby){await enterRoom(code,-1,UID);return}}}catch(e){}LS.set('ts_room','')}
+if(member||inLobby){await enterRoom(code,-1,UID);return}}}catch(e){kop=!(e&&e.status)}if(kop){PERDE.off();gateAna('Bağlantı kurulamadı. Oyuna dönmek için sayfayı yenile.');return}LS.set('ts_room','')}
 if(!G&&yarim())return;ilkEkran();return}
 if(!code&&yarim())return;
-if(code){try{if(sv&&sv.code===code){try{const r=await api('join',{code,name:LS.get('ts_name')||''});await enterRoom(r.code,r.seat,r.token);return}catch(e){if(e.status===404||e.status===403)throw e}}
+if(code){try{if(sv&&sv.code===code){try{const r=await tekrarDene(()=>api('join',{code,name:LS.get('ts_name')||''}));await enterRoom(r.code,r.seat,r.token);return}catch(e){if(!e.status||e.status===404||e.status===403)throw e}}
 const room=await fb('GET','/rooms/'+code);if(!room||!room.info)throw E('Bu davet artık geçerli değil.',404);
 {let bn=[];try{bn=JSON.parse(room.info.ban||'[]')}catch(e){}if(bn.includes(UID))throw E('Kurucu seni bu odadan çıkardı.',403)}
 if(room.info.status!=='lobby'){let pl=[];try{pl=JSON.parse(room.info.pl||'[]')}catch(e){}const jn=joinsOf(room);
@@ -3391,7 +3394,7 @@ if(pl.length){let bn=[];try{bn=JSON.parse(room.info.ban||'[]')}catch(e){}reclaim
 throw E('Bu odada oyun başladı, şu an katılamazsın. Oyun bitince kurucudan yeni davet linki iste.',409)}
 if(Date.now()-(room.info.t||0)>12*36e5)throw E('Bu davetin süresi dolmuş. Yeni oyun için davet linkini iste.',409);
 $('#inName').value=LS.get('ts_name')||'';DAVET=code;try{const ps=sortedP(room.p||{});const host=(ps[0]||{}).name||'Bir arkadaşın';const ib=$('#invBox');ib.innerHTML=KAPAK3+`<div class="gt">${esc(host)}<br>seni oyuna çağırıyor</div><div class="gs" style="margin:8px 0 0">Odada: ${ps.map(x=>esc(x.name)).join(', ')||esc(host)}</div><button class="btn ghost" id="invRules">Nasıl oynanır?</button>`;ib.style.display='';$('#invRules').onclick=()=>showIntro(()=>{})}catch(e){}showPanel('pOnline')}
-catch(e){LS.set('ts_room','');if(!OWNER){if(MASA&&e.status!==403){masaFlow(MASA);return}if(LS.get('ts_kod')&&e.status!==403){masaFlow(kodTid(LS.get('ts_kod')));return}gate(e.message||'Bu davet artık geçerli değil.')}else showPanel('pMain')}}
+catch(e){if(e.status)LS.set('ts_room','');else toast('Bağlantı kurulamadı. Oyuna dönmek için sayfayı yenile');if(!OWNER){if(MASA&&e.status!==403){masaFlow(MASA);return}if(LS.get('ts_kod')&&e.status!==403){masaFlow(kodTid(LS.get('ts_kod')));return}gate(e.message||'Bu davet artık geçerli değil.')}else showPanel('pMain')}}
 try{if(qs&&!OWNER)history.replaceState(null,'',location.pathname+(MASA?'?masa='+MASA:''))}catch(e){}
 if(!code&&!OWNER){const K=LS.get('ts_kod');if(MASA)masaFlow(MASA);else if(K)masaFlow(kodTid(K));else gateKod()}})();
 $('#setupRules').onclick=()=>showIntro(()=>{});$('#btnRules').onclick=openRules;$('#btnNasil').onclick=openNasil;$('#btnKart').onclick=openKartlar;$('#btnLog').onclick=openLog;$('#btnLog').innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h7M9 14h7M9 18h4"/></svg>';
@@ -3411,7 +3414,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261229-065550';
+const BUILD='20261229-135857';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
