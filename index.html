@@ -2260,8 +2260,8 @@ if(!t){if(e)e.remove();el.classList.remove('isaw');return}
 const n=Math.floor(t/1000),tx=n<60?n+' sn':Math.floor(n/60)+':'+String(n%60).padStart(2,'0');if(!e){e=document.createElement('div');e.className='awy';e.innerHTML=`${KAPI}<b>ÇIKTI</b><i></i>`;el.appendChild(e);el.classList.add('isaw')}const k=e.lastChild;if(k.textContent!==tx)k.textContent=tx})}
 setInterval(()=>{try{awayTick()}catch(e){}},1000);
 function specTick(){let b=document.getElementById('specBar');const on=NET.on&&G&&!G.over&&G.meIdx<0;if(!on){if(b)b.remove();return}
-const j=(NET.joins||[]).find(x=>x.tok===UID);const n=j?Math.max(1,(j.at|0)-(G.tn|0)):0;
-const t=j?`<b>Oyuna alındın!</b> ${n} tur sonra 5 kartla oyuna giriyorsun · şimdilik izliyorsun`:`<b>Bu oyunu izliyorsun</b> · oyun bitince sıradaki oyuna otomatik katılacaksın`;
+const j=(NET.joins||[]).find(x=>x.tok===UID);
+const t=j?`<b>Oyuna alındın!</b> Bu hamle bitince 5 kartla oyuna giriyorsun`:`<b>Bu oyunu izliyorsun</b> · oyun bitince sıradaki oyuna otomatik katılacaksın`;
 if(!b){b=document.createElement('div');b.id='specBar';document.body.appendChild(b)}if(b.dataset.t!==t){b.dataset.t=t;b.innerHTML=`<span class="sd"></span><span>${t}</span>`}}
 setInterval(()=>{try{specTick()}catch(e){}},700);
 function confirmKick(p){const m=bilgiEl();m.innerHTML=`<div class="mbox"><h3>${esc(p.name)} oyundan atılsın mı?</h3><div class="sub">Oyundan çıkar, bu odaya bir daha giremez. Elindeki kartlar atılanlara gider, oyun onsuz sürer.</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="kNo" style="flex:1">Vazgeç</button><button class="btn primary" id="kYes" style="flex:1;background:linear-gradient(180deg,#ff8a6a,#c0391b);color:#fff">AT</button></div></div>`;
@@ -2298,12 +2298,17 @@ if(G.targeting){try{renderOpps()}catch(e){}return true}
 if(G.pick){const z=document.getElementById('zone');return !!(z&&z.classList.contains('on')&&z.innerHTML&&z.innerHTML.length>8&&z.offsetParent!==null)}
 if(G.humanTurn||G.waitRes||G.chain||G.chainRes)return true;
 return false}
+/* Araya katılan: hamleyi gönderen telefon, o an onaylı kaç kişi gördüğünü hamleye yazar (jn).
+   Herkes aynı hamleyi okuduğu için katılan, bütün telefonlarda aynı anda, bir sonraki sıranın başında girer. */
+const jYaz=d=>{const k=(NET.joins||[]).filter(j=>j.t).length;if(d&&k>(G.jk|0))d.jn=k;return d};
+const jOku=d=>{if(d&&(d.jn|0)>(G.jk|0))G.jk=d.jn|0;return d};
+async function jBekle(){const g0=G;for(let i=0;NET.on&&(NET.joins||[]).filter(j=>j.t).length<(G.jk|0);i++){if(i>=12){location.reload();throw new Error('abort')}try{await NET.sync()}catch(e){}await nsleep(400);if(G!==g0)throw new Error('abort')}}
 async function decide(p,localFn,aiFn,tdef,lbl){
 if(p.ai)return aiFn();
 if(!NET.on)return soloKarar(p,localFn);
 const g0=G,seat=idxOf(p),n=p.ni||0;
 const until=turnUntil(p);
-const take=d=>{p.ni=n+1;if(d.k==='ai'){p.ai=true;p.gone=true;render();return aiFn()}if(d.t&&!isMe(p)&&d.k==='c')toast(`${p.name}: süre doldu, kartlar rastgele seçildi`);return d};
+const take=d=>{p.ni=n+1;jOku(d);if(d.k==='ai'){p.ai=true;p.gone=true;render();return aiFn()}if(d.t&&!isMe(p)&&d.k==='c')toast(`${p.name}: süre doldu, kartlar rastgele seçildi`);return d};
 const tdf=()=>{const r0=RNG;RNG=Math.random;try{return Object.assign({},tdef?tdef():aiFn(),{t:1})}finally{RNG=r0}};
 const q=NET.peek(seat,n);if(q)return take(q);
 NET.live();
@@ -2314,13 +2319,13 @@ const d=await Promise.race([Date.now()>=until?Promise.resolve({__t:1}):localFn()
 if(d.__q){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(d.__q)}
 if(d.__t){try{await Promise.race([NET.sync(),new Promise(r=>setTimeout(r,500))])}catch(e){}if(G!==g0)throw new Error('abort');const q3=NET.peek(seat,n);if(q3){closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;return take(q3)}
 closeModal();G.targeting=null;G.chain=null;G.chainRes=null;G.humanTurn=false;G.sel=null;hideTip&&hideTip();
-const a=tdf();toast(a.k==='c'?'Süren doldu, kartlar rastgele seçildi':'Süren doldu, pas geçtin');render();p.ni=n+1;NET.post(seat,n,a);return a}
+const a=tdf();toast(a.k==='c'?'Süren doldu, kartlar rastgele seçildi':'Süren doldu, pas geçtin');render();p.ni=n+1;jOku(jYaz(a));NET.post(seat,n,a);return a}
 const q2=NET.peek(seat,n);if(q2)return take(q2);
-p.ni=n+1;NET.post(seat,n,d);return d}
+p.ni=n+1;jOku(jYaz(d));NET.post(seat,n,d);return d}
 G.thinking=p;G.waitSince=Date.now();timerShow(p,until);{const tl=lbl&&/[:?]|kart (at|ver|al|çal|seç)|feda/.test(lbl);if(lbl)lbl=lbl.replace(/vereceğin/g,'vereceği').replace(/atacağın/g,'atacağı').replace(/bakacaksın/g,'bakacak').replace(/çalacaksın/g,'çalacak').replace(/değiştireceksin/g,'değiştirecek').replace(/Doğru bildin!/g,'Doğru bildi!').replace(/ seç$/,' seçiyor').replace(/ at$/,' atıyor').replace(/ ver$/,' veriyor').replace(/ al$/,' alıyor').replace(/ çal$/,' çalıyor').replace(/feda et$/,'feda ediyor').replace(/kartını/g,'kartını');narrHTML(tl?`<b>${esc(p.name)}</b> <span class="isil">seçim yapıyor…</span><small>${lbl}</small>`:`<b>${esc(p.name)}</b> <span class="isil">${lbl||'hamle yapıyor'}…</span><small>${G.cur===p?'Sıra onda':'Onun kararı bekleniyor'}</small>`)}renderOpps();
 let apT=0;const arm=()=>{if(G.meIdx<0)return;const hs=G.players.filter(x=>!x.ai&&!isMe(x)&&x!==p&&!NET.gone[idxOf(x)]).map(idxOf);const mine=idxOf(me());const rank=hs.filter(i=>i<mine).length;
 const t0=Date.now();let synced=false;NET.miss=NET.miss||{};const due=()=>{if(NET.gone[seat])return t0+600+rank*1500;const lv=NET.lv[seat];if(lv&&lv.n===n&&lv.r===((NET.room&&NET.room.round)||0)){NET.miss[seat]=0;if(!synced){synced=true;if(G.thinking===p)timerShow(p,lv.at+lv.rem)}return lv.at+lv.rem+2500+rank*1500}if((NET.miss[seat]|0)>=2)return t0+4000+rank*1500;if(awayMs(seat))return t0+6000+rank*1500;return t0+turnMs()+20000+rank*8000};
-const chk=()=>{if(G!==g0||NET.peek(seat,n))return;if(Date.now()<due()){apT=setTimeout(chk,1000);return}fire()};const fire=async()=>{if(G!==g0||NET.peek(seat,n))return;{const lv=NET.lv[seat];if(!(lv&&lv.n===n))NET.miss[seat]=(NET.miss[seat]|0)+1}try{await NET.sync()}catch(e){}if(G!==g0||NET.peek(seat,n))return;try{await api('move',{code:NET.code,token:NET.token,n,forSeat:seat,data:tdf()});NET.sync()}catch(e){}};apT=setTimeout(chk,1000)};arm();
+const chk=()=>{if(G!==g0||NET.peek(seat,n))return;if(Date.now()<due()){apT=setTimeout(chk,1000);return}fire()};const fire=async()=>{if(G!==g0||NET.peek(seat,n))return;{const lv=NET.lv[seat];if(!(lv&&lv.n===n))NET.miss[seat]=(NET.miss[seat]|0)+1}try{await NET.sync()}catch(e){}if(G!==g0||NET.peek(seat,n))return;try{await api('move',{code:NET.code,token:NET.token,n,forSeat:seat,data:jYaz(tdf())});NET.sync()}catch(e){}};apT=setTimeout(chk,1000)};arm();
 const d=await NET.wait(seat,n);clearTimeout(apT);if(G!==g0)throw new Error('abort');
 G.thinking=null;G.waitSince=0;timerHide();renderOpps();return take(d)}
 function aiCards(cards,n,o){const a=cards.slice();if(o.mode==='random')shuffle(a);else{a.sort((x,y)=>cardVal(y)-cardVal(x));if(o.mode==='low')a.reverse()}return a.slice(0,n)}
@@ -2578,7 +2583,7 @@ function waitPlay(p){return new Promise(res=>{G.waitRes=res;setTimeout(()=>{try{
 if(!any){narrHTML('Oynanabilir kartın yok<small>Sıra geçiyor</small>');setTimeout(()=>{if(G.waitRes===res){G.waitRes=null;res(null)}},CFG.fast?0:900)}
 else narrHTML(G.tutor?'Bir karta dokun, sonra OYNA<small>OYNA’ya basınca oynanır</small>':'Bir kart seç')})}
 async function turn(p,final){
-G.tn=(G.tn|0)+1;applyJoins();applyKicks();if(tekKaldi()){G.bitti=true;await say('Oyunda tek kişi kaldı, oyun bitti',1400,'good');return}if(p.out)return;
+G.tn=(G.tn|0)+1;if(G.jk)await jBekle();applyJoins();applyKicks();if(tekKaldi()){G.bitti=true;await say('Oyunda tek kişi kaldı, oyun bitti',1400,'good');return}if(p.out)return;
 G.cur=p;G.sel=null;p.prot=Math.max(0,(p.prot|0)-1);if(G.ceasefire===p){if((G.cfN|0)>0){G.cfN--;for(const q of G.players)q.prot=Math.max(q.prot|0,1)}else G.ceasefire=null}STATS.turns++;
 const isH=isLocal(p);let skip=false;if(p.noDraw)stOf(p).e++;
 G.log.push({msg:`— ${p.name} sırası${final?' (son tur)':''} —`});render();
@@ -2958,7 +2963,7 @@ function sortedP(p){return Object.keys(p||{}).map(k=>({tok:k,name:[...String(p[k
 function parseL(x){try{return JSON.parse(x)}catch(e){return[]}}
 function reqsOf(c){const r=(c.info||{}).round||0;const o={};for(const d of Object.values(c.m||{}))if(d&&d.rq&&d.r===r&&d.tok)o[d.tok]=d;return o}
 function joinsOf(c){const info=c.info||{};const r=info.round||0;let pl=[];try{pl=JSON.parse(info.pl||'[]')}catch(e){}const base=pl.length+(info.ai||0);
-return Object.values(c.m||{}).filter(d=>d&&d.j&&d.r===r).sort((a,b)=>(a.at-b.at)||(String(a.tok)<String(b.tok)?-1:1)).map((d,k)=>({tok:d.tok,name:d.name,at:d.at,seat:base+k}))}
+return Object.values(c.m||{}).filter(d=>d&&d.j&&d.r===r).sort((a,b)=>((a.t||0)-(b.t||0))||(a.at-b.at)||(String(a.tok)<String(b.tok)?-1:1)).map((d,k)=>({tok:d.tok,name:d.name,at:d.at,t:d.t||0,seat:base+k}))}
 function buildState(c){const info=c.info||{};const r=info.round||0;const play=info.status==='play';
 let pl;if(play){try{pl=JSON.parse(info.pl||'[]')}catch(e){pl=[]}}else pl=sortedP(c.p);
 const joins=play?joinsOf(c):[];const kicks=play?Object.values(c.m||{}).filter(d=>d&&d.kk&&d.r===r).map(d=>({tok:d.tok,seat:d.seat,at:d.at})):[];const me=pl.findIndex(p=>p.tok===UID);if(me>=0)NET.seat=me;else{const jj=joins.find(x=>x.tok===UID);if(jj)NET.seat=jj.seat}
@@ -3012,7 +3017,7 @@ async post(seat,n,data){const c=this.code;let warned=false;for(let t=0;;t++){if(
 async sync(){if(!this.code)return;try{const st=await api('state?code='+this.code+'&since='+(this.round===null?0:this.last)+'&round='+this.round);this._yok=0;this.apply(st)}catch(e){if(e.status!==404)return;this._yok=(this._yok|0)+1;if(this._yok<3){const c=this.code;setTimeout(()=>{if(this.code===c)this.sync()},1200);return}this._yok=0;leaveRoom();toast('Oda kapandı');showSetup()}},
 apply(st){const pr=this.room;if(st.room.status==='play'&&st.room.v&&st.room.v>BUILD&&!this._vr&&LS.get('ts_vtry')!==st.room.v){this._vr=1;LS.set('ts_vtry',st.room.v);try{window.__chkVer&&window.__chkVer()}catch(e){}setTimeout(()=>location.replace(location.pathname+'?_v='+st.room.v),1500)}this.room=st.room;this.players=st.players;this.ban=st.ban||[];
 if(st.room.status==='play'&&this.on&&((this.kicked&&this.kicked[this.seat])||this.ban.includes(UID))&&st.room.host!==UID){kickedOut();return}
-if(pr&&G&&this.on&&st.room.status==='play'){if(pr.tsec!==st.room.tsec)toast(`Kurucu hamle süresini ${st.room.tsec} sn yaptı`);if(pr.total!==st.room.total&&MATCH&&st.room.total>=MATCH.n){MATCH.total=st.room.total;toast(`Kurucu maçı ${st.room.total} oyun yaptı`)}}try{CHAT.feed(st.chats||[])}catch(e){}if(st.room.status==='play'&&st.room.round===this.round){const js=st.joins||[],ks=st.kicks||[];if(G&&this.on&&G.tn&&(js.some(j=>!(G.jdone&&G.jdone.has(j.tok))&&j.at<=G.tn)||ks.some(k=>!(G.kdone&&G.kdone.has(k.tok))&&k.at<=G.tn))){setTimeout(()=>location.reload(),200)}this.joins=js;this.kicks=ks;if(st.son)this.son=st.son}
+if(pr&&G&&this.on&&st.room.status==='play'){if(pr.tsec!==st.room.tsec)toast(`Kurucu hamle süresini ${st.room.tsec} sn yaptı`);if(pr.total!==st.room.total&&MATCH&&st.room.total>=MATCH.n){MATCH.total=st.room.total;toast(`Kurucu maçı ${st.room.total} oyun yaptı`)}}try{CHAT.feed(st.chats||[])}catch(e){}if(st.room.status==='play'&&st.room.round===this.round){const js=st.joins||[],ks=st.kicks||[];if(G&&this.on&&G.tn&&(js.some(j=>!j.t&&!(G.jdone&&G.jdone.has(j.tok))&&j.at<=G.tn)||ks.some(k=>!(G.kdone&&G.kdone.has(k.tok))&&k.at<=G.tn))){setTimeout(()=>location.reload(),200)}this.joins=js;this.kicks=ks;if(st.son)this.son=st.son}
 try{if(st.room.host===UID&&(st.room.status==='play'||st.room.status==='lobby'))joinReqUI(st.reqs);else{const e=document.getElementById('joinReq');if(e)e.remove()}}catch(e){}
 if(st.room.status==='lobby'&&(st.ban||[]).includes(UID)&&st.room.host!==UID){leaveRoom();showSetup();setTimeout(()=>gateAna('Kurucu seni bu odadan çıkardı.'),80);return}
 if(st.room.status==='closed'){if(st.room.host!==UID){leaveRoom();if(!G||!this.on){toast('Kurucu odayı kapattı');showSetup();setTimeout(()=>gateAna('Kurucu odayı kapattı.'),80)}}return}
@@ -3287,7 +3292,7 @@ if(G.lastDrawer===q){G.lastDrawer=G.ord[(oi-1+G.ord.length)%G.ord.length]||G.ord
 G.log.push({msg:`${q.name} oyundan çıkarıldı`,tone:'bad'});
 try{layL._g=null;G._laid=0;const o=$('#opps');if(o)o._k=null;render();if(isL())layL()}catch(e){}if(!CFG.fast)toast(`${q.name} oyundan çıkarıldı`)}}
 function applyJoins(){const js=(NET.on&&NET.joins)||[];if(!js.length)return;G.jdone=G.jdone||new Set();
-for(const j of js){if(j.at!==G.tn||G.jdone.has(j.tok))continue;G.jdone.add(j.tok);
+let yn=0;for(const j of js){if(j.t?++yn>(G.jk|0):j.at!==G.tn)continue;if(G.jdone.has(j.tok))continue;G.jdone.add(j.tok);
 let nm=j.name||'Oyuncu';const has=n=>G.players.some(q=>q.name.toLocaleLowerCase('tr')===n.toLocaleLowerCase('tr'));for(let k=2;has(nm);k++)nm=(j.name||'Oyuncu').slice(0,11)+' '+k;
 const np={name:nm,ai:false,house:G.players.length,hand:[],played:[],prot:0,noDraw:false,last:null,ni:0,joined:true};
 for(let i=0;i<5&&G.deck.length;i++)np.hand.push(G.deck.pop());if(!G.deck.length&&!G.endTrig){G.endTrig=true;G.lastDrawer=np}
@@ -3304,7 +3309,7 @@ const done=async ok=>{{const lc=x=>String(x||'').toLocaleLowerCase('tr'),has=x=>
 try{const rp='/rooms/'+code+'/m/'+r+'_req_'+tok;
 if(NET.room&&NET.room.status==='lobby'){if(ok){await fb('PUT','/rooms/'+code+'/p/'+tok,{name:v.name||'Oyuncu',ts:TS});await fb('PUT',rp,{r,rq:1,tok,name:v.name||'Oyuncu',st:'ok'})}else await fb('PUT',rp,{r,rq:1,tok,name:v.name||'Oyuncu',st:'no'});el._t=null;el.remove();return}
 const late=!G||G.over||G.final;
-if(ok&&!late){await fb('PUT','/rooms/'+code+'/m/'+r+'_join_'+tok,{r,j:1,tok,name:v.name||'Oyuncu',at:(G.tn|0)+2});toast(`${v.name||'Oyuncu'} 2 tur sonra oyuna giriyor`);await fb('PUT',rp,{r,rq:1,tok,name:v.name||'Oyuncu',st:'ok'})}
+if(ok&&!late){await fb('PUT','/rooms/'+code+'/m/'+r+'_join_'+tok,{r,j:1,tok,name:v.name||'Oyuncu',at:(G.tn|0)+1,t:TS});toast(`${v.name||'Oyuncu'} bu hamle bitince oyuna giriyor`);await fb('PUT',rp,{r,rq:1,tok,name:v.name||'Oyuncu',st:'ok'})}
 else{await fb('PUT',rp,{r,rq:1,tok,name:v.name||'Oyuncu',st:'next'});if(ok&&late)toast('Son turdasınız — sonraki oyuna alınacak')}
 await fb('PUT','/rooms/'+code+'/p/'+tok,{name:v.name||'Oyuncu',ts:TS})}catch(e){toast('Bağlantı sorunu, tekrar dene')}
 el._t=null;el.remove()};
@@ -3414,7 +3419,7 @@ window.__game={startGame,STATS,CFG,NET,fb,get G(){return G}};
 })();
 
 /* otomatik güncelleme */
-const BUILD='20261229-135857';
+const BUILD='20261229-141611';
 (function(){let bar=null,iz='';
 try{const u=new URL(location.href);if(u.searchParams.has('_v')){u.searchParams.delete('_v');history.replaceState(history.state,'',u.pathname+u.search+u.hash)}}catch(e){}
 /* her seferinde bütün oyunu indirmemek için önce sadece dosyanın değişip değişmediğine bakılır */
